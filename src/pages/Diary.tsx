@@ -1,0 +1,241 @@
+import { ArrowRight, ChevronLeft, ChevronRight, Plus, Sparkles } from 'lucide-react'
+import { useCallback, useEffect, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
+import { MacroPreview } from '../components/AmountSheet'
+import MacroSummary from '../components/MacroSummary'
+import Sheet from '../components/Sheet'
+import { useToast } from '../components/useToast'
+import { copyMeal, deleteEntry, getEntries, saveMealFromEntries, updateEntryGrams } from '../lib/api'
+import { addDays, dayTitle, today } from '../lib/dates'
+import { fmt, parseNumber, scaleMacros, sumMacros } from '../lib/nutrition'
+import { useProfile } from '../lib/profileContext'
+import { MEAL_LABELS, MEAL_TYPES, type DiaryEntry, type MealType } from '../lib/types'
+
+export default function Diary() {
+  const { profile } = useProfile()
+  const [params, setParams] = useSearchParams()
+  const day = params.get('day') ?? today()
+
+  const [entries, setEntries] = useState<DiaryEntry[]>([])
+  const [loading, setLoading] = useState(true)
+  const [editing, setEditing] = useState<DiaryEntry | null>(null)
+  const [savingMeal, setSavingMeal] = useState<MealType | null>(null)
+  const [toast, showToast] = useToast()
+
+  const load = useCallback(async () => {
+    setEntries(await getEntries(day))
+    setLoading(false)
+  }, [day])
+
+  useEffect(() => {
+    load().catch((e) => showToast(`Couldn't load: ${e.message}`))
+  }, [load, showToast])
+
+  function goToDay(newDay: string) {
+    setParams(newDay === today() ? {} : { day: newDay })
+  }
+
+  async function handleCopyYesterday(meal: MealType) {
+    const count = await copyMeal(addDays(day, -1), day, meal)
+    showToast(count ? `Copied ${count} item${count > 1 ? 's' : ''} from yesterday` : `Nothing logged for ${MEAL_LABELS[meal].toLowerCase()} yesterday`)
+    await load()
+  }
+
+  return (
+    <>
+      <header className="day-nav">
+        <button className="icon-button" onClick={() => goToDay(addDays(day, -1))} aria-label="Previous day">
+          <ChevronLeft size="1.125rem" />
+        </button>
+        <button className="day-label" onClick={() => goToDay(today())}>
+          {dayTitle(day)}
+        </button>
+        <button className="icon-button" onClick={() => goToDay(addDays(day, 1))} aria-label="Next day">
+          <ChevronRight size="1.125rem" />
+        </button>
+      </header>
+
+      <MacroSummary totals={sumMacros(entries)} profile={profile} />
+
+      <Link className="ai-shortcut" to={day === today() ? '/add' : `/add?day=${day}`}>
+        <span className="ai-shortcut-label">
+          <Sparkles size="1.125rem" />
+          Log with AI
+        </span>
+        <span className="ai-shortcut-arrow" aria-hidden="true">
+          <ArrowRight size="1.125rem" />
+        </span>
+      </Link>
+
+      {!loading &&
+        MEAL_TYPES.map((meal) => (
+          <MealSection
+            key={meal}
+            meal={meal}
+            day={day}
+            entries={entries.filter((e) => e.meal === meal)}
+            onEdit={setEditing}
+            onCopyYesterday={() => handleCopyYesterday(meal)}
+            onSaveAsMeal={() => setSavingMeal(meal)}
+          />
+        ))}
+
+      {editing && (
+        <EditEntrySheet
+          entry={editing}
+          onClose={() => setEditing(null)}
+          onChanged={async () => {
+            setEditing(null)
+            await load()
+          }}
+        />
+      )}
+
+      {savingMeal && (
+        <SaveMealSheet
+          meal={savingMeal}
+          entries={entries.filter((e) => e.meal === savingMeal)}
+          onClose={() => setSavingMeal(null)}
+          onSaved={(name) => {
+            setSavingMeal(null)
+            showToast(`Saved "${name}"`)
+          }}
+        />
+      )}
+      {toast}
+    </>
+  )
+}
+
+function MealSection({
+  meal,
+  day,
+  entries,
+  onEdit,
+  onCopyYesterday,
+  onSaveAsMeal,
+}: {
+  meal: MealType
+  day: string
+  entries: DiaryEntry[]
+  onEdit: (entry: DiaryEntry) => void
+  onCopyYesterday: () => void
+  onSaveAsMeal: () => void
+}) {
+  const total = sumMacros(entries)
+  const addLink = `/add/${meal}?day=${day}`
+
+  return (
+    <section className="meal card">
+      <header className="meal-header">
+        <h2>{MEAL_LABELS[meal]}</h2>
+        {entries.length > 0 ? (
+          <span className="pill">{fmt(total.kcal, 'kcal')} kcal</span>
+        ) : (
+          <span className="meal-empty">Nothing logged yet</span>
+        )}
+      </header>
+
+      {entries.map((entry) => (
+        <button key={entry.id} className="entry" onClick={() => onEdit(entry)}>
+          <span className="entry-name">
+            {entry.food_name} <span>· {fmt(entry.grams)} g</span>
+          </span>
+          <strong>{fmt(entry.kcal, 'kcal')}</strong>
+        </button>
+      ))}
+
+      <div className="meal-actions">
+        <Link className="add-button" to={addLink}>
+          <Plus />
+          Add
+        </Link>
+        {entries.length === 0 ? (
+          <button className="link" onClick={onCopyYesterday}>
+            Copy yesterday
+          </button>
+        ) : (
+          <button className="link" onClick={onSaveAsMeal}>
+            Save as meal
+          </button>
+        )}
+      </div>
+    </section>
+  )
+}
+
+/** Change the amount of a logged item, or remove it. */
+function EditEntrySheet({ entry, onClose, onChanged }: { entry: DiaryEntry; onClose: () => void; onChanged: () => void }) {
+  const [input, setInput] = useState(String(entry.grams))
+  const grams = parseNumber(input)
+  const valid = grams > 0
+  const preview = scaleMacros(entry, valid ? grams / entry.grams : 0)
+
+  async function save() {
+    await updateEntryGrams(entry, grams)
+    onChanged()
+  }
+
+  async function remove() {
+    await deleteEntry(entry.id)
+    onChanged()
+  }
+
+  return (
+    <Sheet title={entry.food_name} subtitle={`Logged ${fmt(entry.grams)} g`} onClose={onClose}>
+      <label className="amount-input">
+        <span className="visually-hidden">Amount in grams</span>
+        <input type="text" inputMode="decimal" value={input} onChange={(e) => setInput(e.target.value)} onFocus={(e) => e.target.select()} />
+        <span aria-hidden="true">g</span>
+      </label>
+      <MacroPreview macros={preview} />
+      <button className="primary full" disabled={!valid} onClick={save}>
+        Save
+      </button>
+      <button className="danger full" onClick={remove}>
+        Remove from diary
+      </button>
+    </Sheet>
+  )
+}
+
+/** Store the items of a meal as a reusable saved meal. */
+function SaveMealSheet({
+  meal,
+  entries,
+  onClose,
+  onSaved,
+}: {
+  meal: MealType
+  entries: DiaryEntry[]
+  onClose: () => void
+  onSaved: (name: string) => void
+}) {
+  const [name, setName] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  async function save() {
+    setBusy(true)
+    await saveMealFromEntries(name.trim(), meal, entries)
+    onSaved(name.trim())
+  }
+
+  return (
+    <Sheet title={`Save ${MEAL_LABELS[meal].toLowerCase()} as meal`} onClose={onClose}>
+      <ul className="plain-list muted">
+        {entries.map((e) => (
+          <li key={e.id}>
+            {fmt(e.grams)} g {e.food_name}
+          </li>
+        ))}
+      </ul>
+      <label>
+        Name
+        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Usual breakfast" data-autofocus />
+      </label>
+      <button className="primary full" disabled={!name.trim() || busy} onClick={save}>
+        Save meal
+      </button>
+    </Sheet>
+  )
+}

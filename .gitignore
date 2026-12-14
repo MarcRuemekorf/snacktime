@@ -1,0 +1,17 @@
+# Dependencies and build output
+node_modules/
+dist/
+dev-dist/
+
+# Local settings: .env.local holds your Supabase URL and key
+.env
+.env.*
+!.env.example
+
+# Logs, editor and OS files
+*.log
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.tsbuildinfo
