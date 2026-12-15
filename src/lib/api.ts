@@ -154,9 +154,10 @@ export async function getSavedMeals(): Promise<SavedMeal[]> {
 /** Turn what you logged for a meal into a reusable saved meal. */
 export async function saveMealFromEntries(name: string, meal: MealType, entries: DiaryEntry[]): Promise<void> {
   const saved: { id: string } = unwrap(await supabase.from('saved_meals').insert({ name, meal }).select('id').single())
-  const items = entries
-    .filter((e) => e.food_id) // skip foods that were deleted from the library
-    .map((e) => ({ saved_meal_id: saved.id, food_id: e.food_id, grams: e.grams }))
+  // Skip foods that were deleted from the library
+  const items = entries.flatMap((e) =>
+    e.food_id ? [{ saved_meal_id: saved.id, food_id: e.food_id, grams: e.grams }] : [],
+  )
   unwrap(await supabase.from('saved_meal_items').insert(items))
 }
 

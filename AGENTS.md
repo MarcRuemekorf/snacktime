@@ -76,6 +76,25 @@ npm test               # Playwright flow tests against the mock preview
 - Short messages: `useToast()`; pass `{ success: true }` for the green version.
 - Rendering crashes are caught by `ErrorBoundary`; failed actions should show a toast.
 
+## Database
+
+- The schema lives in `supabase/migrations/`, managed with the Supabase CLI (a pinned dev
+  dependency: `npx supabase ...`). Change it with a **new** migration
+  (`npx supabase migration new <what-changes>`); never edit one that has been applied.
+- Local stack: `npx supabase start` (needs Docker). It runs on ports 553xx (API 55321,
+  Studio 55323) so it doesn't clash with other local Supabase projects.
+  `npx supabase db reset` reapplies every migration and `supabase/seed.sql`.
+- Local test accounts: `one@snacktime.test` and `two@snacktime.test`, password `snacktime`.
+  `.env.local` for the local stack: `VITE_SUPABASE_URL=http://127.0.0.1:55321` and the
+  publishable key that `npx supabase status` prints.
+- After a schema change, run `npm run db:types` (with the local stack running). It rewrites
+  `src/lib/database.types.ts`; the row types in `src/lib/types.ts` derive from it.
+- Every table has row-level security: diaries, saved meals and profiles are per person,
+  the food library is shared. A new table needs its policies in the same migration.
+- The live project (EU, Frankfurt) only changes through `npx supabase db push`, after the
+  migration has run locally. Don't use `supabase config push`: `config.jsonc` holds local
+  settings (such as the site URL) that don't belong on the live project.
+
 ## Tests
 
 - Test **high-level flows** the way someone uses the app (`tests/flows.spec.ts`), not every
