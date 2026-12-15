@@ -1,5 +1,5 @@
 import { Sparkles } from 'lucide-react'
-import { isFromLibrary, type AiItem } from '../lib/ai'
+import { type AiItem, isFromLibrary } from '../lib/ai'
 import { fmt, macrosFor, sumMacros } from '../lib/nutrition'
 
 /** "Check the amounts": the AI's estimate, one row per food, before anything is logged. */
@@ -59,6 +59,7 @@ export default function AiResult({
       <div className="rows">
         {items.length === 0 && <p className="row-empty">No foods found. Try describing it differently.</p>}
         {items.map((item, index) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: AI items have no id, and the list is never reordered or shortened
           <div key={index} className={`row ${item.guessed ? 'row-guessed' : ''}`}>
             <span className="row-main">
               <span className="row-name">{item.food.name}</span>
@@ -67,6 +68,7 @@ export default function AiResult({
               </span>
             </span>
             <button
+              type="button"
               className="ai-amount"
               onClick={() => onChangeAmount(index)}
               aria-label={`Change amount of ${item.food.name}, now ${fmt(item.grams)} grams`}
@@ -77,10 +79,10 @@ export default function AiResult({
         ))}
       </div>
 
-      <button className="primary full" disabled={!canAdd || busy || items.length === 0} onClick={onAdd}>
+      <button type="button" className="primary full" disabled={!canAdd || busy || items.length === 0} onClick={onAdd}>
         {busy ? 'Adding…' : addLabel}
       </button>
-      <button className="hint-link" onClick={onEdit}>
+      <button type="button" className="hint-link" onClick={onEdit}>
         Not right? <span>Edit the description</span>
       </button>
     </>

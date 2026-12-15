@@ -33,7 +33,12 @@ export function useConfirm() {
  * A small card above the bottom of the screen. Escape and tapping outside
  * mean "Cancel", and Cancel gets focus first: the safe choice for a delete.
  */
-function ConfirmDialog({ title, message, confirmLabel, onAnswer }: ConfirmOptions & { onAnswer: (ok: boolean) => void }) {
+function ConfirmDialog({
+  title,
+  message,
+  confirmLabel,
+  onAnswer,
+}: ConfirmOptions & { onAnswer: (ok: boolean) => void }) {
   const id = useId()
 
   return (
@@ -47,10 +52,10 @@ function ConfirmDialog({ title, message, confirmLabel, onAnswer }: ConfirmOption
       <div className="confirm">
         <h2 id={`${id}-title`}>{title}</h2>
         {message && <p id={`${id}-message`}>{message}</p>}
-        <button className="primary danger-fill" onClick={() => onAnswer(true)}>
+        <button type="button" className="primary danger-fill" onClick={() => onAnswer(true)}>
           {confirmLabel}
         </button>
-        <button className="secondary" onClick={() => onAnswer(false)} data-autofocus>
+        <button type="button" className="secondary" onClick={() => onAnswer(false)} data-autofocus>
           Cancel
         </button>
       </div>

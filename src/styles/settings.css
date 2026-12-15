@@ -1,0 +1,111 @@
+/* ------------------------------------------------------------------ settings */
+
+.targets {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.target {
+  margin: 0;
+  border-radius: 18px;
+  padding: 14px 12px;
+  background: var(--card);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.target-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.target-value {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+.target input {
+  width: 3ch;
+  min-width: 1ch;
+  max-width: 100%;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border-radius: 0;
+  font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
+  font-weight: 800;
+  font-size: 30px;
+  letter-spacing: -0.03em;
+  color: inherit;
+}
+.target input:focus-visible {
+  box-shadow: 0 2px 0 var(--accent);
+}
+.target-unit {
+  font-size: 12px;
+  color: var(--muted);
+}
+.target-kcal {
+  background: var(--hero);
+  color: var(--hero-text);
+  border-radius: 22px;
+  padding: 16px 18px;
+  gap: 4px;
+}
+.target-kcal .target-label {
+  font-size: 12px;
+}
+.target-kcal input {
+  width: 4ch;
+  font-size: 72px;
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+.target-kcal input:focus-visible {
+  box-shadow: 0 3px 0 var(--hero-text);
+}
+.target-kcal .target-unit {
+  color: var(--hero-text);
+  font-size: 14px;
+  font-weight: 600;
+}
+.targets-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.targets-sum {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.account {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 12px 12px 12px 16px;
+  border-radius: 18px;
+  background: var(--card);
+  font-size: 13px;
+  color: var(--muted);
+}
+.account span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.account .secondary {
+  min-height: 44px;
+  font-size: 14px;
+  border-radius: 12px;
+  padding: 0 14px;
+  flex-shrink: 0;
+}

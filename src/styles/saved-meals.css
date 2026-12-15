@@ -1,0 +1,63 @@
+/* ------------------------------------------------------------------ saved meals */
+
+.saved-meal {
+  border-radius: 22px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: var(--card);
+  color: var(--text);
+}
+.saved-meal header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 32px;
+}
+.saved-meal header .eyebrow {
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--accent-text);
+}
+.saved-meal h2 {
+  font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
+  font-weight: 800;
+  font-size: 24px;
+  letter-spacing: -0.02em;
+}
+.saved-meal-items {
+  font-size: 13px;
+  color: var(--muted);
+}
+.saved-meal-total {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+}
+.saved-meal-total .display {
+  font-size: 40px;
+  letter-spacing: -0.04em;
+  line-height: 0.9;
+}
+.saved-meal-total .unit {
+  color: var(--muted);
+}
+.saved-meal .pill {
+  background: var(--button-soft);
+  color: var(--text);
+  height: 26px;
+  font-weight: 600;
+}
+.saved-meal-delete {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--button-soft);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+}

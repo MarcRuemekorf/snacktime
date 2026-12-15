@@ -1,5 +1,5 @@
-import type { Macros, Profile } from '../lib/types'
 import { fmt } from '../lib/nutrition'
+import type { Macros, Profile } from '../lib/types'
 
 /** "1,406": big numbers get a thousands separator. */
 const big = (n: number) => Math.round(n).toLocaleString('en-GB')

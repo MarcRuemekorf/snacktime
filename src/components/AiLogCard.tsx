@@ -1,5 +1,5 @@
 import { ArrowUp, Plus, Sparkles } from 'lucide-react'
-import { useEffect, useRef, useState, type Ref } from 'react'
+import { type Ref, useEffect, useRef, useState } from 'react'
 
 /**
  * "Log with AI": describe a meal (and/or add a photo) and get foods with grams
@@ -61,7 +61,13 @@ export default function AiLogCard({
             disabled={busy}
           />
         ) : (
-          <button type="button" className="ai-attach" aria-label="Add a photo" onClick={() => fileInput.current?.click()} disabled={busy}>
+          <button
+            type="button"
+            className="ai-attach"
+            aria-label="Add a photo"
+            onClick={() => fileInput.current?.click()}
+            disabled={busy}
+          >
             <Plus size="1.25rem" />
           </button>
         )}

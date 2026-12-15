@@ -1,0 +1,95 @@
+# Snacktime: project conventions
+
+The single source of project conventions, for people and AI agents alike.
+`CLAUDE.md` only points here. Add new conventions to this file, not elsewhere.
+
+## What it is
+
+A calorie and macro tracker for two people: a PWA for Android and iPhone, no app stores.
+React 19 + TypeScript + Vite, Supabase (database, sign-in, RLS), barcode scanning with
+`barcode-detector` + `zxing-wasm`, Open Food Facts, plain CSS, Lucide icons.
+See the README for setup and the file map.
+
+## Before you commit
+
+Run these (CI runs the same on every push and pull request):
+
+```bash
+npm run check          # Biome: formatting, lint and import order (npm run format fixes what it can)
+npm run typecheck      # tsc -b, strict, includes preview/ and tests/
+npm run build
+npm test               # Playwright flow tests against the mock preview
+```
+
+- Work on a branch and open a pull request; `main` only changes through PRs with green CI.
+- Commit as `Marc Ruemekorf <19194640+MarcRuemekorf@users.noreply.github.com>` (set per repo).
+  No `Co-Authored-By` or other AI attribution in commits or PRs.
+- Explain what and why in commit messages, in plain language.
+
+## Dependencies
+
+- Only add releases that are **at least two weeks old** (guards against broken or
+  compromised fresh releases). Check with `npm view <pkg> time --json`.
+- Pin dev tools whose updates change output (Biome, Playwright) to an exact version.
+- Pin GitHub Actions to a commit SHA, with the version in a comment.
+- Prefer the platform over a package (native `<dialog>`, `fetch`, CSS variables).
+
+## Code
+
+- TypeScript strict. Biome is the one tool for linting and formatting (no semicolons,
+  single quotes, 120 chars, sorted imports); config in `biome.jsonc`.
+- Every `<button>` gets an explicit `type` (`button`, or `submit` in a form): the default
+  is submit, so a stray button inside a form would submit it.
+- Silence a lint rule only with a `biome-ignore` comment that says why.
+- Comments explain _why_, in plain words; match the comment density around you.
+- All database calls live in `src/lib/api.ts`. The fake version in `preview/mockApi.ts` must
+  keep the same exports; the type check fails if it drifts.
+- Days are local `YYYY-MM-DD` strings (`src/lib/dates.ts`), never `toISOString()`.
+- Food values are per 100 g. Diary entries store a snapshot of their macros.
+- Routing uses `HashRouter` (`#/path`) so any static host works without rewrite rules.
+
+## Design and UI
+
+- The design lives in Claude Design (Snacktime canvas, pages **Blue dark** and **Blue light**):
+  https://claude.ai/artifact/DF79Qt3ySoqnCTTMDnwTQj. Light/dark follows the phone.
+- Colours and fonts only through the variables in `src/styles/tokens.css`; don't hard-code
+  colours in components or other CSS. Exceptions: the always-dark camera area of the scanner,
+  the login card, and shadows.
+- CSS: one file per area in `src/styles/`, imported in order by `src/index.css`.
+- Mobile first: touch targets at least 44 px, inputs at least 16 px (stops iPhone zooming in).
+- Display numbers use Archivo (`--font-display`, 112% wide, weight 800); text uses Inter.
+
+### Icons
+
+- Lucide (`lucide-react`) only. Defaults are set once by `LucideProvider` in `src/main.tsx`:
+  `size="1rem"` and `strokeWidth={2}`.
+- Pass `size` (in rem) only where the design needs another size. Don't pass `strokeWidth`.
+- Never `fill` a Lucide icon: they are outlines, and filling makes them look bloated.
+
+### Popups and feedback
+
+- Popups use `Sheet` or `useConfirm()` (`ConfirmDialog`), both built on `Dialog`
+  (native `<dialog>` + `showModal()`: inert background, Escape, focus in and back out).
+- Never use `alert()`, `confirm()` or `prompt()`.
+- Inside a popup, use `data-autofocus` instead of React's `autoFocus` (which fires while
+  the dialog is still closed).
+- Short messages: `useToast()`; pass `{ success: true }` for the green version.
+- Rendering crashes are caught by `ErrorBoundary`; failed actions should show a toast.
+
+## Tests
+
+- Test **high-level flows** the way someone uses the app (`tests/flows.spec.ts`), not every
+  function separately. Add a flow when a feature adds a new path through the app.
+- Tests run against the mock preview. Find elements by role and label, like a screen reader.
+- Each test starts on a fresh page; the fake backend keeps changes in memory until reload.
+
+## Mock preview
+
+`npm run preview:mock` → http://localhost:5199 with a fake backend and sample data.
+Shortcuts: `?login`, `?screen=amount`, `?screen=scanner`, `?screen=ai`.
+
+## AI meal logging
+
+`src/lib/ai.ts` calls the Supabase Edge Function `estimate-meal` and defines the response
+shape. The function itself is not built yet; it must keep the AI key server-side, only answer
+the two users, and match foods against the user's own library first.

@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { type FormEvent, useEffect, useState } from 'react'
 import { useToast } from '../components/useToast'
 import { updateProfile } from '../lib/api'
 import { fmt, kcalFromMacros, parseNumber } from '../lib/nutrition'
@@ -50,12 +50,14 @@ export default function Settings() {
           is what these macros add up to
         </p>
         {error && <p className="small error">{error}</p>}
-        <button className="primary">Save targets</button>
+        <button type="submit" className="primary">
+          Save targets
+        </button>
       </form>
 
       <section className="account">
         <span>{email ? `Signed in as ${email}` : 'Signed in'}</span>
-        <button className="secondary" onClick={() => supabase.auth.signOut()}>
+        <button type="button" className="secondary" onClick={() => supabase.auth.signOut()}>
           Sign out
         </button>
       </section>

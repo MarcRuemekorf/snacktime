@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import Sheet from './Sheet'
-import type { Macros, NewFood } from '../lib/types'
 import { fmt, macrosFor, parseNumber } from '../lib/nutrition'
+import type { Macros, NewFood } from '../lib/types'
+import Sheet from './Sheet'
 
 /** Pick how many grams of a food to log, with a live macro preview. */
 export default function AmountSheet({
@@ -35,7 +35,12 @@ export default function AmountSheet({
     .slice(0, 4)
 
   return (
-    <Sheet title={food.name} badge={food.brand} subtitle={`${fmt(food.kcal_100g, 'kcal')} kcal per 100 g`} onClose={onClose}>
+    <Sheet
+      title={food.name}
+      badge={food.brand}
+      subtitle={`${fmt(food.kcal_100g, 'kcal')} kcal per 100 g`}
+      onClose={onClose}
+    >
       <label className="amount-input">
         <span className="visually-hidden">Amount in grams</span>
         <input
@@ -52,7 +57,13 @@ export default function AmountSheet({
       <div className="field-group">
         <div className="segmented">
           {quickAmounts.map((g) => (
-            <button key={g} className={grams === g ? 'active' : ''} aria-pressed={grams === g} onClick={() => setInput(String(g))}>
+            <button
+              type="button"
+              key={g}
+              className={grams === g ? 'active' : ''}
+              aria-pressed={grams === g}
+              onClick={() => setInput(String(g))}
+            >
               {fmt(g)} g
             </button>
           ))}
@@ -62,11 +73,16 @@ export default function AmountSheet({
 
       <MacroPreview macros={preview} />
 
-      <button className="primary full" disabled={!valid || confirmDisabled} onClick={() => onConfirm(grams)}>
+      <button
+        type="button"
+        className="primary full"
+        disabled={!valid || confirmDisabled}
+        onClick={() => onConfirm(grams)}
+      >
         {confirmLabel}
       </button>
       {onEditFood && (
-        <button className="hint-link" onClick={onEditFood}>
+        <button type="button" className="hint-link" onClick={onEditFood}>
           Wrong values? <span>Edit this food</span>
         </button>
       )}

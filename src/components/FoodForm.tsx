@@ -1,8 +1,8 @@
-import { useState, type FormEvent } from 'react'
-import Sheet from './Sheet'
+import { type FormEvent, useState } from 'react'
 import { saveFood } from '../lib/api'
 import { fmt, kcalFromMacros, parseNumber } from '../lib/nutrition'
 import type { Food, NewFood } from '../lib/types'
+import Sheet from './Sheet'
 
 const EMPTY: NewFood = {
   name: '',
@@ -116,7 +116,11 @@ export default function FoodForm({
             <button type="button" className={basis === '100g' ? 'active' : ''} onClick={() => switchBasis('100g')}>
               100 g
             </button>
-            <button type="button" className={basis === 'portion' ? 'active' : ''} onClick={() => switchBasis('portion')}>
+            <button
+              type="button"
+              className={basis === 'portion' ? 'active' : ''}
+              onClick={() => switchBasis('portion')}
+            >
               portion
             </button>
           </div>
@@ -142,7 +146,7 @@ export default function FoodForm({
         )}
         {error && <p className="error">{error}</p>}
 
-        <button className="primary full" disabled={busy}>
+        <button type="submit" className="primary full" disabled={busy}>
           {busy ? 'Saving…' : 'Save food'}
         </button>
       </form>

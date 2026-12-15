@@ -1,0 +1,22 @@
+/* ------------------------------------------------------------------ toast */
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom) + 92px);
+  transform: translateX(-50%);
+  background: var(--pill);
+  color: var(--pill-text);
+  padding: 10px 16px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  z-index: 30;
+  max-width: calc(100% - 32px);
+  text-align: center;
+  animation: fade 0.2s ease;
+}
+.toast-success {
+  background: var(--success);
+  color: var(--on-success);
+}

@@ -14,6 +14,7 @@ import App from '../src/App'
 import AiResult from '../src/components/AiResult'
 import AmountSheet from '../src/components/AmountSheet'
 import BarcodeScanner from '../src/components/BarcodeScanner'
+import ErrorBoundary from '../src/components/ErrorBoundary'
 import MealSelect from '../src/components/MealSelect'
 import { oats } from './mockApi'
 import { sampleAiItems } from './mockSupabase'
@@ -22,12 +23,21 @@ const screen = new URLSearchParams(location.search).get('screen')
 const noop = () => {}
 
 const screens: Record<string, () => ReactNode> = {
-  amount: () => <AmountSheet food={oats} initialGrams={60} confirmLabel="Add to breakfast" onConfirm={noop} onClose={noop} onEditFood={noop} />,
+  amount: () => (
+    <AmountSheet
+      food={oats}
+      initialGrams={60}
+      confirmLabel="Add to breakfast"
+      onConfirm={noop}
+      onClose={noop}
+      onEditFood={noop}
+    />
+  ),
   scanner: () => <BarcodeScanner meal="breakfast" onMealChange={noop} onDetected={noop} onClose={noop} />,
   ai: () => (
     <main className="app">
       <header className="page-header">
-        <button className="icon-button" aria-label="Back">
+        <button type="button" className="icon-button" aria-label="Back">
           <ChevronLeft size="1.125rem" />
         </button>
         <MealSelect value="breakfast" onChange={noop} />
@@ -47,8 +57,11 @@ const screens: Record<string, () => ReactNode> = {
 }
 
 // Same icon defaults as src/main.tsx
-createRoot(document.getElementById('root')!).render(
+const root = document.getElementById('root')
+if (!root) throw new Error('index.html is missing <div id="root">')
+
+createRoot(root).render(
   <LucideProvider size="1rem" strokeWidth={2}>
-    {screen && screens[screen] ? screens[screen]() : <App />}
+    <ErrorBoundary>{screen && screens[screen] ? screens[screen]() : <App />}</ErrorBoundary>
   </LucideProvider>,
 )

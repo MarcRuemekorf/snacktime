@@ -1,13 +1,13 @@
+import type { Session } from '@supabase/supabase-js'
 import { useCallback, useEffect, useState } from 'react'
 import { HashRouter, NavLink, Route, Routes } from 'react-router-dom'
-import type { Session } from '@supabase/supabase-js'
-import { isConfigured, supabase } from './lib/supabase'
 import { getProfile } from './lib/api'
-import type { Profile } from './lib/types'
 import { ProfileContext } from './lib/profileContext'
-import Login from './pages/Login'
-import Diary from './pages/Diary'
+import { isConfigured, supabase } from './lib/supabase'
+import type { Profile } from './lib/types'
 import AddFood from './pages/AddFood'
+import Diary from './pages/Diary'
+import Login from './pages/Login'
 import SavedMeals from './pages/SavedMeals'
 import Settings from './pages/Settings'
 
@@ -56,7 +56,9 @@ export default function App() {
           </Routes>
         </main>
         <nav className="tabbar" aria-label="Main">
-          <NavLink to="/" end>Log</NavLink>
+          <NavLink to="/" end>
+            Log
+          </NavLink>
           <NavLink to="/meals">Meals</NavLink>
           <NavLink to="/settings">Settings</NavLink>
         </nav>
@@ -71,8 +73,8 @@ function NotConfigured() {
       <div className="card">
         <h1>Almost there</h1>
         <p>
-          Copy <code>.env.example</code> to <code>.env.local</code>, fill in your Supabase URL and key,
-          and restart <code>npm run dev</code>.
+          Copy <code>.env.example</code> to <code>.env.local</code>, fill in your Supabase URL and key, and restart{' '}
+          <code>npm run dev</code>.
         </p>
       </div>
     </div>

@@ -8,6 +8,10 @@ dev-dist/
 .env.*
 !.env.example
 
+# Playwright output
+test-results/
+playwright-report/
+
 # Logs, editor and OS files
 *.log
 .DS_Store

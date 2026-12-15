@@ -9,7 +9,7 @@ import { copyMeal, deleteEntry, getEntries, saveMealFromEntries, updateEntryGram
 import { addDays, dayTitle, today } from '../lib/dates'
 import { fmt, parseNumber, scaleMacros, sumMacros } from '../lib/nutrition'
 import { useProfile } from '../lib/profileContext'
-import { MEAL_LABELS, MEAL_TYPES, type DiaryEntry, type MealType } from '../lib/types'
+import { type DiaryEntry, MEAL_LABELS, MEAL_TYPES, type MealType } from '../lib/types'
 
 export default function Diary() {
   const { profile } = useProfile()
@@ -37,20 +37,29 @@ export default function Diary() {
 
   async function handleCopyYesterday(meal: MealType) {
     const count = await copyMeal(addDays(day, -1), day, meal)
-    showToast(count ? `Copied ${count} item${count > 1 ? 's' : ''} from yesterday` : `Nothing logged for ${MEAL_LABELS[meal].toLowerCase()} yesterday`)
+    showToast(
+      count
+        ? `Copied ${count} item${count > 1 ? 's' : ''} from yesterday`
+        : `Nothing logged for ${MEAL_LABELS[meal].toLowerCase()} yesterday`,
+    )
     await load()
   }
 
   return (
     <>
       <header className="day-nav">
-        <button className="icon-button" onClick={() => goToDay(addDays(day, -1))} aria-label="Previous day">
+        <button
+          type="button"
+          className="icon-button"
+          onClick={() => goToDay(addDays(day, -1))}
+          aria-label="Previous day"
+        >
           <ChevronLeft size="1.125rem" />
         </button>
-        <button className="day-label" onClick={() => goToDay(today())}>
+        <button type="button" className="day-label" onClick={() => goToDay(today())}>
           {dayTitle(day)}
         </button>
-        <button className="icon-button" onClick={() => goToDay(addDays(day, 1))} aria-label="Next day">
+        <button type="button" className="icon-button" onClick={() => goToDay(addDays(day, 1))} aria-label="Next day">
           <ChevronRight size="1.125rem" />
         </button>
       </header>
@@ -137,7 +146,7 @@ function MealSection({
       </header>
 
       {entries.map((entry) => (
-        <button key={entry.id} className="entry" onClick={() => onEdit(entry)}>
+        <button type="button" key={entry.id} className="entry" onClick={() => onEdit(entry)}>
           <span className="entry-name">
             {entry.food_name} <span>· {fmt(entry.grams)} g</span>
           </span>
@@ -151,11 +160,11 @@ function MealSection({
           Add
         </Link>
         {entries.length === 0 ? (
-          <button className="link" onClick={onCopyYesterday}>
+          <button type="button" className="link" onClick={onCopyYesterday}>
             Copy yesterday
           </button>
         ) : (
-          <button className="link" onClick={onSaveAsMeal}>
+          <button type="button" className="link" onClick={onSaveAsMeal}>
             Save as meal
           </button>
         )}
@@ -165,7 +174,15 @@ function MealSection({
 }
 
 /** Change the amount of a logged item, or remove it. */
-function EditEntrySheet({ entry, onClose, onChanged }: { entry: DiaryEntry; onClose: () => void; onChanged: () => void }) {
+function EditEntrySheet({
+  entry,
+  onClose,
+  onChanged,
+}: {
+  entry: DiaryEntry
+  onClose: () => void
+  onChanged: () => void
+}) {
   const [input, setInput] = useState(String(entry.grams))
   const grams = parseNumber(input)
   const valid = grams > 0
@@ -185,14 +202,20 @@ function EditEntrySheet({ entry, onClose, onChanged }: { entry: DiaryEntry; onCl
     <Sheet title={entry.food_name} subtitle={`Logged ${fmt(entry.grams)} g`} onClose={onClose}>
       <label className="amount-input">
         <span className="visually-hidden">Amount in grams</span>
-        <input type="text" inputMode="decimal" value={input} onChange={(e) => setInput(e.target.value)} onFocus={(e) => e.target.select()} />
+        <input
+          type="text"
+          inputMode="decimal"
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          onFocus={(e) => e.target.select()}
+        />
         <span aria-hidden="true">g</span>
       </label>
       <MacroPreview macros={preview} />
-      <button className="primary full" disabled={!valid} onClick={save}>
+      <button type="button" className="primary full" disabled={!valid} onClick={save}>
         Save
       </button>
-      <button className="danger full" onClick={remove}>
+      <button type="button" className="danger full" onClick={remove}>
         Remove from diary
       </button>
     </Sheet>
@@ -231,9 +254,14 @@ function SaveMealSheet({
       </ul>
       <label>
         Name
-        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Usual breakfast" data-autofocus />
+        <input
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder="e.g. Usual breakfast"
+          data-autofocus
+        />
       </label>
-      <button className="primary full" disabled={!name.trim() || busy} onClick={save}>
+      <button type="button" className="primary full" disabled={!name.trim() || busy} onClick={save}>
         Save meal
       </button>
     </Sheet>

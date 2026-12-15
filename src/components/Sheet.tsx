@@ -1,5 +1,5 @@
-import { useId, type ReactNode } from 'react'
 import { X } from 'lucide-react'
+import { type ReactNode, useId } from 'react'
 import Dialog from './Dialog'
 
 /** A panel that slides up from the bottom of the screen. Tap outside or press Escape to close. */
@@ -41,7 +41,7 @@ export default function Sheet({
               </span>
             )}
           </div>
-          <button className="icon-button" onClick={onClose} aria-label="Close">
+          <button type="button" className="icon-button" onClick={onClose} aria-label="Close">
             <X />
           </button>
         </header>

@@ -1,0 +1,79 @@
+/* ------------------------------------------------------------------
+   Design tokens. Change colours here and the whole app follows.
+   Light mode = "Blue light", dark mode = "Blue dark"
+   (both from the Snacktime canvas in Claude Design).
+   ------------------------------------------------------------------ */
+:root {
+  /* Blue surfaces: the same in both modes, always with white text on top */
+  --hero: linear-gradient(140deg, #4a76ff 0%, #2f5cf0 100%); /* calories card, AI card, kcal target */
+  --hero-text: #ffffff;
+  --hero-muted: rgb(255 255 255 / 0.7); /* secondary text on --hero */
+  --hero-chip: rgb(255 255 255 / 0.16); /* pills, fields and buttons on --hero */
+  --hero-track: rgb(255 255 255 / 0.22); /* empty part of the calories bar */
+  --hero-over: #ffc4bd; /* "over your goal", readable on blue */
+  --accent: #3d6bff; /* primary actions, focus ring */
+  --on-accent: #ffffff; /* text on --accent */
+  --accent-bar: linear-gradient(90deg, #2f5cf0 0%, #4f7bff 100%); /* macro bars */
+  --accent-track: rgb(61 107 255 / 0.22); /* empty part of a macro bar */
+  --ink: #111111; /* text on white surfaces */
+  --paper: #ffffff;
+  --tab: #e4e4e4; /* inactive tab / secondary button */
+
+  /* Blue light */
+  --bg: #ececec;
+  --card: #ffffff;
+  --card-2: #f1f1f1; /* tiles and buttons inside a card or sheet */
+  --sheet: #ffffff;
+  --text: #111111;
+  --muted: #6b6b6b;
+  --line: #ececec;
+  --accent-text: #2f5cf0; /* blue text, dark enough for a light card */
+  --button-soft: #e4e4e4; /* "+ Add", Delete */
+  --pill: #111111; /* small badges, quick-add buttons, AI shortcut */
+  --pill-text: #ffffff;
+  --segment-track: #f1f1f1;
+  --segment: #ffffff;
+  --grabber: #e6e6e6;
+  --backdrop: rgb(17 17 17 / 0.45);
+  --danger: #c62828;
+  --on-danger: #ffffff;
+  --success: #15803d; /* green "Saved" toast; white text stays readable in both modes */
+  --on-success: #ffffff;
+  --warning-bg: #fff4dc;
+
+  --font: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Archivo Variable', Archivo, var(--font);
+  --display-stretch: 112%; /* the design's slightly wide Archivo */
+
+  color-scheme: light dark;
+  font-family: var(--font);
+  font-stretch: 100%;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (prefers-color-scheme: dark) {
+  /* Blue dark */
+  :root {
+    --bg: #050505;
+    --card: #1a1a1a;
+    --card-2: #242424;
+    --sheet: #121212;
+    --text: #ffffff;
+    --muted: #a3a3a3;
+    --line: #2a2a2a;
+    --accent-text: #7c9bff;
+    --button-soft: #2a2a2a;
+    --pill: #ffffff;
+    --pill-text: #111111;
+    --segment-track: #ffffff;
+    --segment: #e4e4e4;
+    --grabber: #333333;
+    --backdrop: rgb(0 0 0 / 0.6);
+    --danger: #ff6b5e;
+    --on-danger: #111111; /* the light red needs dark text */
+    --warning-bg: #3a2f17;
+  }
+}

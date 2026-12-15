@@ -2,8 +2,8 @@
 // never talk to Supabase directly. Row Level Security (see schema.sql)
 // makes sure every query only sees the signed-in user's own diary.
 
-import { supabase } from './supabase'
 import { macrosFor, scaleMacros } from './nutrition'
+import { supabase } from './supabase'
 import type { DiaryEntry, Food, MealType, NewFood, Profile, RecentFood, SavedMeal } from './types'
 
 /**
@@ -28,9 +28,7 @@ export async function updateProfile(id: string, patch: Partial<Omit<Profile, 'id
 // ---------------------------------------------------------------- diary
 
 export async function getEntries(day: string): Promise<DiaryEntry[]> {
-  return unwrap(
-    await supabase.from('diary_entries').select('*').eq('day', day).order('created_at'),
-  )
+  return unwrap(await supabase.from('diary_entries').select('*').eq('day', day).order('created_at'))
 }
 
 /** What's needed to log one food. */
@@ -61,7 +59,12 @@ export async function addEntry(entry: NewEntry): Promise<void> {
 /** Change the amount of a logged food; macros scale along. */
 export async function updateEntryGrams(entry: DiaryEntry, grams: number): Promise<void> {
   const macros = scaleMacros(entry, grams / entry.grams)
-  unwrap(await supabase.from('diary_entries').update({ grams, ...macros }).eq('id', entry.id))
+  unwrap(
+    await supabase
+      .from('diary_entries')
+      .update({ grams, ...macros })
+      .eq('id', entry.id),
+  )
 }
 
 export async function deleteEntry(id: string): Promise<void> {
@@ -123,12 +126,7 @@ export async function searchMyFoods(query: string): Promise<Food[]> {
   const q = query.replace(/[,()%*]/g, ' ').trim()
   if (!q) return []
   return unwrap(
-    await supabase
-      .from('foods')
-      .select('*')
-      .or(`name.ilike.%${q}%,brand.ilike.%${q}%`)
-      .order('name')
-      .limit(30),
+    await supabase.from('foods').select('*').or(`name.ilike.%${q}%,brand.ilike.%${q}%`).order('name').limit(30),
   )
 }
 
@@ -138,9 +136,7 @@ export async function findFoodByBarcode(barcode: string): Promise<Food | null> {
 
 /** Create a new food, or update an existing one when `id` is given. */
 export async function saveFood(food: NewFood, id?: string): Promise<Food> {
-  const query = id
-    ? supabase.from('foods').update(food).eq('id', id)
-    : supabase.from('foods').insert(food)
+  const query = id ? supabase.from('foods').update(food).eq('id', id) : supabase.from('foods').insert(food)
   return unwrap(await query.select().single())
 }
 
@@ -157,9 +153,7 @@ export async function getSavedMeals(): Promise<SavedMeal[]> {
 
 /** Turn what you logged for a meal into a reusable saved meal. */
 export async function saveMealFromEntries(name: string, meal: MealType, entries: DiaryEntry[]): Promise<void> {
-  const saved: { id: string } = unwrap(
-    await supabase.from('saved_meals').insert({ name, meal }).select('id').single(),
-  )
+  const saved: { id: string } = unwrap(await supabase.from('saved_meals').insert({ name, meal }).select('id').single())
   const items = entries
     .filter((e) => e.food_id) // skip foods that were deleted from the library
     .map((e) => ({ saved_meal_id: saved.id, food_id: e.food_id, grams: e.grams }))
