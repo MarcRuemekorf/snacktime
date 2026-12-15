@@ -96,7 +96,7 @@ export async function estimate(
   photo: Photo | null,
   library: LibraryFood[],
 ): Promise<EstimateItem[]> {
-  const client = new Anthropic({ baseURL: settings.baseURL, apiKey: settings.apiKey, timeout: 40_000, maxRetries: 1 })
+  const client = new Anthropic({ baseURL: settings.baseURL, apiKey: settings.apiKey, timeout: 30_000, maxRetries: 0 })
 
   const content: Anthropic.ContentBlockParam[] = []
   if (photo) {

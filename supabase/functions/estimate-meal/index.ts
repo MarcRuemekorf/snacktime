@@ -63,7 +63,14 @@ Deno.serve(async (req) => {
       console.error('AI provider rejected the key')
       return json({ error: 'The AI provider rejected the key. Check AI_API_KEY.' }, 502)
     }
-    if (e instanceof Anthropic.RateLimitError) return json({ error: 'The AI is busy. Try again in a minute.' }, 503)
+    if (e instanceof Anthropic.RateLimitError) {
+      // Also a provider's spending limit or empty balance, not only "too many requests".
+      console.error('AI provider limit', e.message)
+      return json(
+        { error: 'The AI provider hit a rate or spending limit. Try again later, or check your AI account.' },
+        503,
+      )
+    }
     // Before APIError: connection errors and timeouts are a subclass of it.
     if (e instanceof Anthropic.APIConnectionError) {
       console.error('AI provider unreachable', e.message)
