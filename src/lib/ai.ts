@@ -31,10 +31,14 @@ export async function estimateMeal(text: string, photo: File | null): Promise<Ai
   const body = { text, photo: photo ? await shrinkPhoto(photo) : null }
   const { data, error } = await supabase.functions.invoke('estimate-meal', { body })
   if (error) {
-    if (error instanceof FunctionsHttpError && error.context.status === 404) {
+    if (!(error instanceof FunctionsHttpError)) throw error
+    const response = error.context as Response
+    const detail = (await response.json().catch(() => null)) as { error?: string } | null
+    // 404: the function isn't deployed. not_configured: it is, but no AI provider is set.
+    if (response.status === 404 || detail?.error === 'not_configured') {
       throw new AiNotSetUpError('AI logging isn’t set up yet.')
     }
-    throw error
+    throw new Error(detail?.error ?? error.message)
   }
   return data as AiEstimate
 }

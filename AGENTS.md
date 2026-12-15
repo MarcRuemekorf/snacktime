@@ -113,6 +113,17 @@ Shortcuts: `?login`, `?screen=amount`, `?screen=scanner`, `?screen=ai`.
 
 ## AI meal logging
 
-`src/lib/ai.ts` calls the Supabase Edge Function `estimate-meal` and defines the response
-shape. The function itself is not built yet; it must keep the AI key server-side, only answer
-the two users, and match foods against the user's own library first.
+- "Log with AI" calls the Edge Function `supabase/functions/estimate-meal/` through
+  `src/lib/ai.ts`. Bring your own AI: the provider comes from the function's secrets
+  `AI_BASE_URL`, `AI_API_KEY` and `AI_MODEL` (examples in `supabase/functions/.env.example`).
+- The function speaks the **Anthropic Messages** format through the official Anthropic SDK,
+  so it works with Anthropic, NanoGPT, OpenRouter, Bedrock and Ollama (comparison in #5).
+  Keep it portable: photos as base64, the answer through the `report_foods` tool (no
+  JSON-schema output, no forced `tool_choice`), and validate the tool input like user input.
+- The function checks the signed-in user itself before calling the AI: Supabase's own check
+  also lets the public app key through, and every call costs AI credit.
+- Local: put the settings in `supabase/functions/.env` (git-ignored) and run
+  `npx supabase functions serve`. Without settings it answers `503 not_configured`, which
+  the app shows as "AI logging isn't set up yet".
+- Function imports are pinned in its `deno.json`. Type-check with
+  `deno check --config supabase/functions/estimate-meal/deno.json supabase/functions/estimate-meal/index.ts`.
