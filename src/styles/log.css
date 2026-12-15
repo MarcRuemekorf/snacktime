@@ -1,0 +1,215 @@
+/* ------------------------------------------------------------------ diary */
+
+.day-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.day-label {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  min-height: 44px;
+  padding: 0 12px;
+}
+
+.hero {
+  background: var(--hero);
+  color: var(--hero-text);
+  border-radius: 22px;
+  padding: 18px 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.hero-label {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.hero-number {
+  font-size: 92px;
+  letter-spacing: -0.05em;
+  margin-top: 12px;
+}
+.hero-sub {
+  font-size: 13px;
+  color: var(--hero-muted);
+  margin-top: 8px;
+}
+.hero.over .hero-number {
+  color: var(--hero-over);
+}
+.hero .pill {
+  background: var(--hero-chip);
+  color: var(--hero-text);
+  height: 26px;
+  font-weight: 600;
+}
+
+.bar {
+  height: 6px;
+  background: var(--accent-track);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 4px;
+}
+.bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent-bar);
+  transition: width 0.3s ease;
+}
+.bar-hero {
+  height: 8px;
+  background: var(--hero-track);
+  margin-top: 10px;
+}
+.bar-hero .bar-fill {
+  background: var(--hero-text);
+}
+.bar-over {
+  background: var(--danger);
+}
+.bar-hero .bar-over {
+  background: var(--hero-over);
+}
+
+/* "Log with AI" shortcut under the calories card */
+.ai-shortcut {
+  height: 64px;
+  padding: 0 12px 0 20px;
+  border-radius: 18px;
+  background: var(--pill);
+  color: var(--pill-text);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.ai-shortcut-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
+  font-weight: 800;
+  font-size: 20px;
+  letter-spacing: -0.02em;
+}
+.ai-shortcut-label svg {
+  color: var(--accent);
+}
+.ai-shortcut-arrow {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--accent);
+  color: var(--on-accent);
+  display: grid;
+  place-items: center;
+}
+
+.macro-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.macro {
+  background: var(--card);
+  border-radius: 18px;
+  padding: 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.macro-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.macro-value {
+  font-size: clamp(24px, 7.2vw, 30px);
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+.macro-value small {
+  font-family: var(--font);
+  font-stretch: 100%;
+  font-weight: 500;
+  font-size: 12px;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
+.meal {
+  display: flex;
+  flex-direction: column;
+}
+.meal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+.meal-header h2 {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.meal-empty {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.entry {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+}
+.entry:last-of-type {
+  border-bottom: none;
+}
+.entry-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.entry-name span {
+  color: var(--muted);
+}
+
+.meal-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 8px;
+}
+.add-button {
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 12px;
+  background: var(--button-soft);
+  color: var(--text);
+  font-weight: 700;
+  font-size: 14px;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}

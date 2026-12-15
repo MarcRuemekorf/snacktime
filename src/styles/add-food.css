@@ -1,0 +1,285 @@
+/* ------------------------------------------------------------------ add food */
+
+/* "Log with AI": describe a meal (or add a photo) */
+.ai-card {
+  min-height: 264px;
+  border-radius: 24px;
+  background: var(--hero);
+  color: var(--hero-text);
+  padding: 18px 16px 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ai-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ai-card label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 12px;
+}
+.ai-card textarea {
+  flex: 1;
+  resize: none;
+  border: none;
+  outline: none;
+  background: transparent;
+  padding: 0;
+  color: var(--hero-text);
+  font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
+  font-weight: 700;
+  font-size: 30px;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.ai-card textarea::placeholder {
+  color: rgb(255 255 255 / 0.72);
+  opacity: 1;
+}
+.ai-card-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.ai-card-actions button {
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+}
+.ai-attach {
+  background: var(--hero-chip);
+  color: var(--hero-text);
+  background-size: cover;
+  background-position: center;
+}
+.ai-send {
+  background: #ffffff;
+  color: var(--accent);
+}
+.ai-status {
+  flex: 1;
+  font-size: 13px;
+  color: var(--hero-muted);
+  text-align: center;
+}
+
+/* While searching, the AI card shrinks to this bar */
+.ai-bar {
+  height: 56px;
+  padding: 0 18px;
+  border-radius: 16px;
+  background: var(--accent);
+  color: var(--on-accent);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 15px;
+}
+
+/* AI result: what you wrote, the estimate, and each food to check */
+.ai-said {
+  background: var(--card);
+  border-radius: 18px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ai-said .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent-text);
+}
+.ai-said p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.ai-total {
+  background: var(--hero);
+  color: var(--hero-text);
+  border-radius: 22px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ai-total-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.ai-total-numbers {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 4px;
+}
+.ai-total .display {
+  font-size: 64px;
+  letter-spacing: -0.05em;
+  line-height: 0.9;
+}
+.ai-total .pill {
+  background: var(--hero-chip);
+  color: var(--hero-text);
+  height: 26px;
+  font-weight: 600;
+}
+.ai-amount {
+  height: 44px;
+  padding: 0 14px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: var(--pill);
+  color: var(--pill-text);
+  font-weight: 700;
+  font-size: 14px;
+}
+.row-guessed {
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+.ai-guessed {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.search-row {
+  display: flex;
+  gap: 8px;
+}
+.search-field {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 52px;
+  padding: 0 4px 0 16px;
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--muted);
+}
+.search-field:focus-within {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.search-field input {
+  flex: 1;
+  min-width: 0;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.search-field input::-webkit-search-cancel-button {
+  display: none;
+}
+.search-field .clear {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 62px;
+  padding: 8px 10px 8px 16px;
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--text);
+  text-align: left;
+}
+.row-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+}
+.row-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  font-size: 15px;
+}
+.row-sub {
+  font-size: 12px;
+  color: var(--muted);
+}
+.row-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--accent-text);
+  font-weight: 600;
+}
+.row-kcal {
+  font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
+  font-weight: 800;
+  font-size: 18px;
+  white-space: nowrap;
+}
+.row-kcal small {
+  font-family: var(--font);
+  font-stretch: 100%;
+  font-weight: 500;
+  font-size: 11px;
+  color: var(--muted);
+  margin-left: 4px;
+}
+.row-chevron {
+  color: var(--muted);
+  flex-shrink: 0;
+}
+.row-empty {
+  color: var(--muted);
+  font-size: 14px;
+  padding: 4px 2px;
+  margin: 0;
+}
+
+.quick-add {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: var(--pill);
+  color: var(--pill-text);
+  display: grid;
+  place-items: center;
+}
+.quick-add-accent {
+  background: var(--accent);
+  color: var(--on-accent);
+}

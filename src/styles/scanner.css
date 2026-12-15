@@ -1,0 +1,115 @@
+/* ------------------------------------------------------------------ scanner */
+
+/* Always dark: it sits on top of a camera feed. */
+.scanner {
+  position: fixed;
+  inset: 0;
+  background: #161616;
+  z-index: 20;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+}
+.scanner video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.scanner-top {
+  position: relative;
+  padding: calc(env(safe-area-inset-top) + 16px) 16px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  background: linear-gradient(rgb(0 0 0 / 0.55), transparent);
+}
+.scanner-top header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.scanner-top .icon-button {
+  background: rgb(255 255 255 / 0.12);
+  color: #fff;
+}
+.scanner-top .meal-select {
+  background: #fff;
+  color: var(--ink);
+}
+.scanner-top h1 {
+  margin: 0 8px 12px;
+  font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
+  font-weight: 800;
+  font-size: 40px;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+.scanner-frame {
+  position: relative;
+  flex: 1;
+  margin: 0 40px;
+  max-height: 220px;
+  border: 3px solid rgb(255 255 255 / 0.85);
+  border-radius: 20px;
+  box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.35);
+}
+.scanner-frame::after {
+  content: '';
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  top: 50%;
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #2f5cf0 0%, #4f7bff 50%, #2f5cf0 100%);
+}
+.scanner-hint {
+  position: relative;
+  margin: 24px 24px auto;
+  text-align: center;
+  font-size: 15px;
+  color: #c9c9c9;
+}
+/* Keep the controls above the frame's darkening shadow.
+   The camera part is always dark; the panel below follows light/dark mode. */
+.scanner-top,
+.scanner-hint,
+.scanner-bottom {
+  z-index: 1;
+}
+.scanner-bottom {
+  position: relative;
+  background: var(--sheet);
+  border-top: 1px solid var(--card-2);
+  color: var(--text);
+  padding: 20px 16px calc(env(safe-area-inset-bottom) + 24px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.scanner-manual {
+  display: flex;
+  gap: 8px;
+}
+.scanner-manual input {
+  margin: 0;
+  height: 56px;
+  background: var(--card-2);
+  color: var(--text);
+}
+.scanner-manual .primary {
+  padding: 0 22px;
+  font-size: 15px;
+}
+.scanner-bottom .full {
+  margin: 0;
+}
+.scanner-bottom p {
+  margin: 4px 0 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted);
+}

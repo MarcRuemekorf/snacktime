@@ -1,25 +1,24 @@
-import { Bookmark, ChevronLeft, ChevronRight, Plus, ScanBarcode, Search, Sparkles, X } from 'lucide-react'
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { ChevronLeft, ChevronRight, ScanBarcode, Search, Sparkles, X } from 'lucide-react'
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import AiLogCard from '../components/AiLogCard'
 import AiResult from '../components/AiResult'
 import AmountSheet from '../components/AmountSheet'
 import FoodForm from '../components/FoodForm'
+import { FoodRow, SavedMealRow } from '../components/FoodRows'
 import MealSelect from '../components/MealSelect'
+import { useAiLog } from '../components/useAiLog'
 import { useToast } from '../components/useToast'
-import { AiNotSetUpError, estimateMeal, isFromLibrary, type AiItem } from '../lib/ai'
 import {
-  addEntries,
   addEntry,
   addSavedMealToDiary,
   findFoodByBarcode,
   getRecentFoods,
   getSavedMeals,
-  saveFood,
   searchMyFoods,
 } from '../lib/api'
 import { today } from '../lib/dates'
-import { fmt, macrosFor, sumMacros } from '../lib/nutrition'
+import { fmt } from '../lib/nutrition'
 import { lookupBarcode, searchProducts } from '../lib/openFoodFacts'
 import {
   MEAL_LABELS,
@@ -66,13 +65,7 @@ export default function AddFood() {
   const [scanning, setScanning] = useState(false)
   const [toast, showToast] = useToast()
 
-  // Log with AI
-  const [aiText, setAiText] = useState('')
-  const [aiPhoto, setAiPhoto] = useState<File | null>(null)
-  const [aiBusy, setAiBusy] = useState(false)
-  const [aiItems, setAiItems] = useState<AiItem[] | null>(null) // set = showing the result screen
-  const [aiAdjusting, setAiAdjusting] = useState<number | null>(null) // index of the item being changed
-  const aiTextarea = useRef<HTMLTextAreaElement>(null)
+  const ai = useAiLog({ day, meal, showToast, onAdded: () => navigate(`/${dayQuery}`) })
 
   const loadRecents = useCallback(async () => setRecents(meal ? await getRecentFoods(meal) : []), [meal])
 
@@ -142,43 +135,10 @@ export default function AddFood() {
     }
   }
 
-  async function askAi() {
-    setAiBusy(true)
-    try {
-      const { items } = await estimateMeal(aiText.trim(), aiPhoto)
-      setAiItems(items)
-    } catch (e) {
-      showToast(e instanceof AiNotSetUpError ? e.message : `AI failed: ${e instanceof Error ? e.message : e}`)
-    } finally {
-      setAiBusy(false)
-    }
-  }
-
-  /** Save the foods that are new to your library, then log everything in one go. */
-  async function addAiItems() {
-    if (!meal || !aiItems) return
-    setAiBusy(true)
-    try {
-      const entries = await Promise.all(
-        aiItems.map(async ({ food, grams }) => ({
-          day,
-          meal,
-          grams,
-          food: isFromLibrary(food) ? food : await saveFood(food),
-        })),
-      )
-      await addEntries(entries)
-      navigate(`/${dayQuery}`)
-    } catch (e) {
-      showToast(`Couldn't add: ${e instanceof Error ? e.message : e}`)
-      setAiBusy(false)
-    }
-  }
-
   /** "Or describe it to AI" while searching: back to the AI card, ready to type. */
   function switchToAi() {
     setQuery('')
-    setTimeout(() => aiTextarea.current?.focus())
+    setTimeout(() => ai.textareaRef.current?.focus())
   }
 
   /** Picked a product from Open Food Facts: reuse it if we already saved it. */
@@ -199,8 +159,8 @@ export default function AddFood() {
 
   const header = (
     <header className="page-header">
-      {aiItems ? (
-        <button className="icon-button" onClick={() => setAiItems(null)} aria-label="Back to add food">
+      {ai.items ? (
+        <button className="icon-button" onClick={ai.closeResult} aria-label="Back to add food">
           <ChevronLeft size="1.125rem" />
         </button>
       ) : (
@@ -212,35 +172,32 @@ export default function AddFood() {
     </header>
   )
 
-  if (aiItems) {
-    const adjusting = aiAdjusting !== null ? aiItems[aiAdjusting] : null
+  if (ai.items) {
+    const { adjusting } = ai
     return (
       <>
         {header}
         <AiResult
-          text={aiText}
-          items={aiItems}
+          text={ai.text}
+          items={ai.items}
           addLabel={
             mealLabel
-              ? `Add ${aiItems.length === 1 ? 'it' : `${aiItems.length} items`} to ${mealLabel}`
+              ? `Add ${ai.items.length === 1 ? 'it' : `${ai.items.length} items`} to ${mealLabel}`
               : 'Select a meal first'
           }
           canAdd={meal !== null}
-          busy={aiBusy}
-          onChangeAmount={setAiAdjusting}
-          onAdd={addAiItems}
-          onEdit={() => setAiItems(null)}
+          busy={ai.busy}
+          onChangeAmount={ai.setAdjusting}
+          onAdd={ai.addAll}
+          onEdit={ai.closeResult}
         />
         {adjusting && (
           <AmountSheet
-            food={adjusting.food}
-            initialGrams={adjusting.grams}
+            food={adjusting.item.food}
+            initialGrams={adjusting.item.grams}
             confirmLabel="Use this amount"
-            onConfirm={(grams) => {
-              setAiItems(aiItems.map((item, i) => (i === aiAdjusting ? { ...item, grams, guessed: false } : item)))
-              setAiAdjusting(null)
-            }}
-            onClose={() => setAiAdjusting(null)}
+            onConfirm={(grams) => ai.setGrams(adjusting.index, grams)}
+            onClose={() => ai.setAdjusting(null)}
           />
         )}
         {toast}
@@ -260,13 +217,13 @@ export default function AddFood() {
       ) : (
         <AiLogCard
           mealLabel={mealLabel}
-          text={aiText}
-          onTextChange={setAiText}
-          photo={aiPhoto}
-          onPhotoChange={setAiPhoto}
-          busy={aiBusy}
-          onSubmit={askAi}
-          textareaRef={aiTextarea}
+          text={ai.text}
+          onTextChange={ai.setText}
+          photo={ai.photo}
+          onPhotoChange={ai.setPhoto}
+          busy={ai.busy}
+          onSubmit={ai.ask}
+          textareaRef={ai.textareaRef}
         />
       )}
 
@@ -418,59 +375,6 @@ export default function AddFood() {
       )}
       {toast}
     </>
-  )
-}
-
-/** A food in a list: tap the row to choose an amount, tap + to add instantly. */
-function FoodRow({
-  food,
-  grams,
-  onOpen,
-  onQuickAdd,
-}: {
-  food: Food
-  grams: number
-  onOpen: () => void
-  onQuickAdd?: () => void
-}) {
-  const kcal = macrosFor(food, grams).kcal
-  return (
-    <div className="row">
-      <button className="row-main" onClick={onOpen}>
-        <span className="row-name">{food.name}</span>
-        <span className="row-sub">
-          {food.brand ? `${food.brand} · ` : ''}
-          {fmt(grams)} g · {fmt(kcal, 'kcal')} kcal
-        </span>
-      </button>
-      {onQuickAdd && (
-        <button className="quick-add" onClick={onQuickAdd} aria-label={`Add ${fmt(grams)} g ${food.name}`}>
-          <Plus />
-        </button>
-      )}
-    </div>
-  )
-}
-
-/** A saved meal: one tap on + adds the whole combination. */
-function SavedMealRow({ saved, onAdd }: { saved: SavedMeal; onAdd: () => void }) {
-  const kcal = sumMacros(saved.items.map((i) => macrosFor(i.food, i.grams))).kcal
-  return (
-    <div className="row">
-      <span className="row-main">
-        <span className="row-name">{saved.name}</span>
-        <span className="row-sub">
-          <span className="row-tag">
-            <Bookmark size="0.625rem" />
-            Saved meal
-          </span>{' '}
-          · {saved.items.length} item{saved.items.length === 1 ? '' : 's'} · {fmt(kcal, 'kcal')} kcal
-        </span>
-      </span>
-      <button className="quick-add quick-add-accent" onClick={onAdd} aria-label={`Add ${saved.name}`}>
-        <Plus />
-      </button>
-    </div>
   )
 }
 

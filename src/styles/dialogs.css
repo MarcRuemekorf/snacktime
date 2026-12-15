@@ -1,0 +1,211 @@
+/* ------------------------------------------------------------------ sheets */
+
+/* Popups use the native <dialog> (see Dialog.tsx). The <dialog> itself is the
+   dark full-screen backdrop; the panel inside is the sheet or confirm card. */
+.dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: var(--backdrop);
+  color: var(--text);
+}
+.dialog[open] {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  animation: fade 0.15s ease;
+}
+.dialog::backdrop {
+  background: transparent;
+}
+/* No scrolling the page behind an open popup */
+html:has(.dialog[open]) {
+  overflow: hidden;
+}
+
+.sheet {
+  background: var(--sheet);
+  width: 100%;
+  max-width: 560px;
+  max-height: 88dvh;
+  border-radius: 28px 28px 0 0;
+  display: flex;
+  flex-direction: column;
+  animation: slide-up 0.2s ease;
+}
+.sheet-tall {
+  height: 88dvh;
+}
+.sheet-grabber {
+  width: 40px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--grabber);
+  align-self: center;
+  margin-top: 10px;
+}
+.sheet-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px 4px;
+}
+.sheet-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.sheet-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sheet-title h2 {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.sheet-title .pill {
+  height: 22px;
+  padding: 0 8px;
+}
+.sheet-subtitle {
+  font-size: 12px;
+  color: var(--muted);
+}
+.sheet-header .icon-button {
+  background: var(--card-2);
+}
+.sheet-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px 16px calc(env(safe-area-inset-bottom) + 24px);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.sheet-body > .full {
+  margin-top: 0;
+}
+.sheet-body .hint-link {
+  margin-top: -6px;
+}
+
+.amount-input {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 0;
+}
+.amount-input input {
+  width: 3ch;
+  min-width: 1ch;
+  max-width: 100%;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border-radius: 0;
+  font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
+  font-weight: 800;
+  font-size: 96px;
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+.amount-input input:focus-visible {
+  box-shadow: none;
+}
+.amount-input span {
+  font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
+  font-weight: 700;
+  font-size: 32px;
+  color: var(--muted);
+}
+
+.preview {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.preview > div {
+  background: var(--card-2);
+  border-radius: 16px;
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.preview span {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.preview strong {
+  font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
+  font-weight: 800;
+  font-size: 24px;
+  letter-spacing: -0.03em;
+}
+.preview > .preview-kcal {
+  background: var(--pill);
+  color: var(--pill-text);
+}
+.preview > .preview-kcal span {
+  color: inherit;
+}
+
+/* Number inputs grow with their digits where the browser can do that. */
+@supports (field-sizing: content) {
+  .amount-input input,
+  .target input {
+    width: auto;
+    field-sizing: content;
+  }
+}
+
+/* "Are you sure?" card */
+.confirm {
+  flex: 1;
+  max-width: 528px;
+  margin: 0 16px calc(env(safe-area-inset-bottom) + 16px);
+  padding: 20px 16px 16px;
+  border-radius: 24px;
+  background: var(--sheet);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  animation: slide-up 0.2s ease;
+}
+.confirm h2 {
+  margin: 0 4px;
+  font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
+  font-weight: 800;
+  font-size: 26px;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+.confirm p {
+  margin: 0 4px 8px;
+  font-size: 15px;
+  color: var(--muted);
+}
+.danger-fill {
+  background: var(--danger);
+  color: var(--on-danger);
+}
