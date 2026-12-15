@@ -55,13 +55,15 @@ Open the URL it prints. The camera only works over **HTTPS** (or on `localhost`)
 
 ## 3. Deploy
 
-Any static host works. Netlify, Vercel and Cloudflare Pages all do this for free:
+Any static host works. Cloudflare is free and deploys every push for you:
 
-- Build command: `npm run build`
-- Output folder: `dist`
-- Environment variables: `VITE_SUPABASE_URL` and `VITE_SUPABASE_KEY`
+1. Push this folder to a GitHub repo.
+2. In Cloudflare, go to **Workers & Pages → Create** and import the GitHub repo. Use build command `npm run build` and `dist` as the output directory, and add the build variables `VITE_SUPABASE_URL` and `VITE_SUPABASE_KEY` (the publishable key, never the secret one) before the first deploy. The values are built into the app, so after changing them, retry the latest deployment.
+3. Under **Settings → Build → Branch control**, build only `main`. Builds of other branches need a Wrangler configuration file this project doesn't have.
+4. Optional: add your own domain under **Custom domains**, and turn on **Always Use HTTPS** for it.
+5. In Supabase, set **Authentication → URL Configuration → Site URL** to the app's address.
 
-Easiest route: push this folder to a GitHub repo, then use "Import project" on one of those hosts.
+The Node version comes from `.node-version`, which Cloudflare reads too. Netlify and Vercel work the same way: build command `npm run build`, output `dist`, and the same two variables.
 
 ## 4. Install on your phone
 
