@@ -3,6 +3,7 @@
 Track what you eat in seconds. Snacktime is a calorie and macro tracker that learns from your habits
 
 ### Log fast
+
 - **Your usual foods, ready to go.** Each meal shows what you normally eat then, at the amount you had last time. One tap adds it.
 - **Save your favourite meals.** Log a meal once, save it, and add the whole thing with one tap next time.
 - **Same as yesterday?** Copy a whole meal from the day before.
@@ -10,10 +11,12 @@ Track what you eat in seconds. Snacktime is a calorie and macro tracker that lea
 - Ask AI. Describe your meal than have AI generate the foods
 
 ### See where you stand
+
 - **Calories first, macros underneath.** Protein, carbs and fat each show your progress toward your daily target.
 - **Your history stays put.** Correct a food later and the days you already logged stay as they were.
 
 ### Trust the numbers
+
 - **Labels in any format.** Enter values per 100 g or per portion, exactly as the package prints them. Snacktime does the maths.
 - **Catches bad entries.** You get a warning when a product's macros don't add up to its calories.
 
