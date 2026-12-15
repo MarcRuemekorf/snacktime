@@ -1,6 +1,11 @@
 // Stand-in for src/lib/api.ts: sample data, and writes that do nothing.
 import type { DiaryEntry, Food, MealType, NewFood, Profile, SavedMeal } from '../src/lib/types'
 
+// Type-only guard: compiling fails when this file stops matching src/lib/api.ts
+// (a function added, removed or changed there), so the preview can't silently fall behind.
+type Matches<Mock extends Real, Real> = Mock
+export type MatchesRealApi = Matches<typeof import('./mockApi'), typeof import('../src/lib/api')>
+
 const food = (
   id: string,
   name: string,

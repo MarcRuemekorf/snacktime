@@ -6,11 +6,12 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "lint": "oxlint",
+    "lint": "oxlint src preview",
     "preview": "vite preview",
     "preview:mock": "vite --config preview/vite.config.ts",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "typecheck": "tsc -b"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.1",
