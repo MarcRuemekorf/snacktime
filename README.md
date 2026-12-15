@@ -33,7 +33,7 @@ Snacktime runs on your own free Supabase project, so your data stays yours. The 
    npm install
    npx supabase login
    npx supabase link --project-ref <your-project-ref>   # the ref is in the project's URL
-   npx supabase db push
+   npx supabase db push --remote
    ```
 
 3. Go to **Authentication → Users → Add user → Create new user**. Add an account with email and password for each person who will use the app, and tick **Auto confirm user**.

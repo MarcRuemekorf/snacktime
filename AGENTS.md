@@ -85,15 +85,19 @@ npm test               # Playwright flow tests against the mock preview
   Studio 55323) so it doesn't clash with other local Supabase projects.
   `npx supabase db reset` reapplies every migration and `supabase/seed.sql`.
 - Local test accounts: `one@snacktime.test` and `two@snacktime.test`, password `snacktime`.
-  `.env.local` for the local stack: `VITE_SUPABASE_URL=http://127.0.0.1:55321` and the
-  publishable key that `npx supabase status` prints.
+- Keys, both files git-ignored:
+  - `.env.local`: the local stack (`VITE_SUPABASE_URL=http://127.0.0.1:55321` and the
+    publishable key that `npx supabase status` prints). Used by `npm run dev`.
+  - `.env.production`: the live project. Used by `npm run dev:prod` and by `npm run build`,
+    so a local build talks to real data.
 - After a schema change, run `npm run db:types` (with the local stack running). It rewrites
   `src/lib/database.types.ts`; the row types in `src/lib/types.ts` derive from it.
 - Every table has row-level security: diaries, saved meals and profiles are per person,
   the food library is shared. A new table needs its policies in the same migration.
-- The live project (EU, Frankfurt) only changes through `npx supabase db push`, after the
-  migration has run locally. Don't use `supabase config push`: `config.jsonc` holds local
-  settings (such as the site URL) that don't belong on the live project.
+- The live project only changes through `npx supabase db push --remote`, after the
+  migration has run locally (without `--remote`, `db push` targets the local stack).
+  Don't use `supabase config push`: `config.jsonc` holds local settings (such as the
+  site URL) that don't belong on the live project.
 
 ## Tests
 
