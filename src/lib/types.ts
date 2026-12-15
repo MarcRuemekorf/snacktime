@@ -1,6 +1,11 @@
-// Shared data types. These mirror the tables in supabase/schema.sql.
+// Shared data types. The row types come from database.types.ts, which is generated
+// from the database (npm run db:types), so they can't drift from the schema.
 
-export type MealType = 'breakfast' | 'lunch' | 'dinner' | 'snack'
+import type { Database } from './database.types'
+
+type Row<T extends keyof Database['public']['Tables']> = Database['public']['Tables'][T]['Row']
+
+export type MealType = Database['public']['Enums']['meal_type']
 
 export const MEAL_TYPES: MealType[] = ['breakfast', 'lunch', 'dinner', 'snack']
 
@@ -20,40 +25,15 @@ export interface Macros {
 }
 
 /** A product or ingredient in the shared library. Values are per 100 g. */
-export interface Food {
-  id: string
-  name: string
-  brand: string | null
-  barcode: string | null
-  kcal_100g: number
-  protein_100g: number
-  carbs_100g: number
-  fat_100g: number
-  serving_g: number | null
-}
+export type Food = Omit<Row<'foods'>, 'created_by' | 'created_at'>
 
 /** A food that hasn't been saved yet (e.g. fresh from Open Food Facts). */
 export type NewFood = Omit<Food, 'id'>
 
 /** One line in the diary. Macros are a snapshot for `grams` of the food. */
-export interface DiaryEntry extends Macros {
-  id: string
-  day: string // 'YYYY-MM-DD'
-  meal: MealType
-  food_id: string | null
-  food_name: string
-  grams: number
-  created_at: string
-}
+export type DiaryEntry = Omit<Row<'diary_entries'>, 'user_id' | 'meal'> & { meal: MealType }
 
-export interface Profile {
-  id: string
-  display_name: string | null
-  target_kcal: number
-  target_protein: number
-  target_carbs: number
-  target_fat: number
-}
+export type Profile = Row<'profiles'>
 
 export interface SavedMealItem {
   id: string

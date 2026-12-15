@@ -26,8 +26,16 @@ Snacktime runs on your own free Supabase project, so your data stays yours. The 
 
 ## 1. Set up Supabase
 
-1. Create a free account and a new project at <https://supabase.com>.
-2. Go to **SQL Editor → New query**, paste the contents of [`supabase/schema.sql`](supabase/schema.sql) and click **Run**.
+1. Create a free account and a new project at <https://supabase.com>. Pick the region closest to you.
+2. Create the database tables from this folder:
+
+   ```bash
+   npm install
+   npx supabase login
+   npx supabase link --project-ref <your-project-ref>   # the ref is in the project's URL
+   npx supabase db push --remote
+   ```
+
 3. Go to **Authentication → Users → Add user → Create new user**. Add an account with email and password for each person who will use the app, and tick **Auto confirm user**.
 4. Go to **Authentication → Sign In / Providers** and turn **off** "Allow new users to sign up", so only the accounts you added can sign in.
 5. Go to **Project Settings → API Keys**. Copy the **Project URL** and the **publishable key** (the legacy _anon_ key also works).
@@ -37,7 +45,6 @@ Snacktime runs on your own free Supabase project, so your data stays yours. The 
 ## 2. Run it locally
 
 ```bash
-npm install
 cp .env.example .env.local      # then fill in the URL and key from step 1.5
 npm run dev
 ```
