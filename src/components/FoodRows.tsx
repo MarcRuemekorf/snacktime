@@ -17,7 +17,7 @@ export function FoodRow({
   const kcal = macrosFor(food, grams).kcal
   return (
     <div className="row">
-      <button className="row-main" onClick={onOpen}>
+      <button type="button" className="row-main" onClick={onOpen}>
         <span className="row-name">{food.name}</span>
         <span className="row-sub">
           {food.brand ? `${food.brand} · ` : ''}
@@ -25,7 +25,12 @@ export function FoodRow({
         </span>
       </button>
       {onQuickAdd && (
-        <button className="quick-add" onClick={onQuickAdd} aria-label={`Add ${fmt(grams)} g ${food.name}`}>
+        <button
+          type="button"
+          className="quick-add"
+          onClick={onQuickAdd}
+          aria-label={`Add ${fmt(grams)} g ${food.name}`}
+        >
           <Plus />
         </button>
       )}
@@ -48,7 +53,7 @@ export function SavedMealRow({ saved, onAdd }: { saved: SavedMeal; onAdd: () => 
           · {saved.items.length} item{saved.items.length === 1 ? '' : 's'} · {fmt(kcal, 'kcal')} kcal
         </span>
       </span>
-      <button className="quick-add quick-add-accent" onClick={onAdd} aria-label={`Add ${saved.name}`}>
+      <button type="button" className="quick-add quick-add-accent" onClick={onAdd} aria-label={`Add ${saved.name}`}>
         <Plus />
       </button>
     </div>

@@ -9,7 +9,7 @@ import { copyMeal, deleteEntry, getEntries, saveMealFromEntries, updateEntryGram
 import { addDays, dayTitle, today } from '../lib/dates'
 import { fmt, parseNumber, scaleMacros, sumMacros } from '../lib/nutrition'
 import { useProfile } from '../lib/profileContext'
-import { MEAL_LABELS, MEAL_TYPES, type DiaryEntry, type MealType } from '../lib/types'
+import { type DiaryEntry, MEAL_LABELS, MEAL_TYPES, type MealType } from '../lib/types'
 
 export default function Diary() {
   const { profile } = useProfile()
@@ -48,13 +48,18 @@ export default function Diary() {
   return (
     <>
       <header className="day-nav">
-        <button className="icon-button" onClick={() => goToDay(addDays(day, -1))} aria-label="Previous day">
+        <button
+          type="button"
+          className="icon-button"
+          onClick={() => goToDay(addDays(day, -1))}
+          aria-label="Previous day"
+        >
           <ChevronLeft size="1.125rem" />
         </button>
-        <button className="day-label" onClick={() => goToDay(today())}>
+        <button type="button" className="day-label" onClick={() => goToDay(today())}>
           {dayTitle(day)}
         </button>
-        <button className="icon-button" onClick={() => goToDay(addDays(day, 1))} aria-label="Next day">
+        <button type="button" className="icon-button" onClick={() => goToDay(addDays(day, 1))} aria-label="Next day">
           <ChevronRight size="1.125rem" />
         </button>
       </header>
@@ -141,7 +146,7 @@ function MealSection({
       </header>
 
       {entries.map((entry) => (
-        <button key={entry.id} className="entry" onClick={() => onEdit(entry)}>
+        <button type="button" key={entry.id} className="entry" onClick={() => onEdit(entry)}>
           <span className="entry-name">
             {entry.food_name} <span>· {fmt(entry.grams)} g</span>
           </span>
@@ -155,11 +160,11 @@ function MealSection({
           Add
         </Link>
         {entries.length === 0 ? (
-          <button className="link" onClick={onCopyYesterday}>
+          <button type="button" className="link" onClick={onCopyYesterday}>
             Copy yesterday
           </button>
         ) : (
-          <button className="link" onClick={onSaveAsMeal}>
+          <button type="button" className="link" onClick={onSaveAsMeal}>
             Save as meal
           </button>
         )}
@@ -207,10 +212,10 @@ function EditEntrySheet({
         <span aria-hidden="true">g</span>
       </label>
       <MacroPreview macros={preview} />
-      <button className="primary full" disabled={!valid} onClick={save}>
+      <button type="button" className="primary full" disabled={!valid} onClick={save}>
         Save
       </button>
-      <button className="danger full" onClick={remove}>
+      <button type="button" className="danger full" onClick={remove}>
         Remove from diary
       </button>
     </Sheet>
@@ -256,7 +261,7 @@ function SaveMealSheet({
           data-autofocus
         />
       </label>
-      <button className="primary full" disabled={!name.trim() || busy} onClick={save}>
+      <button type="button" className="primary full" disabled={!name.trim() || busy} onClick={save}>
         Save meal
       </button>
     </Sheet>

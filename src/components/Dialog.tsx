@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode, type SyntheticEvent } from 'react'
+import { type MouseEvent, type ReactNode, type SyntheticEvent, useLayoutEffect, useRef, useState } from 'react'
 
 /**
  * The base for every popup, built on the browser's own <dialog>.
@@ -33,7 +33,8 @@ export default function Dialog({
   // useLayoutEffect: its cleanup runs while the <dialog> is still in the page,
   // so close() can hand focus back properly.
   useLayoutEffect(() => {
-    const dialog = ref.current!
+    const dialog = ref.current
+    if (!dialog) return
     if (!dialog.open) dialog.showModal()
     dialog.querySelector<HTMLElement>('[data-autofocus]')?.focus()
     return () => {
@@ -54,6 +55,7 @@ export default function Dialog({
   }
 
   return (
+    // biome-ignore lint/a11y/useKeyWithClickEvents: the keyboard way to close is Escape (onCancel); the click only handles taps on the dark backdrop
     <dialog
       ref={ref}
       className={`dialog ${className}`}

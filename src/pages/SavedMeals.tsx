@@ -40,7 +40,7 @@ export default function SavedMeals() {
           <section key={meal.id} className="saved-meal">
             <header>
               <span className="eyebrow">{meal.meal && MEAL_LABELS[meal.meal]}</span>
-              <button className="saved-meal-delete" onClick={() => remove(meal)}>
+              <button type="button" className="saved-meal-delete" onClick={() => remove(meal)}>
                 Delete
               </button>
             </header>

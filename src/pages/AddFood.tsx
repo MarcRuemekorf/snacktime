@@ -21,9 +21,9 @@ import { today } from '../lib/dates'
 import { fmt } from '../lib/nutrition'
 import { lookupBarcode, searchProducts } from '../lib/openFoodFacts'
 import {
+  type Food,
   MEAL_LABELS,
   MEAL_TYPES,
-  type Food,
   type MealType,
   type NewFood,
   type RecentFood,
@@ -160,7 +160,7 @@ export default function AddFood() {
   const header = (
     <header className="page-header">
       {ai.items ? (
-        <button className="icon-button" onClick={ai.closeResult} aria-label="Back to add food">
+        <button type="button" className="icon-button" onClick={ai.closeResult} aria-label="Back to add food">
           <ChevronLeft size="1.125rem" />
         </button>
       ) : (
@@ -210,7 +210,7 @@ export default function AddFood() {
       {header}
 
       {searching ? (
-        <button className="ai-bar" onClick={switchToAi}>
+        <button type="button" className="ai-bar" onClick={switchToAi}>
           <Sparkles />
           Or describe it to AI
         </button>
@@ -238,12 +238,17 @@ export default function AddFood() {
             onChange={(e) => setQuery(e.target.value)}
           />
           {searching && (
-            <button className="clear" onClick={() => setQuery('')} aria-label="Clear search">
+            <button type="button" className="clear" onClick={() => setQuery('')} aria-label="Clear search">
               <X />
             </button>
           )}
         </label>
-        <button className="icon-button icon-button-big" onClick={() => setScanning(true)} aria-label="Scan barcode">
+        <button
+          type="button"
+          className="icon-button icon-button-big"
+          onClick={() => setScanning(true)}
+          aria-label="Scan barcode"
+        >
           <ScanBarcode size="1.375rem" />
         </button>
       </div>
@@ -261,7 +266,7 @@ export default function AddFood() {
           </div>
 
           {offResults === null ? (
-            <button className="secondary full" onClick={handleOffSearch}>
+            <button type="button" className="secondary full" onClick={handleOffSearch}>
               Search Open Food Facts for “{query.trim()}”
             </button>
           ) : (
@@ -273,7 +278,12 @@ export default function AddFood() {
               <div className="rows">
                 {offResults.length === 0 && <p className="row-empty">No results with nutrition values.</p>}
                 {offResults.map((product, i) => (
-                  <button key={product.barcode ?? i} className="row" onClick={() => pickOffProduct(product)}>
+                  <button
+                    type="button"
+                    key={product.barcode ?? i}
+                    className="row"
+                    onClick={() => pickOffProduct(product)}
+                  >
                     <span className="row-main">
                       <span className="row-name">{product.name}</span>
                       <span className="row-sub">{product.brand}</span>
@@ -328,6 +338,7 @@ export default function AddFood() {
       )}
 
       <button
+        type="button"
         className="hint-link"
         onClick={() => setForm({ title: 'New food', initial: { ...emptyFood(), name: query.trim() } })}
       >

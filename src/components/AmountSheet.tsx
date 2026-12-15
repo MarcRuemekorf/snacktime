@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import Sheet from './Sheet'
-import type { Macros, NewFood } from '../lib/types'
 import { fmt, macrosFor, parseNumber } from '../lib/nutrition'
+import type { Macros, NewFood } from '../lib/types'
+import Sheet from './Sheet'
 
 /** Pick how many grams of a food to log, with a live macro preview. */
 export default function AmountSheet({
@@ -58,6 +58,7 @@ export default function AmountSheet({
         <div className="segmented">
           {quickAmounts.map((g) => (
             <button
+              type="button"
               key={g}
               className={grams === g ? 'active' : ''}
               aria-pressed={grams === g}
@@ -72,11 +73,16 @@ export default function AmountSheet({
 
       <MacroPreview macros={preview} />
 
-      <button className="primary full" disabled={!valid || confirmDisabled} onClick={() => onConfirm(grams)}>
+      <button
+        type="button"
+        className="primary full"
+        disabled={!valid || confirmDisabled}
+        onClick={() => onConfirm(grams)}
+      >
         {confirmLabel}
       </button>
       {onEditFood && (
-        <button className="hint-link" onClick={onEditFood}>
+        <button type="button" className="hint-link" onClick={onEditFood}>
           Wrong values? <span>Edit this food</span>
         </button>
       )}

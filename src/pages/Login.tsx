@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { type FormEvent, useState } from 'react'
 import { supabase } from '../lib/supabase'
 
 // Email + password on purpose: on iPhone, a home-screen app has its own storage,
@@ -52,7 +52,7 @@ export default function Login() {
             />
           </label>
           {error && <p className="error">{error}</p>}
-          <button className="primary" disabled={busy}>
+          <button type="submit" className="primary" disabled={busy}>
             {busy ? 'Signing in…' : 'Sign in'}
           </button>
         </form>

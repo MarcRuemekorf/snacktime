@@ -8,7 +8,10 @@ import App from './App'
 import ErrorBoundary from './components/ErrorBoundary'
 import './index.css'
 
-createRoot(document.getElementById('root')!).render(
+const root = document.getElementById('root')
+if (!root) throw new Error('index.html is missing <div id="root">')
+
+createRoot(root).render(
   <StrictMode>
     {/* Icon defaults: 16 px (1rem), Lucide's standard 2 px line (on its 24 px grid,
         so it scales along with the icon). Lucide icons are outlines: don't fill them. */}

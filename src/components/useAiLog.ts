@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { AiNotSetUpError, estimateMeal, isFromLibrary, type AiItem } from '../lib/ai'
+import { type AiItem, AiNotSetUpError, estimateMeal, isFromLibrary } from '../lib/ai'
 import { addEntries, saveFood } from '../lib/api'
 import type { MealType } from '../lib/types'
 

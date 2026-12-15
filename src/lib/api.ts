@@ -2,8 +2,8 @@
 // never talk to Supabase directly. Row Level Security (see schema.sql)
 // makes sure every query only sees the signed-in user's own diary.
 
-import { supabase } from './supabase'
 import { macrosFor, scaleMacros } from './nutrition'
+import { supabase } from './supabase'
 import type { DiaryEntry, Food, MealType, NewFood, Profile, RecentFood, SavedMeal } from './types'
 
 /**

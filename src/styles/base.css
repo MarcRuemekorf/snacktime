@@ -404,7 +404,9 @@ label {
   *,
   *::before,
   *::after {
+    /* biome-ignore lint/complexity/noImportantStyles: reduced motion has to beat every animation in the app */
     animation: none !important;
+    /* biome-ignore lint/complexity/noImportantStyles: same for transitions */
     transition: none !important;
   }
 }

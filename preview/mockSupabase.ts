@@ -20,7 +20,8 @@ export const supabase = {
       return { data: { items: sampleAiItems }, error: null }
     },
   },
-} as any // only the bits of the Supabase client the app uses
+  // biome-ignore lint/suspicious/noExplicitAny: the preview fakes only the parts of the Supabase client the app uses
+} as any
 
 const pindakaas = {
   name: 'Pindakaas',

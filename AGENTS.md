@@ -15,8 +15,7 @@ See the README for setup and the file map.
 Run these (CI runs the same on every push and pull request):
 
 ```bash
-npm run format:check   # Prettier (npm run format to fix)
-npm run lint           # oxlint on src, preview and tests
+npm run check          # Biome: formatting, lint and import order (npm run format fixes what it can)
 npm run typecheck      # tsc -b, strict, includes preview/ and tests/
 npm run build
 npm test               # Playwright flow tests against the mock preview
@@ -31,13 +30,17 @@ npm test               # Playwright flow tests against the mock preview
 
 - Only add releases that are **at least two weeks old** (guards against broken or
   compromised fresh releases). Check with `npm view <pkg> time --json`.
-- Pin dev tools whose updates change output (Prettier, Playwright) to an exact version.
+- Pin dev tools whose updates change output (Biome, Playwright) to an exact version.
 - Pin GitHub Actions to a commit SHA, with the version in a comment.
 - Prefer the platform over a package (native `<dialog>`, `fetch`, CSS variables).
 
 ## Code
 
-- TypeScript strict. Prettier decides formatting (no semicolons, single quotes, 120 chars).
+- TypeScript strict. Biome is the one tool for linting and formatting (no semicolons,
+  single quotes, 120 chars, sorted imports); config in `biome.jsonc`.
+- Every `<button>` gets an explicit `type` (`button`, or `submit` in a form): the default
+  is submit, so a stray button inside a form would submit it.
+- Silence a lint rule only with a `biome-ignore` comment that says why.
 - Comments explain _why_, in plain words; match the comment density around you.
 - All database calls live in `src/lib/api.ts`. The fake version in `preview/mockApi.ts` must
   keep the same exports; the type check fails if it drifts.

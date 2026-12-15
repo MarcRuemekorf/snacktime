@@ -6,11 +6,11 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "lint": "oxlint src preview tests",
     "preview": "vite preview",
     "preview:mock": "vite --config preview/vite.config.ts",
-    "format": "prettier --write .",
-    "format:check": "prettier --check .",
+    "check": "biome check",
+    "lint": "biome lint",
+    "format": "biome check --write",
     "typecheck": "tsc -b",
     "test": "playwright test"
   },
@@ -26,13 +26,12 @@
     "zxing-wasm": "^3.1.9"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.9",
     "@playwright/test": "1.65.1",
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
-    "oxlint": "^1.94.0",
-    "prettier": "3.10.1",
     "typescript": "~7.0.2",
     "vite": "^8.4.0",
     "vite-plugin-pwa": "^2.0.0"

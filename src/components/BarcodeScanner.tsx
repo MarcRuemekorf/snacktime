@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { BarcodeDetector, prepareZXingModule } from 'barcode-detector/ponyfill'
+import { X } from 'lucide-react'
+import { type FormEvent, useEffect, useRef, useState } from 'react'
 // Bundle the scanner engine with the app instead of loading it from a CDN,
 // so it's cached by the PWA and works on a flaky connection.
 import wasmUrl from 'zxing-wasm/reader/zxing_reader.wasm?url'
-import { X } from 'lucide-react'
-import MealSelect from './MealSelect'
 import type { MealType } from '../lib/types'
+import MealSelect from './MealSelect'
 
 // iPhone Safari has no built-in barcode reader, so we use the same
 // WebAssembly reader (ZXing) on both phones. One code path, no surprises.
@@ -57,7 +57,8 @@ export default function BarcodeScanner({
       }
       if (stopped) return stopCamera()
 
-      const video = videoRef.current!
+      const video = videoRef.current
+      if (!video) return stopCamera()
       video.srcObject = stream
       await video.play().catch(() => {})
       scan()
@@ -66,8 +67,10 @@ export default function BarcodeScanner({
     // Try to read a barcode from the current video frame ~5 times a second.
     async function scan() {
       if (stopped) return
+      const video = videoRef.current
+      if (!video) return
       try {
-        const [barcode] = await detector.detect(videoRef.current!)
+        const [barcode] = await detector.detect(video)
         if (barcode && !stopped) {
           stopped = true
           navigator.vibrate?.(60) // little buzz on Android
@@ -82,7 +85,9 @@ export default function BarcodeScanner({
     }
 
     function stopCamera() {
-      stream?.getTracks().forEach((track) => track.stop())
+      stream?.getTracks().forEach((track) => {
+        track.stop()
+      })
     }
 
     start()
@@ -106,7 +111,7 @@ export default function BarcodeScanner({
 
       <div className="scanner-top">
         <header>
-          <button className="icon-button" onClick={onClose} aria-label="Close scanner">
+          <button type="button" className="icon-button" onClick={onClose} aria-label="Close scanner">
             <X />
           </button>
           <MealSelect value={meal} onChange={onMealChange} />
@@ -132,7 +137,9 @@ export default function BarcodeScanner({
             value={manual}
             onChange={(e) => setManual(e.target.value)}
           />
-          <button className="primary">Go</button>
+          <button type="submit" className="primary">
+            Go
+          </button>
         </form>
         <button type="button" className="secondary full" onClick={onClose}>
           Cancel

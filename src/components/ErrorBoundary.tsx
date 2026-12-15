@@ -25,7 +25,7 @@ export default class ErrorBoundary extends Component<{ children: ReactNode }, { 
         <div className="card error-screen" role="alert">
           <h1>Something went wrong</h1>
           <p className="muted">Reloading usually fixes it. Your logged food is safe.</p>
-          <button className="primary full" onClick={() => location.reload()}>
+          <button type="button" className="primary full" onClick={() => location.reload()}>
             Reload
           </button>
           <details>

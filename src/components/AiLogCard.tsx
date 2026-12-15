@@ -1,5 +1,5 @@
 import { ArrowUp, Plus, Sparkles } from 'lucide-react'
-import { useEffect, useRef, useState, type Ref } from 'react'
+import { type Ref, useEffect, useRef, useState } from 'react'
 
 /**
  * "Log with AI": describe a meal (and/or add a photo) and get foods with grams

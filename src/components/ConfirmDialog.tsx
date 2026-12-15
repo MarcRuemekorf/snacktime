@@ -52,10 +52,10 @@ function ConfirmDialog({
       <div className="confirm">
         <h2 id={`${id}-title`}>{title}</h2>
         {message && <p id={`${id}-message`}>{message}</p>}
-        <button className="primary danger-fill" onClick={() => onAnswer(true)}>
+        <button type="button" className="primary danger-fill" onClick={() => onAnswer(true)}>
           {confirmLabel}
         </button>
-        <button className="secondary" onClick={() => onAnswer(false)} data-autofocus>
+        <button type="button" className="secondary" onClick={() => onAnswer(false)} data-autofocus>
           Cancel
         </button>
       </div>

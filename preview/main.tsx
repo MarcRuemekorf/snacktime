@@ -37,7 +37,7 @@ const screens: Record<string, () => ReactNode> = {
   ai: () => (
     <main className="app">
       <header className="page-header">
-        <button className="icon-button" aria-label="Back">
+        <button type="button" className="icon-button" aria-label="Back">
           <ChevronLeft size="1.125rem" />
         </button>
         <MealSelect value="breakfast" onChange={noop} />
@@ -57,7 +57,10 @@ const screens: Record<string, () => ReactNode> = {
 }
 
 // Same icon defaults as src/main.tsx
-createRoot(document.getElementById('root')!).render(
+const root = document.getElementById('root')
+if (!root) throw new Error('index.html is missing <div id="root">')
+
+createRoot(root).render(
   <LucideProvider size="1rem" strokeWidth={2}>
     <ErrorBoundary>{screen && screens[screen] ? screens[screen]() : <App />}</ErrorBoundary>
   </LucideProvider>,
