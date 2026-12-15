@@ -56,7 +56,9 @@ export default function App() {
           </Routes>
         </main>
         <nav className="tabbar" aria-label="Main">
-          <NavLink to="/" end>Log</NavLink>
+          <NavLink to="/" end>
+            Log
+          </NavLink>
           <NavLink to="/meals">Meals</NavLink>
           <NavLink to="/settings">Settings</NavLink>
         </nav>
@@ -71,8 +73,8 @@ function NotConfigured() {
       <div className="card">
         <h1>Almost there</h1>
         <p>
-          Copy <code>.env.example</code> to <code>.env.local</code>, fill in your Supabase URL and key,
-          and restart <code>npm run dev</code>.
+          Copy <code>.env.example</code> to <code>.env.local</code>, fill in your Supabase URL and key, and restart{' '}
+          <code>npm run dev</code>.
         </p>
       </div>
     </div>

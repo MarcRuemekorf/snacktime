@@ -30,8 +30,7 @@ export default function SavedMeals() {
 
       {meals?.length === 0 && (
         <p className="muted card">
-          No saved meals yet. Log a meal in your diary, then tap <strong>Save as meal</strong> to reuse it with one
-          tap.
+          No saved meals yet. Log a meal in your diary, then tap <strong>Save as meal</strong> to reuse it with one tap.
         </p>
       )}
 

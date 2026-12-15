@@ -35,7 +35,12 @@ export default function AmountSheet({
     .slice(0, 4)
 
   return (
-    <Sheet title={food.name} badge={food.brand} subtitle={`${fmt(food.kcal_100g, 'kcal')} kcal per 100 g`} onClose={onClose}>
+    <Sheet
+      title={food.name}
+      badge={food.brand}
+      subtitle={`${fmt(food.kcal_100g, 'kcal')} kcal per 100 g`}
+      onClose={onClose}
+    >
       <label className="amount-input">
         <span className="visually-hidden">Amount in grams</span>
         <input
@@ -52,7 +57,12 @@ export default function AmountSheet({
       <div className="field-group">
         <div className="segmented">
           {quickAmounts.map((g) => (
-            <button key={g} className={grams === g ? 'active' : ''} aria-pressed={grams === g} onClick={() => setInput(String(g))}>
+            <button
+              key={g}
+              className={grams === g ? 'active' : ''}
+              aria-pressed={grams === g}
+              onClick={() => setInput(String(g))}
+            >
               {fmt(g)} g
             </button>
           ))}

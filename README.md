@@ -6,21 +6,21 @@ to the home screen), so it works on Android and iPhone without app stores.
 - **Calories lead**, with protein, carbs and fat underneath, each against a daily target
 - **Separate diaries** per person, **shared food library** (scan a product once, both can use it)
 - **Recents per meal type**: breakfast shows what you usually eat for breakfast, with the amount you used last time. Tap **+** to re-add it in one tap
-- **Saved meals**: log a meal once, tap *Save as meal*, then add it with one tap next time
+- **Saved meals**: log a meal once, tap _Save as meal_, then add it with one tap next time
 - **Same as yesterday**: copy a whole meal from the day before
 - **Barcode scanner** on both phones. It looks in your own library first, then Open Food Facts
-- **Everything is stored per 100 g.** When a label only lists values *per portion*, switch the form to "portion" and type them as printed. The app converts them for you
+- **Everything is stored per 100 g.** When a label only lists values _per portion_, switch the form to "portion" and type them as printed. The app converts them for you
 - A warning shows when a product's macros don't add up to its calories, which helps you catch bad database entries
 
 ---
 
 ## 1. Set up Supabase (free backend) — ~10 min
 
-1. Create a free account and a new project at <https://supabase.com>. Pick region *West EU*.
+1. Create a free account and a new project at <https://supabase.com>. Pick region _West EU_.
 2. Go to **SQL Editor → New query**, paste the contents of [`supabase/schema.sql`](supabase/schema.sql) and click **Run**.
 3. Go to **Authentication → Users → Add user → Create new user**. Add yourself and your girlfriend with email and password, and tick **Auto confirm user**.
 4. Go to **Authentication → Sign In / Providers** and turn **off** "Allow new users to sign up". After that, nobody else can create an account.
-5. Go to **Project Settings → API Keys**. Copy the **Project URL** and the **publishable key** (the legacy *anon* key also works).
+5. Go to **Project Settings → API Keys**. Copy the **Project URL** and the **publishable key** (the legacy _anon_ key also works).
 
 > Free Supabase projects pause after about a week without use. Daily logging keeps it awake, and you can un-pause it from the dashboard.
 
@@ -48,7 +48,7 @@ Easiest route: push this folder to a GitHub repo, then use "Import project" on o
 
 ## 4. Install on the phones
 
-- **Android (Chrome):** open the URL → ⋮ menu → **Install app** (or *Add to Home screen*).
+- **Android (Chrome):** open the URL → ⋮ menu → **Install app** (or _Add to Home screen_).
 - **iPhone (Safari):** open the URL → Share button → **Add to Home Screen**.
 
 Log in once inside the installed app. On iPhone, the home-screen app keeps its own login, separate from Safari. That's also why the app uses a password instead of email login links.
@@ -95,7 +95,7 @@ src/
 **How the data works**
 
 - `foods` is shared, and its values are always per 100 g.
-- `diary_entries` belong to one person. Each entry stores a *snapshot* of the macros, so fixing a food later doesn't change past days.
+- `diary_entries` belong to one person. Each entry stores a _snapshot_ of the macros, so fixing a food later doesn't change past days.
 - Recents are worked out from your diary: your last 200 entries for that meal type, one row per food (see `getRecentFoods` in `api.ts`).
 
 **Ideas for later:** weekly averages, a water tracker, favourite foods, recipes with a cooked weight, an export to CSV.

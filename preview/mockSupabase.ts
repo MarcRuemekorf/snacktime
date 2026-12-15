@@ -22,7 +22,16 @@ export const supabase = {
   },
 } as any // only the bits of the Supabase client the app uses
 
-const pindakaas = { name: 'Pindakaas', brand: null, barcode: null, kcal_100g: 627, protein_100g: 25, carbs_100g: 12, fat_100g: 50, serving_g: 15 }
+const pindakaas = {
+  name: 'Pindakaas',
+  brand: null,
+  barcode: null,
+  kcal_100g: 627,
+  protein_100g: 25,
+  carbs_100g: 12,
+  fat_100g: 50,
+  serving_g: 15,
+}
 
 export const sampleAiItems = [
   { food: oats, grams: 60, amount_text: null, guessed: false },

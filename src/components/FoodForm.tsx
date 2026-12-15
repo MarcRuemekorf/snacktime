@@ -116,7 +116,11 @@ export default function FoodForm({
             <button type="button" className={basis === '100g' ? 'active' : ''} onClick={() => switchBasis('100g')}>
               100 g
             </button>
-            <button type="button" className={basis === 'portion' ? 'active' : ''} onClick={() => switchBasis('portion')}>
+            <button
+              type="button"
+              className={basis === 'portion' ? 'active' : ''}
+              onClick={() => switchBasis('portion')}
+            >
               portion
             </button>
           </div>

@@ -37,7 +37,11 @@ export default function Diary() {
 
   async function handleCopyYesterday(meal: MealType) {
     const count = await copyMeal(addDays(day, -1), day, meal)
-    showToast(count ? `Copied ${count} item${count > 1 ? 's' : ''} from yesterday` : `Nothing logged for ${MEAL_LABELS[meal].toLowerCase()} yesterday`)
+    showToast(
+      count
+        ? `Copied ${count} item${count > 1 ? 's' : ''} from yesterday`
+        : `Nothing logged for ${MEAL_LABELS[meal].toLowerCase()} yesterday`,
+    )
     await load()
   }
 
@@ -165,7 +169,15 @@ function MealSection({
 }
 
 /** Change the amount of a logged item, or remove it. */
-function EditEntrySheet({ entry, onClose, onChanged }: { entry: DiaryEntry; onClose: () => void; onChanged: () => void }) {
+function EditEntrySheet({
+  entry,
+  onClose,
+  onChanged,
+}: {
+  entry: DiaryEntry
+  onClose: () => void
+  onChanged: () => void
+}) {
   const [input, setInput] = useState(String(entry.grams))
   const grams = parseNumber(input)
   const valid = grams > 0
@@ -185,7 +197,13 @@ function EditEntrySheet({ entry, onClose, onChanged }: { entry: DiaryEntry; onCl
     <Sheet title={entry.food_name} subtitle={`Logged ${fmt(entry.grams)} g`} onClose={onClose}>
       <label className="amount-input">
         <span className="visually-hidden">Amount in grams</span>
-        <input type="text" inputMode="decimal" value={input} onChange={(e) => setInput(e.target.value)} onFocus={(e) => e.target.select()} />
+        <input
+          type="text"
+          inputMode="decimal"
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          onFocus={(e) => e.target.select()}
+        />
         <span aria-hidden="true">g</span>
       </label>
       <MacroPreview macros={preview} />
@@ -231,7 +249,12 @@ function SaveMealSheet({
       </ul>
       <label>
         Name
-        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Usual breakfast" data-autofocus />
+        <input
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder="e.g. Usual breakfast"
+          data-autofocus
+        />
       </label>
       <button className="primary full" disabled={!name.trim() || busy} onClick={save}>
         Save meal

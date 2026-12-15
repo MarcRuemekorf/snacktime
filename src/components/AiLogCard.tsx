@@ -61,7 +61,13 @@ export default function AiLogCard({
             disabled={busy}
           />
         ) : (
-          <button type="button" className="ai-attach" aria-label="Add a photo" onClick={() => fileInput.current?.click()} disabled={busy}>
+          <button
+            type="button"
+            className="ai-attach"
+            aria-label="Add a photo"
+            onClick={() => fileInput.current?.click()}
+            disabled={busy}
+          >
             <Plus size="1.25rem" />
           </button>
         )}

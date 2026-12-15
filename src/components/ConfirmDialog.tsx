@@ -33,7 +33,12 @@ export function useConfirm() {
  * A small card above the bottom of the screen. Escape and tapping outside
  * mean "Cancel", and Cancel gets focus first: the safe choice for a delete.
  */
-function ConfirmDialog({ title, message, confirmLabel, onAnswer }: ConfirmOptions & { onAnswer: (ok: boolean) => void }) {
+function ConfirmDialog({
+  title,
+  message,
+  confirmLabel,
+  onAnswer,
+}: ConfirmOptions & { onAnswer: (ok: boolean) => void }) {
   const id = useId()
 
   return (

@@ -21,7 +21,15 @@ import {
 import { today } from '../lib/dates'
 import { fmt, macrosFor, sumMacros } from '../lib/nutrition'
 import { lookupBarcode, searchProducts } from '../lib/openFoodFacts'
-import { MEAL_LABELS, MEAL_TYPES, type Food, type MealType, type NewFood, type RecentFood, type SavedMeal } from '../lib/types'
+import {
+  MEAL_LABELS,
+  MEAL_TYPES,
+  type Food,
+  type MealType,
+  type NewFood,
+  type RecentFood,
+  type SavedMeal,
+} from '../lib/types'
 
 // The scanner (with its ~1 MB engine) only loads when you first tap "Scan barcode".
 const BarcodeScanner = lazy(() => import('../components/BarcodeScanner'))
@@ -213,7 +221,9 @@ export default function AddFood() {
           text={aiText}
           items={aiItems}
           addLabel={
-            mealLabel ? `Add ${aiItems.length === 1 ? 'it' : `${aiItems.length} items`} to ${mealLabel}` : 'Select a meal first'
+            mealLabel
+              ? `Add ${aiItems.length === 1 ? 'it' : `${aiItems.length} items`} to ${mealLabel}`
+              : 'Select a meal first'
           }
           canAdd={meal !== null}
           busy={aiBusy}
@@ -264,7 +274,12 @@ export default function AddFood() {
         <label className="search-field">
           <Search size="1.125rem" />
           <span className="visually-hidden">Search your foods</span>
-          <input type="search" placeholder="Search your foods" value={query} onChange={(e) => setQuery(e.target.value)} />
+          <input
+            type="search"
+            placeholder="Search your foods"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
           {searching && (
             <button className="clear" onClick={() => setQuery('')} aria-label="Clear search">
               <X />
@@ -355,7 +370,10 @@ export default function AddFood() {
         </>
       )}
 
-      <button className="hint-link" onClick={() => setForm({ title: 'New food', initial: { ...emptyFood(), name: query.trim() } })}>
+      <button
+        className="hint-link"
+        onClick={() => setForm({ title: 'New food', initial: { ...emptyFood(), name: query.trim() } })}
+      >
         Can’t find it? <span>Create a new food</span>
       </button>
 
@@ -363,7 +381,12 @@ export default function AddFood() {
 
       {scanning && (
         <Suspense fallback={<div className="scanner" />}>
-          <BarcodeScanner meal={meal} onMealChange={changeMeal} onDetected={handleBarcode} onClose={() => setScanning(false)} />
+          <BarcodeScanner
+            meal={meal}
+            onMealChange={changeMeal}
+            onDetected={handleBarcode}
+            onClose={() => setScanning(false)}
+          />
         </Suspense>
       )}
 
@@ -452,5 +475,14 @@ function SavedMealRow({ saved, onAdd }: { saved: SavedMeal; onAdd: () => void })
 }
 
 function emptyFood(): NewFood {
-  return { name: '', brand: null, barcode: null, kcal_100g: 0, protein_100g: 0, carbs_100g: 0, fat_100g: 0, serving_g: null }
+  return {
+    name: '',
+    brand: null,
+    barcode: null,
+    kcal_100g: 0,
+    protein_100g: 0,
+    carbs_100g: 0,
+    fat_100g: 0,
+    serving_g: null,
+  }
 }

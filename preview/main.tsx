@@ -22,7 +22,16 @@ const screen = new URLSearchParams(location.search).get('screen')
 const noop = () => {}
 
 const screens: Record<string, () => ReactNode> = {
-  amount: () => <AmountSheet food={oats} initialGrams={60} confirmLabel="Add to breakfast" onConfirm={noop} onClose={noop} onEditFood={noop} />,
+  amount: () => (
+    <AmountSheet
+      food={oats}
+      initialGrams={60}
+      confirmLabel="Add to breakfast"
+      onConfirm={noop}
+      onClose={noop}
+      onEditFood={noop}
+    />
+  ),
   scanner: () => <BarcodeScanner meal="breakfast" onMealChange={noop} onDetected={noop} onClose={noop} />,
   ai: () => (
     <main className="app">
