@@ -64,7 +64,7 @@
   top: 50%;
   height: 3px;
   border-radius: 999px;
-  background: linear-gradient(90deg, #2f5cf0 0%, #4f7bff 50%, #2f5cf0 100%);
+  background: linear-gradient(90deg, #00e3ae 0%, #9be15d 50%, #00e3ae 100%);
 }
 .scanner-hint {
   position: relative;

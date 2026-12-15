@@ -48,8 +48,8 @@
   color: var(--hero-over);
 }
 .hero .pill {
-  background: var(--hero-chip);
-  color: var(--hero-text);
+  background: var(--hero-pill);
+  color: var(--hero-pill-text);
   height: 26px;
   font-weight: 600;
 }
@@ -73,7 +73,7 @@
   margin-top: 10px;
 }
 .bar-hero .bar-fill {
-  background: var(--hero-text);
+  background: var(--hero-fill);
 }
 .bar-over {
   background: var(--danger);
@@ -106,13 +106,13 @@
   letter-spacing: -0.02em;
 }
 .ai-shortcut-label svg {
-  color: var(--accent);
+  color: var(--sparkle);
 }
 .ai-shortcut-arrow {
   width: 44px;
   height: 44px;
   border-radius: 12px;
-  background: var(--accent);
+  background: var(--ai-arrow);
   color: var(--on-accent);
   display: grid;
   place-items: center;
