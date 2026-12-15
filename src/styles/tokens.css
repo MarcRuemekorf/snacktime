@@ -1,20 +1,18 @@
 /* ------------------------------------------------------------------
    Design tokens. Change colours here and the whole app follows.
-   Light mode = "Blue light", dark mode = "Blue dark"
+   Light mode = "Blue light", dark mode = "Blue dark" (both pages are mint now)
    (both from the Snacktime canvas in Claude Design).
    ------------------------------------------------------------------ */
 :root {
-  /* Blue surfaces: the same in both modes, always with white text on top */
-  --hero: linear-gradient(140deg, #4a76ff 0%, #2f5cf0 100%); /* calories card, AI card, kcal target */
-  --hero-text: #ffffff;
-  --hero-muted: rgb(255 255 255 / 0.7); /* secondary text on --hero */
-  --hero-chip: rgb(255 255 255 / 0.16); /* pills, fields and buttons on --hero */
-  --hero-track: rgb(255 255 255 / 0.22); /* empty part of the calories bar */
-  --hero-over: #ffc4bd; /* "over your goal", readable on blue */
-  --accent: #3d6bff; /* primary actions, focus ring */
-  --on-accent: #ffffff; /* text on --accent */
-  --accent-bar: linear-gradient(90deg, #2f5cf0 0%, #4f7bff 100%); /* macro bars */
-  --accent-track: rgb(61 107 255 / 0.22); /* empty part of a macro bar */
+  /* Mint surfaces: the same gradient in both modes, always with dark text on top */
+  --hero: linear-gradient(140deg, #9be15d 0%, #00e3ae 100%); /* calories card, AI card, kcal target */
+  --hero-text: #111111;
+  --hero-chip: rgb(17 17 17 / 0.1); /* fields and buttons on --hero */
+  --hero-over: #8f1d14; /* "over your goal", readable on mint */
+  --accent: #5be28a; /* primary actions, focus ring */
+  --on-accent: #111111; /* text on --accent */
+  --accent-bar: linear-gradient(90deg, #9be15d 0%, #00e3ae 100%); /* macro bars */
+  --accent-track: rgb(91 226 138 / 0.22); /* empty part of a macro bar */
   --ink: #111111; /* text on white surfaces */
   --paper: #ffffff;
   --tab: #e4e4e4; /* inactive tab / secondary button */
@@ -27,7 +25,14 @@
   --text: #111111;
   --muted: #6b6b6b;
   --line: #ececec;
-  --accent-text: #2f5cf0; /* blue text, dark enough for a light card */
+  --hero-muted: rgb(17 17 17 / 0.7); /* secondary text on --hero */
+  --hero-pill: rgb(17 17 17 / 0.1); /* "594 eaten" on the calories card */
+  --hero-pill-text: #111111;
+  --hero-track: rgb(17 17 17 / 0.1); /* empty part of the calories bar */
+  --hero-fill: #ffffff; /* filled part of the calories bar */
+  --accent-text: #1f9d63; /* green text, dark enough for a light card */
+  --sparkle: #5be28a; /* AI icon on the dark "Log with AI" shortcut */
+  --ai-arrow: var(--accent); /* arrow button of that shortcut */
   --button-soft: #e4e4e4; /* "+ Add", Delete */
   --pill: #111111; /* small badges, quick-add buttons, AI shortcut */
   --pill-text: #ffffff;
@@ -35,7 +40,7 @@
   --segment: #ffffff;
   --grabber: #e6e6e6;
   --backdrop: rgb(17 17 17 / 0.45);
-  --danger: #c62828;
+  --danger: #c0392b;
   --on-danger: #ffffff;
   --success: #15803d; /* green "Saved" toast; white text stays readable in both modes */
   --on-success: #ffffff;
@@ -64,7 +69,14 @@
     --text: #ffffff;
     --muted: #a3a3a3;
     --line: #2a2a2a;
-    --accent-text: #7c9bff;
+    --hero-muted: #1e4a33;
+    --hero-pill: #111111;
+    --hero-pill-text: #ffffff;
+    --hero-track: rgb(17 17 17 / 0.14);
+    --hero-fill: #111111;
+    --accent-text: #5be28a;
+    --sparkle: #2fc98a; /* darker green, visible on the white shortcut */
+    --ai-arrow: var(--hero);
     --button-soft: #2a2a2a;
     --pill: #ffffff;
     --pill-text: #111111;
@@ -72,7 +84,7 @@
     --segment: #e4e4e4;
     --grabber: #333333;
     --backdrop: rgb(0 0 0 / 0.6);
-    --danger: #ff6b5e;
+    --danger: #ff8a7a;
     --on-danger: #111111; /* the light red needs dark text */
     --warning-bg: #3a2f17;
   }

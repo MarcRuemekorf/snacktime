@@ -64,8 +64,8 @@
   background-position: center;
 }
 .ai-send {
-  background: var(--paper);
-  color: var(--accent);
+  background: var(--ink);
+  color: var(--paper);
 }
 .ai-status {
   flex: 1;
