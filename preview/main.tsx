@@ -14,6 +14,7 @@ import App from '../src/App'
 import AiResult from '../src/components/AiResult'
 import AmountSheet from '../src/components/AmountSheet'
 import BarcodeScanner from '../src/components/BarcodeScanner'
+import ErrorBoundary from '../src/components/ErrorBoundary'
 import MealSelect from '../src/components/MealSelect'
 import { oats } from './mockApi'
 import { sampleAiItems } from './mockSupabase'
@@ -58,6 +59,6 @@ const screens: Record<string, () => ReactNode> = {
 // Same icon defaults as src/main.tsx
 createRoot(document.getElementById('root')!).render(
   <LucideProvider size="1rem" strokeWidth={2}>
-    {screen && screens[screen] ? screens[screen]() : <App />}
+    <ErrorBoundary>{screen && screens[screen] ? screens[screen]() : <App />}</ErrorBoundary>
   </LucideProvider>,
 )

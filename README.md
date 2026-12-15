@@ -70,7 +70,7 @@ src/
     supabase.ts              Supabase client
     profileContext.ts        Makes the daily targets available everywhere
   pages/
-    Diary.tsx                The day view: totals, four meals, edit/copy/save
+    Diary.tsx                The Log tab: totals, four meals, edit/copy/save
     AddFood.tsx              Recents, saved meals, AI, search, scan, new food
     SavedMeals.tsx           List/delete saved meals
     Settings.tsx             Daily targets, sign out
@@ -85,11 +85,17 @@ src/
     ConfirmDialog.tsx        "Are you sure?" card + useConfirm()
     AiLogCard.tsx            "Log with AI" card: text and/or photo
     AiResult.tsx             Check the AI's foods and grams before adding
+    useAiLog.ts              State and actions behind "Log with AI"
+    FoodRows.tsx             Food and saved-meal rows in Add food lists
+    ErrorBoundary.tsx        Friendly screen instead of a blank page on a crash
     MealSelect.tsx           Meal dropdown at the top of Add food
     useToast.tsx             "Added!" message
   lib/ai.ts                  Talks to the `estimate-meal` Edge Function (not built yet)
-  index.css                  All styling; colours at the top (light = "Blue light",
-                             dark = "Blue dark", following the phone's setting)
+  index.css                  Imports the styles/ files in order
+  styles/                    One CSS file per area; colours and fonts in tokens.css
+                             (light = "Blue light", dark = "Blue dark", following the phone)
+preview/                     Mock preview: fake backend + sample data (npm run preview:mock)
+tests/                       Flow tests with Playwright (npm test)
 ```
 
 **How the data works**
