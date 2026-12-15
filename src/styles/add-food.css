@@ -40,7 +40,7 @@
   line-height: 1.1;
 }
 .ai-card textarea::placeholder {
-  color: rgb(255 255 255 / 0.72);
+  color: var(--hero-muted);
   opacity: 1;
 }
 .ai-card-actions {
@@ -64,7 +64,7 @@
   background-position: center;
 }
 .ai-send {
-  background: #ffffff;
+  background: var(--paper);
   color: var(--accent);
 }
 .ai-status {

@@ -17,6 +17,6 @@
   animation: fade 0.2s ease;
 }
 .toast-success {
-  background: #15803d;
-  color: #ffffff;
-} /* green: white text stays readable */
+  background: var(--success);
+  color: var(--on-success);
+}

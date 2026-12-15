@@ -37,6 +37,8 @@
   --backdrop: rgb(17 17 17 / 0.45);
   --danger: #c62828;
   --on-danger: #ffffff;
+  --success: #15803d; /* green "Saved" toast; white text stays readable in both modes */
+  --on-success: #ffffff;
   --warning-bg: #fff4dc;
 
   --font: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
