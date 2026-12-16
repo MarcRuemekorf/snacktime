@@ -74,14 +74,14 @@ Sign in once inside the installed app. On iPhone, the home-screen app keeps its 
 
 ## 5. Log with AI (optional)
 
-Describe a meal or snap a photo, and an AI suggests the foods and grams for you to check. Snacktime doesn't come with an AI: you bring your own, from any provider that speaks the Anthropic Messages format, such as [NanoGPT](https://nano-gpt.com) or [Anthropic](https://console.anthropic.com). Each meal costs a fraction of a cent with a small model like Claude Haiku.
+Describe a meal or snap a photo, and an AI suggests the foods and grams for you to check. Snacktime doesn't come with an AI: you bring your own, from any provider that speaks the Anthropic Messages format, such as [NanoGPT](https://nano-gpt.com) or [Anthropic](https://console.anthropic.com). Each meal costs a fraction of a cent, or nothing extra with a model included in a NanoGPT subscription, such as MiniMax M3. Pick a model that accepts images and tool calls.
 
 1. Create an API key with your provider, ideally with a spending limit.
 2. Deploy the function and give it your settings (see [`supabase/functions/.env.example`](supabase/functions/.env.example) for examples):
 
    ```bash
    npx supabase functions deploy estimate-meal
-   npx supabase secrets set AI_BASE_URL=https://api.nano-gpt.com/api AI_MODEL=anthropic/claude-haiku-5.5
+   npx supabase secrets set AI_BASE_URL=https://api.nano-gpt.com/api AI_MODEL=minimax/minimax-m3
    npx supabase secrets set AI_API_KEY=<your key>
    ```
 
