@@ -1,6 +1,7 @@
 import type { Session } from '@supabase/supabase-js'
+import { Bookmark, SlidersHorizontal, TextAlignStart } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
-import { HashRouter, NavLink, Route, Routes } from 'react-router-dom'
+import { HashRouter, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { getProfile } from './lib/api'
 import { ProfileContext } from './lib/profileContext'
 import { isConfigured, supabase } from './lib/supabase'
@@ -46,24 +47,43 @@ export default function App() {
     <ProfileContext.Provider value={{ profile, reloadProfile }}>
       {/* HashRouter (#/path) works on any static host without extra config. */}
       <HashRouter>
-        <main className="app">
-          <Routes>
-            <Route path="/" element={<Diary />} />
-            {/* No meal = the diary's "Log with AI" button; you pick one on the page. */}
-            <Route path="/add/:meal?" element={<AddFood />} />
-            <Route path="/meals" element={<SavedMeals />} />
-            <Route path="/settings" element={<Settings />} />
-          </Routes>
-        </main>
-        <nav className="tabbar" aria-label="Main">
-          <NavLink to="/" end>
-            Log
-          </NavLink>
-          <NavLink to="/meals">Meals</NavLink>
-          <NavLink to="/settings">Settings</NavLink>
-        </nav>
+        <Screens />
       </HashRouter>
     </ProfileContext.Provider>
+  )
+}
+
+/** The pages, and the tab bar on all but "Add food", which has its own back button. */
+function Screens() {
+  const withTabbar = !useLocation().pathname.startsWith('/add')
+  return (
+    <>
+      <main className={withTabbar ? 'app' : 'app app-no-tabbar'}>
+        <Routes>
+          <Route path="/" element={<Diary />} />
+          {/* No meal = the diary's "Log with AI" button; you pick one on the page. */}
+          <Route path="/add/:meal?" element={<AddFood />} />
+          <Route path="/meals" element={<SavedMeals />} />
+          <Route path="/settings" element={<Settings />} />
+        </Routes>
+      </main>
+      {withTabbar && (
+        <nav className="tabbar" aria-label="Main">
+          <NavLink to="/" end>
+            <TextAlignStart size="1.25rem" />
+            Log
+          </NavLink>
+          <NavLink to="/meals">
+            <Bookmark size="1.25rem" />
+            Saved meals
+          </NavLink>
+          <NavLink to="/settings">
+            <SlidersHorizontal size="1.25rem" />
+            Settings
+          </NavLink>
+        </nav>
+      )}
+    </>
   )
 }
 

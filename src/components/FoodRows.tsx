@@ -6,11 +6,14 @@ import type { Food, SavedMeal } from '../lib/types'
 export function FoodRow({
   food,
   grams,
+  lastTime = false,
   onOpen,
   onQuickAdd,
 }: {
   food: Food
   grams: number
+  /** Say the amount is the one you used last time (in search results). */
+  lastTime?: boolean
   onOpen: () => void
   onQuickAdd?: () => void
 }) {
@@ -21,6 +24,7 @@ export function FoodRow({
         <span className="row-name">{food.name}</span>
         <span className="row-sub">
           {food.brand ? `${food.brand} · ` : ''}
+          {lastTime ? 'last time ' : ''}
           {fmt(grams)} g · {fmt(kcal, 'kcal')} kcal
         </span>
       </button>

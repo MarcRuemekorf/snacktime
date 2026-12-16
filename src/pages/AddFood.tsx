@@ -271,14 +271,21 @@ export default function AddFood() {
             <>
               <span className="eyebrow section-label">Your foods</span>
               <div className="rows">
-                {libraryResults.map((food) => (
-                  <FoodRow
-                    key={food.id}
-                    food={food}
-                    grams={food.serving_g ?? 100}
-                    onOpen={() => setSelected({ food })}
-                  />
-                ))}
+                {libraryResults.map((food) => {
+                  // The amount you last used for this meal, else a portion or 100 g.
+                  const lastGrams = recents.find((r) => r.food.id === food.id)?.lastGrams
+                  const grams = lastGrams ?? food.serving_g ?? 100
+                  return (
+                    <FoodRow
+                      key={food.id}
+                      food={food}
+                      grams={grams}
+                      lastTime={lastGrams !== undefined}
+                      onOpen={() => setSelected({ food, grams })}
+                      onQuickAdd={meal ? () => add(food, grams) : undefined}
+                    />
+                  )
+                })}
               </div>
             </>
           )}

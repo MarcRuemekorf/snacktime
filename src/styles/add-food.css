@@ -49,6 +49,10 @@
   justify-content: space-between;
   gap: 12px;
 }
+.ai-attach-group {
+  display: flex;
+  gap: 8px;
+}
 .ai-card-actions button {
   width: 52px;
   height: 52px;

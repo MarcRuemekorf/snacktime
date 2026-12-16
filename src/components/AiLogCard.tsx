@@ -1,4 +1,4 @@
-import { ArrowUp, Plus, Sparkles } from 'lucide-react'
+import { ArrowUp, Camera, Plus, Sparkles } from 'lucide-react'
 import { type Ref, useEffect, useRef, useState } from 'react'
 
 /**
@@ -26,6 +26,7 @@ export default function AiLogCard({
   textareaRef?: Ref<HTMLTextAreaElement>
 }) {
   const fileInput = useRef<HTMLInputElement>(null)
+  const cameraInput = useRef<HTMLInputElement>(null)
   const thumbnail = usePreviewUrl(photo)
   const canSend = !busy && (text.trim().length > 0 || photo !== null)
 
@@ -61,33 +62,61 @@ export default function AiLogCard({
             disabled={busy}
           />
         ) : (
-          <button
-            type="button"
-            className="ai-attach"
-            aria-label="Add a photo"
-            onClick={() => fileInput.current?.click()}
-            disabled={busy}
-          >
-            <Plus size="1.25rem" />
-          </button>
+          <span className="ai-attach-group">
+            <button
+              type="button"
+              className="ai-attach"
+              aria-label="Add a photo or file"
+              onClick={() => fileInput.current?.click()}
+              disabled={busy}
+            >
+              <Plus size="1.25rem" />
+            </button>
+            <button
+              type="button"
+              className="ai-attach"
+              aria-label="Take a photo"
+              onClick={() => cameraInput.current?.click()}
+              disabled={busy}
+            >
+              <Camera size="1.375rem" />
+            </button>
+          </span>
         )}
         {busy && <span className="ai-status">Reading your meal…</span>}
         <button type="submit" className="ai-send" aria-label="Send" disabled={!canSend}>
           <ArrowUp size="1.25rem" />
         </button>
       </div>
-      {/* No `capture` attribute: the phone then offers both camera and photo library. */}
-      <input
-        ref={fileInput}
-        type="file"
-        accept="image/*"
-        hidden
-        onChange={(e) => {
-          onPhotoChange(e.target.files?.[0] ?? null)
-          e.target.value = '' // so picking the same photo again still fires onChange
-        }}
-      />
+      {/* No `capture` on +: the phone then offers both camera and photo library.
+          The camera button opens the camera straight away (a file picker on a computer). */}
+      <PhotoInput ref={fileInput} onPick={onPhotoChange} />
+      <PhotoInput ref={cameraInput} capture="environment" onPick={onPhotoChange} />
     </form>
+  )
+}
+
+function PhotoInput({
+  ref,
+  capture,
+  onPick,
+}: {
+  ref: Ref<HTMLInputElement>
+  capture?: 'environment'
+  onPick: (photo: File | null) => void
+}) {
+  return (
+    <input
+      ref={ref}
+      type="file"
+      accept="image/*"
+      capture={capture}
+      hidden
+      onChange={(e) => {
+        onPick(e.target.files?.[0] ?? null)
+        e.target.value = '' // so picking the same photo again still fires onChange
+      }}
+    />
   )
 }
 
