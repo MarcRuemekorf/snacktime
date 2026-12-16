@@ -4,6 +4,7 @@
 // The work happens in a Supabase Edge Function called `estimate-meal`, so the
 // AI provider's API key never reaches the phone. That function also checks
 // your own food library first and only estimates foods you don't have yet.
+// `match-nevo` fills in a scanned product that has no nutrition values.
 
 import { FunctionsHttpError } from '@supabase/supabase-js'
 import { supabase } from './supabase'
@@ -41,6 +42,28 @@ export async function estimateMeal(text: string, photo: File | null): Promise<Ai
     throw new Error(detail?.error ?? error.message)
   }
   return data as AiEstimate
+}
+
+/** Typical values from RIVM's NEVO table, per 100 g. */
+export interface NevoMatch {
+  code: number
+  name: string
+  kcal_100g: number
+  protein_100g: number
+  carbs_100g: number
+  fat_100g: number
+  /** "NEVO-Online 2025 9.0, RIVM, Bilthoven": NEVO's terms ask to name it. */
+  source: string
+}
+
+/**
+ * For a product Open Food Facts knows without nutrition values: the closest
+ * food in NEVO (the `match-nevo` Edge Function), or null when nothing fits.
+ */
+export async function matchNevo(product: { name: string; brand: string | null; categories: string[] }) {
+  const { data, error } = await supabase.functions.invoke('match-nevo', { body: product })
+  if (error) throw error
+  return (data as { match: NevoMatch | null }).match
 }
 
 export function isFromLibrary(food: Food | NewFood): food is Food {

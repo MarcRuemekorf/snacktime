@@ -77,12 +77,15 @@ Sign in once inside the installed app. On iPhone, the home-screen app keeps its 
 Describe a meal or snap a photo, and an AI suggests the foods and grams for you to check. Snacktime doesn't come with an AI: you bring your own, from any provider that speaks the Anthropic Messages format, such as [NanoGPT](https://nano-gpt.com) or [Anthropic](https://console.anthropic.com). Each meal costs a fraction of a cent, or nothing extra with a model included in a NanoGPT subscription, such as MiniMax M3. Pick a model that accepts images and tool calls.
 
 1. Create an API key with your provider, ideally with a spending limit.
-2. Deploy the function and give it your settings (see [`supabase/functions/.env.example`](supabase/functions/.env.example) for examples):
+2. Deploy the functions and give them your settings (see [`supabase/functions/.env.example`](supabase/functions/.env.example) for examples):
 
    ```bash
    npx supabase functions deploy estimate-meal
+   npx supabase functions deploy match-nevo
    npx supabase secrets set AI_BASE_URL=https://api.nano-gpt.com/api AI_MODEL=minimax/minimax-m3
    npx supabase secrets set AI_API_KEY=<your key>
    ```
 
 The key stays in Supabase and never reaches the phone. Your meal descriptions and photos go to the provider you chose, under its privacy terms. Without these settings, the app simply says AI logging isn't set up.
+
+The same settings serve `match-nevo`. When you scan a product that Open Food Facts knows without nutrition values, it fills them in from the closest food in [NEVO](https://www.rivm.nl/en/dutch-food-composition-database), the Dutch food composition table of RIVM (NEVO-Online 2025 9.0, RIVM, Bilthoven). The AI only picks the food; the values are NEVO's own. To update the table, download the CSV from RIVM into `data/nevo/` and run `node scripts/build-nevo.mjs`.

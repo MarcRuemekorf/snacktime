@@ -1,4 +1,5 @@
-import { type FormEvent, useState } from 'react'
+import { type FormEvent, useEffect, useState } from 'react'
+import type { NevoMatch } from '../lib/ai'
 import { saveFood } from '../lib/api'
 import { fmt, kcalFromMacros, parseNumber } from '../lib/nutrition'
 import type { Food, NewFood } from '../lib/types'
@@ -22,11 +23,14 @@ const EMPTY: NewFood = {
 export default function FoodForm({
   initial,
   title,
+  fill,
   onSaved,
   onClose,
 }: {
   initial?: NewFood | Food
   title: string
+  /** Typical values on their way, for a product without any (see matchNevo). Fills the empty fields. */
+  fill?: Promise<NevoMatch | null>
   onSaved: (food: Food) => void
   onClose: () => void
 }) {
@@ -46,6 +50,31 @@ export default function FoodForm({
   const [fat, setFat] = useState(str(start.fat_100g))
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [filled, setFilled] = useState<NevoMatch | null | 'waiting'>(fill ? 'waiting' : null)
+
+  useEffect(() => {
+    if (!fill) return
+    let current = true
+    fill
+      .catch((e) => {
+        console.error(e)
+        return null // then you fill them in yourself
+      })
+      .then((match) => {
+        if (!current) return
+        setFilled(match)
+        if (!match) return
+        // Only empty fields: what you typed in the meantime stays.
+        const set = (value: number) => (typed: string) => (typed === '' ? String(value) : typed)
+        setKcal(set(match.kcal_100g))
+        setProtein(set(match.protein_100g))
+        setCarbs(set(match.carbs_100g))
+        setFat(set(match.fat_100g))
+      })
+    return () => {
+      current = false
+    }
+  }, [fill])
 
   const portionGrams = parseNumber(portion)
   // Factor to go from "what you typed" to "per 100 g".
@@ -130,6 +159,16 @@ export default function FoodForm({
           Portion size in grams <span className="muted">{basis === '100g' ? '(optional)' : ''}</span>
           <input inputMode="decimal" value={portion} onChange={(e) => setPortion(e.target.value)} />
         </label>
+
+        {fill && (
+          <p className="warning small" role="status">
+            {filled === 'waiting'
+              ? 'Found it, but without nutrition values. Looking up typical values…'
+              : filled
+                ? `Typical values of “${filled.name}”, from ${filled.source}. Check them against the pack.`
+                : 'Found it, but without nutrition values. Fill them in from the pack.'}
+          </p>
+        )}
 
         <div className="grid-2">
           <NumberField label="Calories (kcal)" value={kcal} onChange={setKcal} />

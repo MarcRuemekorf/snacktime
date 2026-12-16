@@ -35,15 +35,42 @@ interface OffProduct {
   nutriments?: Record<string, number | string | undefined>
 }
 
+/** A scanned product. Without nutrition values, `food` holds zeros and the categories help fill them in. */
+export type BarcodeProduct =
+  | { complete: true; food: NewFood }
+  | { complete: false; food: NewFood; categories: string[] }
+
 /** Look up a product by barcode. Returns null if it isn't in the database. */
-export async function lookupBarcode(barcode: string): Promise<NewFood | null> {
-  const res = await fetch(`${BASE}/api/v2/product/${encodeURIComponent(barcode)}.json?fields=${FIELDS}`)
+export async function lookupBarcode(barcode: string): Promise<BarcodeProduct | null> {
+  const fields = `${FIELDS},categories_tags`
+  const res = await fetch(`${BASE}/api/v2/product/${encodeURIComponent(barcode)}.json?fields=${fields}`)
   if (res.status === 404) return null
   if (!res.ok) throw new Error(`Open Food Facts returned ${res.status}`)
 
-  const data = (await res.json()) as { status: number; product?: OffProduct }
+  const data = (await res.json()) as { status: number; product?: OffProduct & { categories_tags?: string[] } }
   if (data.status !== 1 || !data.product) return null
-  return toNewFood({ ...data.product, code: data.product.code ?? barcode })
+  const product = { ...data.product, code: data.product.code ?? barcode }
+  const food = toNewFood(product)
+  if (food) return { complete: true, food }
+
+  // Known, but without nutrition values: keep the name, brand and categories.
+  const name = productName(product)
+  const categories = product.categories_tags ?? []
+  if (!name && categories.length === 0) return null
+  return {
+    complete: false,
+    food: {
+      name: name ?? '',
+      brand: firstBrand(product.brands),
+      barcode,
+      kcal_100g: 0,
+      protein_100g: 0,
+      carbs_100g: 0,
+      fat_100g: 0,
+      serving_g: servingGrams(product),
+    },
+    categories,
+  }
 }
 
 /** A brand among all matches of a search (not just the page we show), to filter on. */
@@ -186,19 +213,26 @@ function toNewFood(p: OffProduct): NewFood | null {
   const kcal = num('energy-kcal_100g') ?? (kj !== null ? kj / 4.184 : null)
   if (kcal === null) return null // no usable nutrition data
 
-  const name = p.product_name_nl || p.product_name || p.product_name_en || 'Unnamed product'
-  const serving = Number(p.serving_quantity)
-
   return {
-    name: name.trim(),
+    name: productName(p) ?? 'Unnamed product',
     brand: firstBrand(p.brands),
     barcode: p.code ?? null,
     kcal_100g: round1(kcal),
     protein_100g: round1(num('proteins_100g') ?? 0),
     carbs_100g: round1(num('carbohydrates_100g') ?? 0),
     fat_100g: round1(num('fat_100g') ?? 0),
-    serving_g: Number.isFinite(serving) && serving > 0 ? serving : null,
+    serving_g: servingGrams(p),
   }
+}
+
+/** The Dutch name if there is one. */
+function productName(p: OffProduct): string | null {
+  return (p.product_name_nl || p.product_name || p.product_name_en)?.trim() || null
+}
+
+function servingGrams(p: OffProduct): number | null {
+  const serving = Number(p.serving_quantity)
+  return Number.isFinite(serving) && serving > 0 ? serving : null
 }
 
 /** "Ferrero, Nutella" → "Ferrero"; ["xx:albert-heijn"] → "Albert Heijn"; ["xx:Skippy"] → "Skippy". */
