@@ -13,10 +13,13 @@ export const supabase = {
     signInWithPassword: async () => ({ error: null }),
     signOut: async () => ({}),
   },
-  // Pretend `estimate-meal` Edge Function: the design's example after a short "thinking" pause.
+  // Pretend Edge Functions, after a short "thinking" pause: `estimate-meal` gives the
+  // design's example, `read-label` the label in the design, `match-nevo` no match.
   functions: {
-    invoke: async () => {
+    invoke: async (name: string) => {
       await new Promise((resolve) => setTimeout(resolve, 900))
+      if (name === 'read-label') return { data: { values: sampleLabel }, error: null }
+      if (name === 'match-nevo') return { data: { match: null }, error: null }
       return { data: { items: sampleAiItems }, error: null }
     },
   },
@@ -40,3 +43,13 @@ export const sampleAiItems = [
   { food: banana, grams: 120, amount_text: '1 medium', guessed: false },
   { food: pindakaas, grams: 15, amount_text: 'a spoon', guessed: true },
 ]
+
+// "Voedingswaarde per 100 g" on the design's label camera
+const sampleLabel = {
+  base_unit: 'g',
+  kcal_100g: 63,
+  protein_100g: 11,
+  carbs_100g: 4,
+  fat_100g: 0.2,
+  portion: 150,
+}

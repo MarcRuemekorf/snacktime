@@ -73,6 +73,32 @@ test('create a food with a unit on its own page, and leave it with Back', async 
   await expect(sheet.getByText('= 250 ml', { exact: true })).toBeVisible()
 })
 
+test('fill in a new food by scanning its nutrition label', async ({ page }) => {
+  await page.goto('/#/add/breakfast')
+  await page.getByRole('button', { name: /Create a new food/ }).click()
+  await page.getByLabel('Name').fill('Skyr naturel')
+  await page.getByRole('button', { name: 'Scan nutrition label' }).click()
+
+  // No camera in the test browser: choose a photo instead
+  await expect(page.getByRole('heading', { name: 'Scan the label' })).toBeVisible()
+  await page.locator('.label-camera input[type=file]').setInputFiles({
+    name: 'label.png',
+    mimeType: 'image/png',
+    // A 1×1 pixel PNG: the app shrinks it like a real photo, the pretend function reads it.
+    buffer: Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+      'base64',
+    ),
+  })
+
+  await expect(page.getByText('Read from the label.')).toBeVisible()
+  await expect(page.getByLabel('Calories')).toHaveValue('63')
+  await expect(page.getByLabel('Protein')).toHaveValue('11')
+  await expect(page.getByLabel('Unit', { exact: true })).toHaveValue('Portion')
+  await expect(page.getByLabel('Weight')).toHaveValue('150')
+  await expect(page.getByRole('button', { name: 'Scan again' })).toBeVisible()
+})
+
 test('log a meal with AI, picking the meal and fixing a guessed amount', async ({ page }) => {
   await page.goto('/#/')
   await page.getByRole('link', { name: 'Log with AI' }).click()

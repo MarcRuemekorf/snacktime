@@ -113,3 +113,75 @@
   font-size: 13px;
   color: var(--muted);
 }
+
+/* ------------------------------------------------------------------ label camera */
+
+/* A tall frame for a nutrition table, marked by its four green corners */
+.label-frame {
+  position: relative;
+  flex: 1;
+  max-height: 340px;
+  margin: 8px 32px 0;
+  border-radius: 20px;
+  box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.35);
+}
+.label-frame span {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  border: 0 solid var(--accent);
+}
+.label-frame span:nth-child(1) {
+  top: 0;
+  left: 0;
+  border-width: 6px 0 0 6px;
+  border-top-left-radius: 20px;
+}
+.label-frame span:nth-child(2) {
+  top: 0;
+  right: 0;
+  border-width: 6px 6px 0 0;
+  border-top-right-radius: 20px;
+}
+.label-frame span:nth-child(3) {
+  bottom: 0;
+  right: 0;
+  border-width: 0 6px 6px 0;
+  border-bottom-right-radius: 20px;
+}
+.label-frame span:nth-child(4) {
+  bottom: 0;
+  left: 0;
+  border-width: 0 0 6px 6px;
+  border-bottom-left-radius: 20px;
+}
+.label-camera .scanner-hint {
+  margin-top: 20px;
+}
+/* Choose a photo on the left, the shutter in the middle */
+.label-camera-controls {
+  display: grid;
+  grid-template-columns: 56px 1fr 56px;
+  align-items: center;
+}
+.label-camera-controls .icon-button {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: var(--card-2);
+}
+.shutter {
+  justify-self: center;
+  width: 76px;
+  height: 76px;
+  padding: 5px;
+  border: 4px solid var(--accent);
+  border-radius: 999px;
+}
+.shutter span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--hero);
+}

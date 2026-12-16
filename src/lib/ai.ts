@@ -4,11 +4,12 @@
 // The work happens in a Supabase Edge Function called `estimate-meal`, so the
 // AI provider's API key never reaches the phone. That function also checks
 // your own food library first and only estimates foods you don't have yet.
-// `match-nevo` fills in a scanned product that has no nutrition values.
+// `match-nevo` fills in a scanned product that has no nutrition values, and
+// `read-label` reads the nutrition table on a photo of a pack.
 
 import { FunctionsHttpError } from '@supabase/supabase-js'
 import { supabase } from './supabase'
-import type { Food, NewFood } from './types'
+import type { BaseUnit, Food, NewFood } from './types'
 
 /** One food the AI recognised. */
 export interface AiItem {
@@ -73,6 +74,29 @@ export async function matchNevo(product: { name: string; brand: string | null; c
   return (data as { match: NevoMatch | null }).match
 }
 
+/** A nutrition table as read from a photo: per 100 g, or per 100 ml for drinks. */
+export interface LabelValues {
+  base_unit: BaseUnit
+  kcal_100g: number
+  protein_100g: number
+  carbs_100g: number
+  fat_100g: number
+  /** The portion size printed on the label, if any. */
+  portion: number | null
+}
+
+/** "Scan nutrition label": the `read-label` Edge Function reads the table on the photo. */
+export async function readLabel(photo: Blob): Promise<LabelValues> {
+  const body = { photo: await shrinkPhoto(photo) }
+  const { data, error } = await supabase.functions.invoke('read-label', { body })
+  if (error) {
+    if (!(error instanceof FunctionsHttpError)) throw error
+    const detail = (await (error.context as Response).json().catch(() => null)) as { error?: string } | null
+    throw new Error(detail?.error ?? error.message)
+  }
+  return (data as { values: LabelValues }).values
+}
+
 export function isFromLibrary(food: Food | NewFood): food is Food {
   return 'id' in food
 }
@@ -81,7 +105,7 @@ export function isFromLibrary(food: Food | NewFood): food is Food {
  * Phone photos are several MB. The AI doesn't need more than ~1568 px on the
  * long side, so resize and re-encode as JPEG before uploading (a data: URL).
  */
-async function shrinkPhoto(file: File, maxSide = 1568): Promise<string> {
+async function shrinkPhoto(file: Blob, maxSide = 1568): Promise<string> {
   const bitmap = await createImageBitmap(file)
   const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height))
   const canvas = document.createElement('canvas')

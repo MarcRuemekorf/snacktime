@@ -82,6 +82,7 @@ Describe a meal or snap a photo, and an AI suggests the foods and grams for you 
    ```bash
    npx supabase functions deploy estimate-meal
    npx supabase functions deploy match-nevo
+   npx supabase functions deploy read-label
    npx supabase secrets set AI_BASE_URL=https://api.nano-gpt.com/api AI_MODEL=minimax/minimax-m3
    npx supabase secrets set AI_API_KEY=<your key>
    ```
@@ -89,3 +90,5 @@ Describe a meal or snap a photo, and an AI suggests the foods and grams for you 
 The key stays in Supabase and never reaches the phone. Your meal descriptions and photos go to the provider you chose, under its privacy terms. Without these settings, the app simply says AI logging isn't set up.
 
 The same settings serve `match-nevo`. When you scan a product that Open Food Facts knows without nutrition values, it fills them in from the closest food in [NEVO](https://www.rivm.nl/en/dutch-food-composition-database), the Dutch food composition table of RIVM (NEVO-Online 2025 9.0, RIVM, Bilthoven). The AI only picks the food; the values are NEVO's own. To update the table, download the CSV from RIVM into `data/nevo/` and run `node scripts/build-nevo.mjs`.
+
+`read-label` is behind **Scan nutrition label** in the food form: take a photo of the table on a pack, and the AI reads its values per 100 g (or 100 ml) into the form for you to check.
