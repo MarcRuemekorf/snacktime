@@ -2,9 +2,9 @@
 // never talk to Supabase directly. Row Level Security (see schema.sql)
 // makes sure every query only sees the signed-in user's own diary.
 
-import { macrosFor, scaleMacros } from './nutrition'
+import { macrosFor, scaleMacros, unitOf } from './nutrition'
 import { supabase } from './supabase'
-import type { DiaryEntry, Food, MealType, NewFood, Profile, RecentFood, SavedMeal } from './types'
+import type { DiaryEntry, Food, MealType, NewFood, Profile, RecentFood, SavedMeal, UnitChoice } from './types'
 
 /**
  * Throw Supabase errors so screens can use plain try/catch, and give the data
@@ -36,15 +36,21 @@ export interface NewEntry {
   day: string
   meal: MealType
   food: Food
+  /** In the food's base unit (g or ml). */
   grams: number
+  /** When entered in a unit, such as "1 bowl". */
+  unit?: UnitChoice
 }
 
 /** Log one or more foods. Macros are calculated here and stored as a snapshot. */
 export async function addEntries(entries: NewEntry[]): Promise<void> {
-  const rows = entries.map(({ day, meal, food, grams }) => ({
+  const rows = entries.map(({ day, meal, food, grams, unit }) => ({
     day,
     meal,
     grams,
+    base_unit: food.base_unit,
+    unit_name: unit?.name ?? null,
+    unit_count: unit?.count ?? null,
     food_id: food.id,
     food_name: food.brand ? `${food.name} (${food.brand})` : food.name,
     ...macrosFor(food, grams),
@@ -56,13 +62,13 @@ export async function addEntry(entry: NewEntry): Promise<void> {
   return addEntries([entry])
 }
 
-/** Change the amount of a logged food; macros scale along. */
+/** Change the amount of a logged food; macros scale along. It's then no longer in a unit. */
 export async function updateEntryGrams(entry: DiaryEntry, grams: number): Promise<void> {
   const macros = scaleMacros(entry, grams / entry.grams)
   unwrap(
     await supabase
       .from('diary_entries')
-      .update({ grams, ...macros })
+      .update({ grams, unit_name: null, unit_count: null, ...macros })
       .eq('id', entry.id),
   )
 }
@@ -78,17 +84,22 @@ export async function copyMeal(fromDay: string, toDay: string, meal: MealType): 
   )
   if (source.length === 0) return 0
 
-  const copies = source.map(({ food_id, food_name, grams, kcal, protein, carbs, fat }) => ({
-    day: toDay,
-    meal,
-    food_id,
-    food_name,
-    grams,
-    kcal,
-    protein,
-    carbs,
-    fat,
-  }))
+  const copies = source.map(
+    ({ food_id, food_name, grams, base_unit, unit_name, unit_count, kcal, protein, carbs, fat }) => ({
+      day: toDay,
+      meal,
+      food_id,
+      food_name,
+      grams,
+      base_unit,
+      unit_name,
+      unit_count,
+      kcal,
+      protein,
+      carbs,
+      fat,
+    }),
+  )
   unwrap(await supabase.from('diary_entries').insert(copies))
   return copies.length
 }
@@ -98,10 +109,10 @@ export async function copyMeal(fromDay: string, toDay: string, meal: MealType): 
  * with the amount you used last time. This is what makes re-adding fast.
  */
 export async function getRecentFoods(meal: MealType, limit = 20): Promise<RecentFood[]> {
-  const rows: { grams: number; food: Food | null }[] = unwrap(
+  const rows: { grams: number; unit_name: string | null; unit_count: number | null; food: Food | null }[] = unwrap(
     await supabase
       .from('diary_entries')
-      .select('grams, food:foods(*)')
+      .select('grams, unit_name, unit_count, food:foods(*)')
       .eq('meal', meal)
       .not('food_id', 'is', null)
       .order('created_at', { ascending: false })
@@ -113,7 +124,8 @@ export async function getRecentFoods(meal: MealType, limit = 20): Promise<Recent
   for (const row of rows) {
     if (!row.food || seen.has(row.food.id)) continue
     seen.add(row.food.id)
-    recents.push({ food: row.food, lastGrams: row.grams })
+    const lastUnit = unitOf(row)
+    recents.push({ food: row.food, lastGrams: row.grams, lastUnit })
     if (recents.length >= limit) break
   }
   return recents
@@ -136,8 +148,22 @@ export async function findFoodByBarcode(barcode: string): Promise<Food | null> {
 
 /** Create a new food, or update an existing one when `id` is given. */
 export async function saveFood(food: NewFood, id?: string): Promise<Food> {
-  const query = id ? supabase.from('foods').update(food).eq('id', id) : supabase.from('foods').insert(food)
-  return unwrap(await query.select().single())
+  const { created_by: _, ...values } = food // set by the database, never by the app
+  const query = id ? supabase.from('foods').update(values).eq('id', id) : supabase.from('foods').insert(values)
+  const { data, error } = await query.select().single()
+  // 23505: the barcode is unique, so two foods can't share one.
+  if (error?.code === '23505') throw new Error('Another food in your list already has this barcode.')
+  return unwrap({ data, error })
+}
+
+/**
+ * Delete a food from the shared list. Saved meals lose it too; meals you
+ * already logged keep their snapshot. Only whoever added a food may delete it.
+ */
+export async function deleteFood(id: string): Promise<void> {
+  const deleted: { id: string }[] = unwrap(await supabase.from('foods').delete().eq('id', id).select('id'))
+  // Row Level Security doesn't raise an error, it just deletes nothing.
+  if (deleted.length === 0) throw new Error('Only the person who added this food can delete it.')
 }
 
 // ---------------------------------------------------------------- saved meals

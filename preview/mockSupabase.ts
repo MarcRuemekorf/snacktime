@@ -31,7 +31,8 @@ const pindakaas = {
   protein_100g: 25,
   carbs_100g: 12,
   fat_100g: 50,
-  serving_g: 15,
+  base_unit: 'g' as const,
+  units: [],
 }
 
 export const sampleAiItems = [

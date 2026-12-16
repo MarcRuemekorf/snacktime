@@ -40,6 +40,8 @@
   --pill-text: #ffffff;
   --segment-track: #f1f1f1;
   --segment: #ffffff;
+  --switch-track: #ececec; /* "Grams | Bowl", "100 g | 100 ml" */
+  --switch-on: #ffffff;
   --grabber: #e6e6e6;
   --backdrop: rgb(17 17 17 / 0.45);
   --danger: #c0392b;
@@ -86,6 +88,8 @@
     --pill-text: #111111;
     --segment-track: #ffffff;
     --segment: #e4e4e4;
+    --switch-track: #1a1a1a;
+    --switch-on: #2a2a2a;
     --grabber: #333333;
     --backdrop: rgb(0 0 0 / 0.6);
     --danger: #ff8a7a;

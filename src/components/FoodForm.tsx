@@ -1,9 +1,12 @@
-import { type FormEvent, useEffect, useState } from 'react'
+import { ChevronLeft, Plus, X } from 'lucide-react'
+import { type FormEvent, useEffect, useId, useState } from 'react'
 import type { NevoMatch } from '../lib/ai'
-import { saveFood } from '../lib/api'
+import { deleteFood, saveFood } from '../lib/api'
 import { fmt, kcalFromMacros, parseNumber } from '../lib/nutrition'
-import type { Food, NewFood } from '../lib/types'
-import Sheet from './Sheet'
+import { useProfile } from '../lib/profileContext'
+import type { BaseUnit, Food, NewFood } from '../lib/types'
+import { SwitchOption } from './AmountSheet'
+import { useConfirm } from './ConfirmDialog'
 
 const EMPTY: NewFood = {
   name: '',
@@ -13,41 +16,61 @@ const EMPTY: NewFood = {
   protein_100g: 0,
   carbs_100g: 0,
   fat_100g: 0,
-  serving_g: null,
+  base_unit: 'g',
+  units: [],
+}
+
+/** A unit row while editing: text as typed, and a key that stays put when rows are removed. */
+interface UnitRow {
+  key: number
+  name: string
+  amount: string
 }
 
 /**
- * Create or edit a food. You can type the values exactly as the label shows
- * them — per 100 g OR per portion — and they're stored per 100 g.
+ * Create or edit a food, as a page of its own. Values are per 100 g, or per
+ * 100 ml for drinks; units ("1 bowl = 60 g") let you log in pieces later.
  */
 export default function FoodForm({
   initial,
   title,
   fill,
+  addLabel,
   onSaved,
+  onDeleted,
   onClose,
 }: {
   initial?: NewFood | Food
   title: string
   /** Typical values on their way, for a product without any (see matchNevo). Fills the empty fields. */
   fill?: Promise<NevoMatch | null>
-  onSaved: (food: Food) => void
+  /** For a new food: "Save and add to breakfast". Without it, the button just saves. */
+  addLabel?: string | null
+  /** `add`: go on to choose an amount. `done`: only saved. */
+  onSaved: (food: Food, then: 'add' | 'done') => void
+  onDeleted?: () => void
   onClose: () => void
 }) {
+  const { profile } = useProfile()
+  const [confirmDialog, confirm] = useConfirm()
+  const id = useId()
   const start = initial ?? EMPTY
-  const existingId = initial && 'id' in initial ? initial.id : undefined
+  const existing = initial && 'id' in initial ? initial : undefined
   // A brand-new food has all zeros: show empty fields instead of "0".
   const isBlank = [start.kcal_100g, start.protein_100g, start.carbs_100g, start.fat_100g].every((n) => n === 0)
-  const str = (n: number | null) => (n === null || (isBlank && n === 0) ? '' : String(n))
+  const str = (n: number) => (isBlank && n === 0 ? '' : String(n))
 
   const [name, setName] = useState(start.name)
   const [brand, setBrand] = useState(start.brand ?? '')
-  const [basis, setBasis] = useState<'100g' | 'portion'>('100g')
-  const [portion, setPortion] = useState(str(start.serving_g))
+  const [barcode, setBarcode] = useState(start.barcode ?? '')
+  const [baseUnit, setBaseUnit] = useState<BaseUnit>(start.base_unit)
   const [kcal, setKcal] = useState(str(start.kcal_100g))
   const [protein, setProtein] = useState(str(start.protein_100g))
   const [carbs, setCarbs] = useState(str(start.carbs_100g))
   const [fat, setFat] = useState(str(start.fat_100g))
+  const [units, setUnits] = useState<UnitRow[]>(() =>
+    start.units.map((u, key) => ({ key, name: u.name, amount: String(u.amount) })),
+  )
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [filled, setFilled] = useState<NevoMatch | null | 'waiting'>(fill ? 'waiting' : null)
@@ -76,89 +99,123 @@ export default function FoodForm({
     }
   }, [fill])
 
-  const portionGrams = parseNumber(portion)
-  // Factor to go from "what you typed" to "per 100 g".
-  const toPer100 = basis === 'portion' ? 100 / portionGrams : 1
-
-  /** Switch between per-100g and per-portion; converts values already filled in. */
-  function switchBasis(next: '100g' | 'portion') {
-    if (next === basis) return
-    setBasis(next)
-    if (!(portionGrams > 0)) return // no portion size yet: nothing to convert
-    const factor = next === 'portion' ? portionGrams / 100 : 100 / portionGrams
-    const convert = (v: string) => (v === '' ? v : String(Math.round(parseNumber(v) * factor * 10) / 10))
-    setKcal(convert)
-    setProtein(convert)
-    setCarbs(convert)
-    setFat(convert)
-  }
-
   // Sanity check: do the macros roughly add up to the calories?
   const typedKcal = parseNumber(kcal)
   const macroKcal = kcalFromMacros(parseNumber(protein) || 0, parseNumber(carbs) || 0, parseNumber(fat) || 0)
   const mismatch = typedKcal > 20 && Math.abs(macroKcal - typedKcal) / typedKcal > 0.2
 
-  async function handleSubmit(event: FormEvent) {
+  function changeUnit(key: number, change: Partial<UnitRow>) {
+    setUnits((rows) => rows.map((row) => (row.key === key ? { ...row, ...change } : row)))
+  }
+
+  function addUnit() {
+    setUnits((rows) => [...rows, { key: Math.max(-1, ...rows.map((r) => r.key)) + 1, name: '', amount: '' }])
+    // Focus the new row's name once it's there.
+    setTimeout(() => document.querySelector<HTMLInputElement>(`#${CSS.escape(id)}-units li:last-child input`)?.focus())
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    // Which button: "Only save the food" says done; Enter and the main button follow addLabel.
+    const submitter = (event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null
+    const then = submitter?.value === 'done' || !addLabel ? 'done' : 'add'
     const values = [kcal, protein, carbs, fat].map(parseNumber)
     if (values.some((v) => !(v >= 0))) return setError('Fill in all four values (use 0 if none).')
-    if (basis === 'portion' && !(portionGrams > 0)) return setError('Fill in how many grams one portion is.')
 
-    const [k, p, c, f] = values.map((v) => Math.round(v * toPer100 * 10) / 10)
+    // Rows left empty don't count; half-filled ones do need fixing.
+    const filledUnits = units.filter((u) => u.name.trim() || u.amount.trim())
+    const parsedUnits = filledUnits.map((u) => ({ name: u.name.trim(), amount: parseNumber(u.amount) }))
+    if (parsedUnits.some((u) => !u.name || !(u.amount > 0))) {
+      return setError(`Give every unit a name and a weight in ${baseUnit}.`)
+    }
+    const names = parsedUnits.map((u) => u.name.toLowerCase())
+    if (new Set(names).size < names.length) return setError('Two units have the same name.')
+
+    const [k, p, c, f] = values.map((v) => Math.round(v * 10) / 10)
     const food: NewFood = {
       name: name.trim(),
       brand: brand.trim() || null,
-      barcode: start.barcode,
+      barcode: barcode.replace(/\s/g, '') || null,
       kcal_100g: k,
       protein_100g: p,
       carbs_100g: c,
       fat_100g: f,
-      serving_g: portionGrams > 0 ? portionGrams : null,
+      base_unit: baseUnit,
+      units: parsedUnits,
     }
 
     setBusy(true)
     setError(null)
     try {
-      onSaved(await saveFood(food, existingId))
+      onSaved(await saveFood(food, existing?.id), then)
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Saving failed')
       setBusy(false)
     }
   }
 
+  async function handleDelete() {
+    if (!existing || !onDeleted) return
+    const ok = await confirm({
+      title: `Delete ${existing.name}?`,
+      message: 'It disappears from the food list and your saved meals, for both of you. Meals you already logged stay.',
+      confirmLabel: 'Delete food',
+    })
+    if (!ok) return
+    setBusy(true)
+    try {
+      await deleteFood(existing.id)
+      onDeleted()
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Deleting failed')
+      setBusy(false)
+    }
+  }
+
+  // Only whoever added a food may delete it (the database checks this too).
+  const canDelete = Boolean(existing && onDeleted && existing.created_by === profile.id)
+
   return (
-    <Sheet title={title} onClose={onClose} tall>
-      <form className="form" onSubmit={handleSubmit}>
+    <div className="food-page">
+      <header className="food-page-header">
+        <button type="button" className="icon-button" onClick={onClose} aria-label="Back">
+          <ChevronLeft size="1.125rem" />
+        </button>
+        <h1>{title}</h1>
+      </header>
+
+      {existing && (
+        <p className="food-page-note">
+          Your food list is shared, so changes show up for both of you. Meals you already logged keep their old values.
+        </p>
+      )}
+
+      <form className="food-form" onSubmit={handleSubmit}>
         <label>
           Name
-          <input value={name} onChange={(e) => setName(e.target.value)} required />
+          <input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Griekse yoghurt" required />
         </label>
-        <label>
-          Brand <span className="muted">(optional)</span>
-          <input value={brand} onChange={(e) => setBrand(e.target.value)} />
-        </label>
-        {start.barcode && <p className="muted small">Barcode {start.barcode}</p>}
-
-        <div className="field-group">
-          <span>Values on the label are per</span>
-          <div className="segmented">
-            <button type="button" className={basis === '100g' ? 'active' : ''} onClick={() => switchBasis('100g')}>
-              100 g
-            </button>
-            <button
-              type="button"
-              className={basis === 'portion' ? 'active' : ''}
-              onClick={() => switchBasis('portion')}
-            >
-              portion
-            </button>
-          </div>
+        <div className="food-form-pair">
+          <label>
+            Brand
+            <input value={brand} onChange={(e) => setBrand(e.target.value)} placeholder="Optional" />
+          </label>
+          <label>
+            Barcode
+            <input
+              inputMode="numeric"
+              value={barcode}
+              onChange={(e) => setBarcode(e.target.value)}
+              placeholder="Optional"
+            />
+          </label>
         </div>
 
-        <label>
-          Portion size in grams <span className="muted">{basis === '100g' ? '(optional)' : ''}</span>
-          <input inputMode="decimal" value={portion} onChange={(e) => setPortion(e.target.value)} />
-        </label>
+        <span className="food-form-label">Values per</span>
+        <div className="switch switch-on-page" role="radiogroup" aria-label="Values per">
+          <SwitchOption label="100 g" checked={baseUnit === 'g'} onClick={() => setBaseUnit('g')} />
+          <SwitchOption label="100 ml" checked={baseUnit === 'ml'} onClick={() => setBaseUnit('ml')} />
+        </div>
 
         {fill && (
           <p className="warning small" role="status">
@@ -170,11 +227,17 @@ export default function FoodForm({
           </p>
         )}
 
-        <div className="grid-2">
-          <NumberField label="Calories (kcal)" value={kcal} onChange={setKcal} />
-          <NumberField label="Protein (g)" value={protein} onChange={setProtein} />
-          <NumberField label="Carbs (g)" value={carbs} onChange={setCarbs} />
-          <NumberField label="Fat (g)" value={fat} onChange={setFat} />
+        <label className="kcal-field">
+          Calories
+          <span>
+            <input inputMode="decimal" value={kcal} onChange={(e) => setKcal(e.target.value)} placeholder="0" />
+            <span>kcal</span>
+          </span>
+        </label>
+        <div className="macro-fields">
+          <MacroField label="Protein" value={protein} onChange={setProtein} />
+          <MacroField label="Carbs" value={carbs} onChange={setCarbs} />
+          <MacroField label="Fat" value={fat} onChange={setFat} />
         </div>
 
         {mismatch && (
@@ -183,21 +246,83 @@ export default function FoodForm({
             double-checking against the label.
           </p>
         )}
+
+        <span className="food-form-label">Units</span>
+        {units.length > 0 && (
+          <ul className="unit-rows" id={`${id}-units`}>
+            {units.map((row) => (
+              <li key={row.key}>
+                <label>
+                  Unit
+                  <input
+                    value={row.name}
+                    onChange={(e) => changeUnit(row.key, { name: e.target.value })}
+                    placeholder="e.g. Piece"
+                  />
+                </label>
+                <label>
+                  Weight
+                  <span className="unit-amount">
+                    <input
+                      inputMode="decimal"
+                      value={row.amount}
+                      onChange={(e) => changeUnit(row.key, { amount: e.target.value })}
+                      placeholder="e.g. 120"
+                    />
+                    <span>{baseUnit}</span>
+                  </span>
+                </label>
+                <button
+                  type="button"
+                  className="unit-remove"
+                  onClick={() => setUnits((rows) => rows.filter((r) => r.key !== row.key))}
+                  aria-label={`Remove unit ${row.name}`.trim()}
+                >
+                  <X size="1rem" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="small muted">
+          Optional. Lets you log in pieces, slices or bowls instead of {baseUnit === 'ml' ? 'millilitres' : 'grams'}.
+        </p>
+        <button type="button" className="add-unit" onClick={addUnit}>
+          <Plus size="1rem" />
+          Add a unit
+        </button>
+
         {error && <p className="error">{error}</p>}
 
-        <button type="submit" className="primary full" disabled={busy}>
-          {busy ? 'Saving…' : 'Save food'}
-        </button>
+        <div className="food-form-actions">
+          <button type="submit" className="primary" disabled={busy}>
+            {busy ? 'Saving…' : existing ? 'Save changes' : (addLabel ?? 'Save food')}
+          </button>
+          {!existing && addLabel && (
+            <button type="submit" value="done" className="link-button" disabled={busy}>
+              Only save the food
+            </button>
+          )}
+          {canDelete && (
+            <button type="button" className="link-button link-danger" disabled={busy} onClick={handleDelete}>
+              Delete food
+            </button>
+          )}
+        </div>
       </form>
-    </Sheet>
+      {confirmDialog}
+    </div>
   )
 }
 
-function NumberField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+function MacroField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
   return (
     <label>
       {label}
-      <input inputMode="decimal" value={value} onChange={(e) => onChange(e.target.value)} />
+      <span>
+        <input inputMode="decimal" value={value} onChange={(e) => onChange(e.target.value)} placeholder="0" />
+        <span>g</span>
+      </span>
     </label>
   )
 }

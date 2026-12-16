@@ -1,5 +1,5 @@
 import { ChevronLeft, ChevronRight, ScanBarcode, Search, Sparkles, X } from 'lucide-react'
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import AiLogCard from '../components/AiLogCard'
 import AiResult from '../components/AiResult'
@@ -20,7 +20,7 @@ import {
   searchMyFoods,
 } from '../lib/api'
 import { today } from '../lib/dates'
-import { fmt } from '../lib/nutrition'
+import { fmt, fmtAmount } from '../lib/nutrition'
 import { type BrandFilter, brandKey, lookupBarcode, type ProductSearch, searchProducts } from '../lib/openFoodFacts'
 import {
   type Food,
@@ -30,6 +30,7 @@ import {
   type NewFood,
   type RecentFood,
   type SavedMeal,
+  type UnitChoice,
 } from '../lib/types'
 
 // The scanner (with its ~1 MB engine) only loads when you first tap "Scan barcode".
@@ -48,7 +49,7 @@ const BarcodeScanner = lazy(() => import('../components/BarcodeScanner'))
  */
 export default function AddFood() {
   const { meal: mealParam } = useParams()
-  const [params] = useSearchParams()
+  const [params, setParams] = useSearchParams()
   const navigate = useNavigate()
   const meal: MealType | null = MEAL_TYPES.includes(mealParam as MealType) ? (mealParam as MealType) : null
   const day = params.get('day') ?? today()
@@ -65,12 +66,8 @@ export default function AddFood() {
   const [busyText, setBusyText] = useState<string | null>(null)
 
   // Which overlay is open (at most one at a time).
-  const [selected, setSelected] = useState<{ food: Food; grams?: number } | null>(null)
-  const [form, setForm] = useState<{
-    initial?: NewFood | Food
-    title: string
-    fill?: Promise<NevoMatch | null>
-  } | null>(null)
+  const [selected, setSelected] = useState<{ food: Food; grams?: number; unit?: UnitChoice } | null>(null)
+  const [form, setForm] = useState<FormState | null>(null)
   const [scanning, setScanning] = useState(false)
   const [toast, showToast] = useToast()
 
@@ -141,12 +138,84 @@ export default function AddFood() {
     navigate(`/add/${newMeal}${dayQuery}`, { replace: true })
   }
 
-  async function add(food: Food, grams: number) {
+  async function add(food: Food, grams: number, unit: UnitChoice = null) {
     if (!meal) return
-    await addEntry({ day, meal, food, grams })
+    await addEntry({ day, meal, food, grams, unit })
     setSelected(null)
-    showToast(`Added ${fmt(grams)} g ${food.name}`)
+    showToast(`Added ${fmtAmount(grams, food.base_unit, unit)} ${food.name}`)
     loadRecents()
+  }
+
+  // ------------------------------------------------------------ the food form, as a page
+
+  // The form has its own history entry (?food=…), so Back, the back gesture and
+  // the form's own back arrow all close it, back to where you were on this page.
+  const formOpen = params.has('food')
+  const [scrollBack, setScrollBack] = useState(0)
+
+  function openForm(next: FormState) {
+    setScrollBack(window.scrollY)
+    setForm(next)
+    setParams((current) => {
+      const nextParams = new URLSearchParams(current)
+      nextParams.set('food', next.initial && 'id' in next.initial ? 'edit' : 'new')
+      return nextParams
+    })
+  }
+
+  function closeForm() {
+    if (formOpen)
+      navigate(-1) // the effect below then clears the form
+    else setForm(null)
+  }
+
+  // Back from the form (the address loses ?food=): forget it, and return to the
+  // same spot in the list. Only on that change: right after openForm the
+  // address may not have ?food= yet.
+  const wasOpen = useRef(formOpen)
+  useEffect(() => {
+    if (wasOpen.current && !formOpen) {
+      setForm(null)
+      requestAnimationFrame(() => window.scrollTo(0, scrollBack))
+    }
+    wasOpen.current = formOpen
+  }, [formOpen, scrollBack])
+
+  // Opened with ?food= (a reload): the form's data is gone, so drop it quietly.
+  const [startedWithForm] = useState(formOpen)
+  useEffect(() => {
+    if (!startedWithForm) return
+    setParams(
+      (current) => {
+        const nextParams = new URLSearchParams(current)
+        nextParams.delete('food')
+        return nextParams
+      },
+      { replace: true },
+    )
+  }, [startedWithForm, setParams])
+
+  useEffect(() => {
+    if (formOpen && form) window.scrollTo(0, 0)
+  }, [formOpen, form])
+
+  function handleSaved(food: Food, then: 'add' | 'done') {
+    const wasEditing = Boolean(form?.initial && 'id' in form.initial)
+    closeForm()
+    // Edited from the amount sheet: back to it, with the new values.
+    if (wasEditing || then === 'add') setSelected({ food })
+    else showToast(`Saved ${food.name}`)
+    setLibraryResults((list) => list.map((f) => (f.id === food.id ? food : f)))
+    loadRecents()
+  }
+
+  function handleDeleted(food: Food) {
+    closeForm()
+    setSelected(null)
+    setLibraryResults((list) => list.filter((f) => f.id !== food.id))
+    showToast(`Deleted ${food.name}`)
+    loadRecents()
+    getSavedMeals().then(setSavedMeals).catch(console.error)
   }
 
   async function addSavedMeal(saved: SavedMeal) {
@@ -165,16 +234,16 @@ export default function AddFood() {
       if (known) return setSelected({ food: known })
 
       const fromOff = await lookupBarcode(barcode)
-      if (fromOff?.complete) return setForm({ initial: fromOff.food, title: 'Check and save' })
+      if (fromOff?.complete) return openForm({ initial: fromOff.food, title: 'Check and save' })
       if (fromOff) {
         // Known, but without values: the closest food in NEVO fills them in while you look.
         const { name, brand } = fromOff.food
         const fill = matchNevo({ name, brand, categories: fromOff.categories })
-        return setForm({ initial: fromOff.food, title: 'New product', fill })
+        return openForm({ initial: fromOff.food, title: 'New product', fill })
       }
 
       showToast('Product not found. Fill in the label once and it’s saved for next time.')
-      setForm({ initial: { ...emptyFood(), barcode }, title: 'New product' })
+      openForm({ initial: { ...emptyFood(), barcode }, title: 'New product' })
     } catch (e) {
       showToast(`Lookup failed: ${e instanceof Error ? e.message : e}`)
     } finally {
@@ -192,13 +261,14 @@ export default function AddFood() {
   async function pickOffProduct(product: NewFood) {
     const known = product.barcode ? await findFoodByBarcode(product.barcode) : null
     if (known) setSelected({ food: known })
-    else setForm({ initial: product, title: 'Check and save' })
+    else openForm({ initial: product, title: 'Check and save' })
   }
 
   // ------------------------------------------------------------ render
 
   const searching = query.trim().length > 0
   const mealLabel = meal && MEAL_LABELS[meal].toLowerCase()
+  const lastOf = (food: Food) => recents.find((r) => r.food.id === food.id)
   const addLabel = mealLabel ? `Add to ${mealLabel}` : 'Select a meal first'
   // Saved meals for this meal type sit on top of the recents; the rest get their own list.
   const mealsForThisMeal = savedMeals.filter((saved) => saved.meal === meal)
@@ -225,6 +295,24 @@ export default function AddFood() {
       <MealSelect value={meal} onChange={changeMeal} />
     </header>
   )
+
+  if (form && formOpen) {
+    const editing = form.initial && 'id' in form.initial ? form.initial : null
+    return (
+      <>
+        <FoodForm
+          initial={form.initial}
+          title={form.title}
+          fill={form.fill}
+          addLabel={meal ? `Save and add to ${mealLabel}` : null}
+          onClose={closeForm}
+          onSaved={handleSaved}
+          onDeleted={editing ? () => handleDeleted(editing) : undefined}
+        />
+        {toast}
+      </>
+    )
+  }
 
   if (ai.items) {
     const { adjusting } = ai
@@ -320,17 +408,16 @@ export default function AddFood() {
               <span className="eyebrow section-label">Your foods</span>
               <div className="rows">
                 {shownLibrary.map((food) => {
-                  // The amount you last used for this meal, else a portion or 100 g.
-                  const lastGrams = recents.find((r) => r.food.id === food.id)?.lastGrams
-                  const grams = lastGrams ?? food.serving_g ?? 100
+                  const { grams, unit, lastTime } = startAmount(food, recents)
                   return (
                     <FoodRow
                       key={food.id}
                       food={food}
                       grams={grams}
-                      lastTime={lastGrams !== undefined}
-                      onOpen={() => setSelected({ food, grams })}
-                      onQuickAdd={meal ? () => add(food, grams) : undefined}
+                      unit={unit}
+                      lastTime={lastTime}
+                      onOpen={() => setSelected(lastTime ? { food, grams, unit } : { food })}
+                      onQuickAdd={meal ? () => add(food, grams, unit) : undefined}
                     />
                   )
                 })}
@@ -387,13 +474,14 @@ export default function AddFood() {
             {recents.length === 0 && mealsForThisMeal.length === 0 && (
               <p className="row-empty">Foods you add to this meal show up here.</p>
             )}
-            {recents.map(({ food, lastGrams }) => (
+            {recents.map(({ food, lastGrams, lastUnit }) => (
               <FoodRow
                 key={food.id}
                 food={food}
                 grams={lastGrams}
-                onOpen={() => setSelected({ food, grams: lastGrams })}
-                onQuickAdd={() => add(food, lastGrams)}
+                unit={lastUnit}
+                onOpen={() => setSelected({ food, grams: lastGrams, unit: lastUnit })}
+                onQuickAdd={() => add(food, lastGrams, lastUnit)}
               />
             ))}
           </div>
@@ -414,7 +502,7 @@ export default function AddFood() {
       <button
         type="button"
         className="hint-link"
-        onClick={() => setForm({ title: 'New food', initial: { ...emptyFood(), name: query.trim() } })}
+        onClick={() => openForm({ title: 'New food', initial: { ...emptyFood(), name: query.trim() } })}
       >
         Can’t find it? <span>Create a new food</span>
       </button>
@@ -436,27 +524,16 @@ export default function AddFood() {
         <AmountSheet
           food={selected.food}
           initialGrams={selected.grams}
-          lastGrams={recents.find((r) => r.food.id === selected.food.id)?.lastGrams}
+          initialUnit={selected.unit}
+          lastGrams={lastOf(selected.food)?.lastGrams}
+          lastUnit={lastOf(selected.food)?.lastUnit}
           confirmLabel={addLabel}
           confirmDisabled={!meal}
-          onConfirm={(grams) => add(selected.food, grams)}
+          onConfirm={(grams, unit) => add(selected.food, grams, unit)}
           onClose={() => setSelected(null)}
           onEditFood={() => {
-            setForm({ initial: selected.food, title: 'Edit food' })
+            openForm({ initial: selected.food, title: 'Edit food' })
             setSelected(null)
-          }}
-        />
-      )}
-
-      {form && (
-        <FoodForm
-          initial={form.initial}
-          title={form.title}
-          fill={form.fill}
-          onClose={() => setForm(null)}
-          onSaved={(food) => {
-            setForm(null)
-            setSelected({ food }) // straight on to choosing the amount
           }}
         />
       )}
@@ -495,6 +572,25 @@ function emptyFood(): NewFood {
     protein_100g: 0,
     carbs_100g: 0,
     fat_100g: 0,
-    serving_g: null,
+    base_unit: 'g',
+    units: [],
   }
+}
+
+/**
+ * Where a food in the search results starts: the amount you used last time for
+ * this meal, else one of its first unit, else 100 g (or ml).
+ */
+function startAmount(food: Food, recents: RecentFood[]): { grams: number; unit: UnitChoice; lastTime: boolean } {
+  const recent = recents.find((r) => r.food.id === food.id)
+  if (recent) return { grams: recent.lastGrams, unit: recent.lastUnit, lastTime: true }
+  const first = food.units[0]
+  if (first) return { grams: first.amount, unit: { name: first.name, count: 1 }, lastTime: false }
+  return { grams: 100, unit: null, lastTime: false }
+}
+
+interface FormState {
+  initial?: NewFood | Food
+  title: string
+  fill?: Promise<NevoMatch | null>
 }

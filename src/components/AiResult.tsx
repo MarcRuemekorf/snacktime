@@ -1,6 +1,6 @@
 import { Sparkles } from 'lucide-react'
 import { type AiItem, isFromLibrary } from '../lib/ai'
-import { fmt, macrosFor, sumMacros } from '../lib/nutrition'
+import { fmt, fmtAmount, macrosFor, sumMacros } from '../lib/nutrition'
 
 /** "Check the amounts": the AI's estimate, one row per food, before anything is logged. */
 export default function AiResult({
@@ -71,9 +71,9 @@ export default function AiResult({
               type="button"
               className="ai-amount"
               onClick={() => onChangeAmount(index)}
-              aria-label={`Change amount of ${item.food.name}, now ${fmt(item.grams)} grams`}
+              aria-label={`Change amount of ${item.food.name}, now ${fmt(item.grams)} ${item.food.base_unit === 'ml' ? 'millilitres' : 'grams'}`}
             >
-              {fmt(item.grams)} g
+              {fmtAmount(item.grams, item.food.base_unit)}
             </button>
           </div>
         ))}

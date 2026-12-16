@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useConfirm } from '../components/ConfirmDialog'
 import { deleteSavedMeal, getSavedMeals } from '../lib/api'
-import { fmt, macrosFor, sumMacros } from '../lib/nutrition'
+import { fmt, fmtAmount, macrosFor, sumMacros } from '../lib/nutrition'
 import { MEAL_LABELS, type SavedMeal } from '../lib/types'
 
 /** Overview of saved meals. You create them from the diary ("Save as meal"). */
@@ -46,7 +46,7 @@ export default function SavedMeals() {
             </header>
             <h2>{meal.name}</h2>
             <span className="saved-meal-items">
-              {meal.items.map((item) => `${item.food.name} ${fmt(item.grams)} g`).join(' · ')}
+              {meal.items.map((item) => `${item.food.name} ${fmtAmount(item.grams, item.food.base_unit)}`).join(' · ')}
             </span>
             <div className="saved-meal-total">
               <span className="display">

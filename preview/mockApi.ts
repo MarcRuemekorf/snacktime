@@ -3,7 +3,7 @@
 import type { NewEntry } from '../src/lib/api'
 import { today } from '../src/lib/dates'
 import { macrosFor, scaleMacros } from '../src/lib/nutrition'
-import type { DiaryEntry, Food, MealType, NewFood, Profile, SavedMeal } from '../src/lib/types'
+import type { DiaryEntry, Food, FoodUnit, MealType, NewFood, Profile, SavedMeal } from '../src/lib/types'
 
 // Type-only guard: compiling fails when this file stops matching src/lib/api.ts
 // (a function added, removed or changed there), so the preview can't silently fall behind.
@@ -18,7 +18,7 @@ const food = (
   protein: number,
   carbs: number,
   fat: number,
-  serving_g: number | null = null,
+  units: FoodUnit[] = [],
 ): Food => ({
   id,
   name,
@@ -28,23 +28,28 @@ const food = (
   protein_100g: protein,
   carbs_100g: carbs,
   fat_100g: fat,
-  serving_g,
+  base_unit: 'g',
+  units,
+  created_by: 'u1',
 })
 
-export const oats = food('f1', 'Havermout', 'AH', 372, 13.5, 58.7, 7, 40)
+export const oats = food('f1', 'Havermout', 'AH', 372, 13.5, 58.7, 7, [{ name: 'Bowl', amount: 60 }])
 export const skyr = food('f2', 'Skyr naturel', 'Milbona', 63, 11, 4, 0.2)
-export const banana = food('f3', 'Banaan', null, 89, 1.1, 22.8, 0.3, 120)
+export const banana = food('f3', 'Banaan', null, 89, 1.1, 22.8, 0.3, [{ name: 'Piece', amount: 120 }])
 const bread = food('f4', 'Volkoren brood', null, 240, 10, 40, 3)
 const chicken = food('f5', 'Kipfilet', null, 110, 23, 0, 1.5)
 
 // Same snapshot logic as the real addEntries
-const entry = ({ day, meal, food: f, grams }: NewEntry): DiaryEntry => ({
+const entry = ({ day, meal, food: f, grams, unit }: NewEntry): DiaryEntry => ({
   id: crypto.randomUUID(),
   day,
   meal,
   food_id: f.id,
   food_name: f.brand ? `${f.name} (${f.brand})` : f.name,
   grams,
+  base_unit: f.base_unit,
+  unit_name: unit?.name ?? null,
+  unit_count: unit?.count ?? null,
   created_at: new Date().toISOString(),
   ...macrosFor(f, grams),
 })
@@ -52,8 +57,8 @@ const entry = ({ day, meal, food: f, grams }: NewEntry): DiaryEntry => ({
 let entries: DiaryEntry[] = [
   entry({ day: today(), meal: 'breakfast', food: oats, grams: 60 }),
   entry({ day: today(), meal: 'breakfast', food: skyr, grams: 250 }),
-  entry({ day: today(), meal: 'breakfast', food: banana, grams: 120 }),
-  entry({ day: today(), meal: 'lunch', food: banana, grams: 120 }),
+  entry({ day: today(), meal: 'breakfast', food: banana, grams: 120, unit: { name: 'Piece', count: 1 } }),
+  entry({ day: today(), meal: 'lunch', food: banana, grams: 120, unit: { name: 'Piece', count: 1 } }),
 ]
 
 let savedMeals: SavedMeal[] = [
@@ -91,7 +96,9 @@ export const addEntries = async (list: NewEntry[]) => {
 }
 export const addEntry = async (one: NewEntry) => addEntries([one])
 export const updateEntryGrams = async (old: DiaryEntry, grams: number) => {
-  entries = entries.map((e) => (e.id === old.id ? { ...e, grams, ...scaleMacros(old, grams / old.grams) } : e))
+  entries = entries.map((e) =>
+    e.id === old.id ? { ...e, grams, unit_name: null, unit_count: null, ...scaleMacros(old, grams / old.grams) } : e,
+  )
 }
 export const deleteEntry = async (id: string) => {
   entries = entries.filter((e) => e.id !== id)
@@ -99,11 +106,13 @@ export const deleteEntry = async (id: string) => {
 export const copyMeal = async () => 0
 
 export const getRecentFoods = async () => [
-  { food: oats, lastGrams: 60 },
-  { food: skyr, lastGrams: 250 },
+  { food: oats, lastGrams: 60, lastUnit: null },
+  { food: skyr, lastGrams: 250, lastUnit: null },
+  { food: banana, lastGrams: 120, lastUnit: { name: 'Piece', count: 1 } },
 ]
 export const searchMyFoods = async () => [oats]
 export const findFoodByBarcode = async () => null
+export const deleteFood = async (_id: string) => {}
 export const saveFood = async (f: NewFood, id?: string): Promise<Food> => ({ ...f, id: id ?? crypto.randomUUID() })
 
 export const getSavedMeals = async () => savedMeals

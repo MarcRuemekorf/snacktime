@@ -15,7 +15,10 @@ export interface LibraryFood {
   protein_100g: number
   carbs_100g: number
   fat_100g: number
-  serving_g: number | null
+  /** Values are per 100 of this: grams, or millilitres for drinks. */
+  base_unit: 'g' | 'ml'
+  /** Other ways to count it: [{ name: 'Bowl', amount: 60 }] is 60 g (or ml). */
+  units: { name: string; amount: number }[]
 }
 
 /** The shape src/lib/ai.ts expects: a library food (with id) or a new estimate. */
@@ -57,7 +60,10 @@ const TOOL: Anthropic.Tool = {
               description: 'The id of the matching food from the library list, or null for a food not in it.',
             },
             name: { type: 'string', description: 'Short food name, in the language the user wrote in.' },
-            grams: { type: 'number', description: 'Estimated amount eaten, in grams.' },
+            grams: {
+              type: 'number',
+              description: 'Estimated amount eaten, in grams (in ml for a library food measured per 100 ml).',
+            },
             amount_text: {
               type: ['string', 'null'],
               description: 'How the user described the amount, e.g. "1 medium" or "a spoon". Null if not described.',
@@ -84,7 +90,8 @@ const SYSTEM = `You estimate what someone ate, for a calorie and macro tracker.
 From the description and/or photo, list each separate food and estimate the grams eaten.
 - First look for each food in the user's library below. When one matches, set library_id to its id and leave the per-100 g values null. Prefer the library, also when the brand isn't mentioned.
 - Only for foods not in the library: set library_id to null and estimate kcal, protein, carbs and fat per 100 g, using typical values for that food.
-- Use a food's portion size from the library when the user says "a portion" or similar.
+- Use a food's units from the library when the user counts in them ("a bowl", "2 slices"): one unit is the listed amount.
+- Library foods measured per 100 ml take their amount in ml; everything else in grams.
 - Set guessed to true whenever the user didn't state a clear amount and you had to estimate it.
 
 Always answer by calling the report_foods tool, never in plain text.`
@@ -104,7 +111,7 @@ export async function estimate(
   }
   content.push({
     type: 'text',
-    text: `My food library (id | name | brand | portion):\n${libraryLines(library)}\n\nWhat I ate:\n${text || '(see the photo)'}`,
+    text: `My food library (id | name | brand | measured in | units):\n${libraryLines(library)}\n\nWhat I ate:\n${text || '(see the photo)'}`,
   })
 
   for (let attempt = 1; attempt <= 2; attempt++) {
@@ -126,7 +133,12 @@ export async function estimate(
 
 function libraryLines(library: LibraryFood[]): string {
   if (library.length === 0) return '(empty)'
-  return library.map((f) => [f.id, f.name, f.brand ?? '', f.serving_g ? `${f.serving_g} g` : ''].join(' | ')).join('\n')
+  return library
+    .map((f) => {
+      const units = f.units.map((u) => `${u.name} = ${u.amount} ${f.base_unit}`).join('; ')
+      return [f.id, f.name, f.brand ?? '', f.base_unit, units].join(' | ')
+    })
+    .join('\n')
 }
 
 /** Turn the tool input into items, trusting nothing: the AI's output is checked like user input. */
@@ -166,7 +178,8 @@ function toItems(input: unknown, library: LibraryFood[]): EstimateItem[] {
         protein_100g: protein,
         carbs_100g: carbs,
         fat_100g: fat,
-        serving_g: null,
+        base_unit: 'g',
+        units: [],
       },
       grams,
       amount_text,

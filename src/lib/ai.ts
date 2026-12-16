@@ -41,7 +41,14 @@ export async function estimateMeal(text: string, photo: File | null): Promise<Ai
     }
     throw new Error(detail?.error ?? error.message)
   }
-  return data as AiEstimate
+  // A function deployed before units existed leaves these out: grams, no units.
+  const { items } = data as AiEstimate
+  return {
+    items: items.map((item) => ({
+      ...item,
+      food: { ...item.food, base_unit: item.food.base_unit ?? 'g', units: item.food.units ?? [] },
+    })),
+  }
 }
 
 /** Typical values from RIVM's NEVO table, per 100 g. */
