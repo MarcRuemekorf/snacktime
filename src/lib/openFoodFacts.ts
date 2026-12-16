@@ -9,7 +9,7 @@
 // A brand at the start ("AH pindakaas") is matched in that same request, and
 // the brands of all matches come along with it, to filter on.
 
-import type { NewFood } from './types'
+import type { FoodUnit, NewFood } from './types'
 
 const BASE = 'https://world.openfoodfacts.org'
 const SEARCH = 'https://search.openfoodfacts.org/search'
@@ -67,7 +67,8 @@ export async function lookupBarcode(barcode: string): Promise<BarcodeProduct | n
       protein_100g: 0,
       carbs_100g: 0,
       fat_100g: 0,
-      serving_g: servingGrams(product),
+      base_unit: 'g',
+      units: portionUnit(product),
     },
     categories,
   }
@@ -221,7 +222,8 @@ function toNewFood(p: OffProduct): NewFood | null {
     protein_100g: round1(num('proteins_100g') ?? 0),
     carbs_100g: round1(num('carbohydrates_100g') ?? 0),
     fat_100g: round1(num('fat_100g') ?? 0),
-    serving_g: servingGrams(p),
+    base_unit: 'g',
+    units: portionUnit(p),
   }
 }
 
@@ -230,9 +232,10 @@ function productName(p: OffProduct): string | null {
   return (p.product_name_nl || p.product_name || p.product_name_en)?.trim() || null
 }
 
-function servingGrams(p: OffProduct): number | null {
+/** The pack's portion size as a unit. Open Food Facts gives its values per 100 g. */
+function portionUnit(p: OffProduct): FoodUnit[] {
   const serving = Number(p.serving_quantity)
-  return Number.isFinite(serving) && serving > 0 ? serving : null
+  return Number.isFinite(serving) && serving > 0 ? [{ name: 'Portion', amount: serving }] : []
 }
 
 /** "Ferrero, Nutella" → "Ferrero"; ["xx:albert-heijn"] → "Albert Heijn"; ["xx:Skippy"] → "Skippy". */

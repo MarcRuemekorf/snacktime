@@ -1,0 +1,230 @@
+/* ------------------------------------------------------------------ food form (a page of its own) */
+
+.food-page {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.food-page-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.food-page-header h1 {
+  font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
+  font-weight: 800;
+  font-size: 30px;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+.food-page-note {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.food-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+/* Field labels: small capitals above the field */
+.food-form label,
+.food-form-label {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.food-form-label {
+  padding-top: 6px;
+}
+.food-form input {
+  margin: 0;
+  background: var(--card);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.food-form-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 10px;
+}
+
+/* "100 g | 100 ml" on the page background, instead of in a sheet */
+.switch-on-page {
+  background: var(--card);
+}
+.switch-on-page button[aria-checked='true'] {
+  background: var(--button-soft);
+}
+
+/* Calories: the big mint card, then protein, carbs and fat as tiles */
+.food-form .kcal-field {
+  gap: 4px;
+  padding: 16px 18px;
+  border-radius: 22px;
+  background: var(--hero);
+  color: var(--hero-text);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+.kcal-field > span,
+.macro-fields label > span {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.kcal-field > span > span {
+  font-size: 14px;
+  font-weight: 600;
+}
+.food-form .kcal-field input,
+.food-form .macro-fields input {
+  width: 4ch;
+  min-width: 1ch;
+  max-width: 100%;
+  height: auto;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
+  font-weight: 800;
+  line-height: 1;
+}
+.food-form .kcal-field input {
+  font-size: 64px;
+  letter-spacing: -0.05em;
+}
+.kcal-field input::placeholder {
+  color: var(--hero-muted);
+}
+.food-form .kcal-field input:focus-visible,
+.food-form .macro-fields input:focus-visible {
+  box-shadow: none;
+}
+.kcal-field:focus-within {
+  box-shadow: inset 0 0 0 2px var(--hero-text);
+}
+.macro-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.food-form .macro-fields label {
+  padding: 14px 12px;
+  border-radius: 18px;
+  background: var(--card);
+  color: var(--text);
+}
+.macro-fields label:focus-within {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.food-form .macro-fields input {
+  font-size: 28px;
+  letter-spacing: -0.03em;
+}
+.macro-fields label > span {
+  gap: 4px;
+}
+.macro-fields label > span > span {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+}
+@supports (field-sizing: content) {
+  .food-form .kcal-field input,
+  .food-form .macro-fields input {
+    width: auto;
+    field-sizing: content;
+  }
+}
+
+/* Units: one row per unit, in a card */
+.unit-rows {
+  list-style: none;
+  margin: 0;
+  padding: 12px;
+  border-radius: 18px;
+  background: var(--card);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.unit-rows li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px;
+  gap: 8px;
+  align-items: end;
+}
+.food-form .unit-rows input {
+  background: var(--card-2);
+}
+.unit-amount {
+  position: relative;
+  display: block;
+}
+.food-form .unit-amount input {
+  padding-right: 34px;
+}
+.unit-amount span {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--muted);
+}
+.unit-remove {
+  height: 52px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+.food-form > p {
+  margin: 0;
+}
+.add-unit {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0 2px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.food-form-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+}
+.link-button {
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+.link-danger {
+  color: var(--danger);
+}

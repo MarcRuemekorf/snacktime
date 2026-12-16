@@ -7,7 +7,7 @@ import Sheet from '../components/Sheet'
 import { useToast } from '../components/useToast'
 import { copyMeal, deleteEntry, getEntries, saveMealFromEntries, updateEntryGrams } from '../lib/api'
 import { addDays, dayTitle, today } from '../lib/dates'
-import { fmt, parseNumber, scaleMacros, sumMacros } from '../lib/nutrition'
+import { fmt, fmtAmount, parseNumber, scaleMacros, sumMacros, unitOf } from '../lib/nutrition'
 import { useProfile } from '../lib/profileContext'
 import { type DiaryEntry, MEAL_LABELS, MEAL_TYPES, type MealType } from '../lib/types'
 
@@ -148,7 +148,7 @@ function MealSection({
       {entries.map((entry) => (
         <button type="button" key={entry.id} className="entry" onClick={() => onEdit(entry)}>
           <span className="entry-name">
-            {entry.food_name} <span>· {fmt(entry.grams)} g</span>
+            {entry.food_name} <span>· {fmtAmount(entry.grams, entry.base_unit, unitOf(entry))}</span>
           </span>
           <strong>{fmt(entry.kcal, 'kcal')}</strong>
         </button>
@@ -199,9 +199,13 @@ function EditEntrySheet({
   }
 
   return (
-    <Sheet title={entry.food_name} subtitle={`Logged ${fmt(entry.grams)} g`} onClose={onClose}>
+    <Sheet
+      title={entry.food_name}
+      subtitle={`Logged ${fmtAmount(entry.grams, entry.base_unit, unitOf(entry))}`}
+      onClose={onClose}
+    >
       <label className="amount-input">
-        <span className="visually-hidden">Amount in grams</span>
+        <span className="visually-hidden">Amount in {entry.base_unit === 'ml' ? 'millilitres' : 'grams'}</span>
         <input
           type="text"
           inputMode="decimal"
@@ -209,7 +213,7 @@ function EditEntrySheet({
           onChange={(e) => setInput(e.target.value)}
           onFocus={(e) => e.target.select()}
         />
-        <span aria-hidden="true">g</span>
+        <span aria-hidden="true">{entry.base_unit}</span>
       </label>
       <MacroPreview macros={preview} />
       <button type="button" className="primary full" disabled={!valid} onClick={save}>
@@ -248,7 +252,7 @@ function SaveMealSheet({
       <ul className="plain-list muted">
         {entries.map((e) => (
           <li key={e.id}>
-            {fmt(e.grams)} g {e.food_name}
+            {fmtAmount(e.grams, e.base_unit, unitOf(e))} {e.food_name}
           </li>
         ))}
       </ul>

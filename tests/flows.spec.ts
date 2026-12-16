@@ -22,6 +22,57 @@ test('log a recent food with a custom amount', async ({ page }) => {
   await expect(breakfast.getByText('· 100 g')).toBeVisible()
 })
 
+test('log a food in its own unit, which it remembers for next time', async ({ page }) => {
+  await page.goto('/#/')
+  const breakfast = page.locator('section.meal', { has: page.getByRole('heading', { name: 'Breakfast' }) })
+  await breakfast.getByRole('link', { name: 'Add' }).click()
+
+  // Last time it was 1 piece, so the sheet opens counting pieces
+  await page
+    .locator('.rows')
+    .getByRole('button', { name: /^Banaan/ })
+    .click()
+  const sheet = page.getByRole('dialog', { name: 'Banaan' })
+  await expect(sheet.getByRole('radio', { name: 'Piece' })).toBeChecked()
+  await expect(sheet.getByText('Last time: 1 piece')).toBeVisible()
+  await sheet.getByRole('button', { name: '1½' }).click()
+  await expect(sheet.getByText('= 180 g', { exact: true })).toBeVisible()
+  await sheet.getByRole('button', { name: 'Add to breakfast' }).click()
+  await expect(page.getByRole('status')).toHaveText('Added 1½ × piece Banaan')
+
+  await page.getByRole('link', { name: 'Back to diary' }).click()
+  await expect(breakfast.getByText('· 1½ × piece')).toBeVisible()
+})
+
+test('create a food with a unit on its own page, and leave it with Back', async ({ page }) => {
+  await page.goto('/#/add/breakfast')
+  await page.getByRole('button', { name: /Create a new food/ }).click()
+  await expect(page.getByRole('heading', { name: 'New food' })).toBeVisible()
+
+  // The browser's Back closes the page, like its own back arrow
+  await page.goBack()
+  await expect(page.getByRole('heading', { name: 'New food' })).toHaveCount(0)
+  await expect(page.getByRole('searchbox')).toBeVisible()
+
+  await page.getByRole('button', { name: /Create a new food/ }).click()
+  await page.getByLabel('Name').fill('Halfvolle melk')
+  await page.getByRole('radio', { name: '100 ml' }).click()
+  await page.getByLabel('Calories').fill('46')
+  await page.getByLabel('Protein').fill('3,5')
+  await page.getByLabel('Carbs').fill('4,7')
+  await page.getByLabel('Fat').fill('1,5')
+  await page.getByRole('button', { name: 'Add a unit' }).click()
+  await page.getByLabel('Unit', { exact: true }).fill('Glas')
+  await page.getByLabel('Weight').fill('250')
+  await page.getByRole('button', { name: 'Save and add to breakfast' }).click()
+
+  // Straight on to the amount, which knows the new unit
+  const sheet = page.getByRole('dialog', { name: 'Halfvolle melk' })
+  await expect(sheet.getByText('46 kcal per 100 ml · 1 glas = 250 ml')).toBeVisible()
+  await sheet.getByRole('radio', { name: 'Glas' }).click()
+  await expect(sheet.getByText('= 250 ml', { exact: true })).toBeVisible()
+})
+
 test('log a meal with AI, picking the meal and fixing a guessed amount', async ({ page }) => {
   await page.goto('/#/')
   await page.getByRole('link', { name: 'Log with AI' }).click()

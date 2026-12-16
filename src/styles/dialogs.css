@@ -132,6 +132,14 @@ html:has(.dialog[open]) {
   font-size: 32px;
   color: var(--muted);
 }
+/* "= 120 g" at the far right when counting in a unit */
+.amount-input .amount-input-equals {
+  margin-left: auto;
+  font-family: var(--font);
+  font-stretch: 100%;
+  font-weight: 400;
+  font-size: 14px;
+}
 
 .preview {
   display: grid;

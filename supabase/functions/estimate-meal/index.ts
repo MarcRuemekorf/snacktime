@@ -49,7 +49,7 @@ Deno.serve(async (req) => {
   // Read the library as the signed-in user, so row-level security applies.
   const { data: library, error } = await supabase
     .from('foods')
-    .select('id, name, brand, barcode, kcal_100g, protein_100g, carbs_100g, fat_100g, serving_g')
+    .select('id, name, brand, barcode, kcal_100g, protein_100g, carbs_100g, fat_100g, base_unit, units')
     .order('name')
     .limit(MAX_LIBRARY)
   if (error) return json({ error: 'Couldn’t read your food library.' }, 500)

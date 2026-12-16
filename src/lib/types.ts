@@ -24,14 +24,43 @@ export interface Macros {
   fat: number
 }
 
-/** A product or ingredient in the shared library. Values are per 100 g. */
-export type Food = Omit<Row<'foods'>, 'created_by' | 'created_at'>
+/** What a food is measured in: grams, or millilitres for drinks. */
+export type BaseUnit = 'g' | 'ml'
+
+/**
+ * A way to count a food other than in grams: { name: 'Bowl', amount: 60 } is 60 g (or ml).
+ * A type, not an interface, so it fits the database's JSON column.
+ */
+export type FoodUnit = {
+  name: string
+  amount: number
+}
+
+/**
+ * A product or ingredient in the shared library. Values are per 100 of its
+ * base unit. `serving_g` is the old single portion, replaced by `units`.
+ */
+export type Food = Omit<Row<'foods'>, 'created_at' | 'serving_g' | 'base_unit' | 'units' | 'created_by'> & {
+  base_unit: BaseUnit
+  units: FoodUnit[]
+  /** Who added it: only they can delete it. Not set on foods that aren't saved yet. */
+  created_by?: string | null
+}
 
 /** A food that hasn't been saved yet (e.g. fresh from Open Food Facts). */
 export type NewFood = Omit<Food, 'id'>
 
-/** One line in the diary. Macros are a snapshot for `grams` of the food. */
-export type DiaryEntry = Omit<Row<'diary_entries'>, 'user_id' | 'meal'> & { meal: MealType }
+/** How an amount was entered: "1½ piece" is { name: 'Piece', count: 1.5 }. Null means in grams (or ml). */
+export type UnitChoice = { name: string; count: number } | null
+
+/**
+ * One line in the diary. Macros are a snapshot for `grams` of the food, in its
+ * base unit, which is part of the snapshot too.
+ */
+export type DiaryEntry = Omit<Row<'diary_entries'>, 'user_id' | 'meal' | 'base_unit'> & {
+  meal: MealType
+  base_unit: BaseUnit
+}
 
 export type Profile = Row<'profiles'>
 
@@ -53,4 +82,5 @@ export interface SavedMeal {
 export interface RecentFood {
   food: Food
   lastGrams: number
+  lastUnit: UnitChoice
 }

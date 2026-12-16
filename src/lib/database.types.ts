@@ -22,6 +22,7 @@ export type Database = {
     Tables: {
       diary_entries: {
         Row: {
+          base_unit: string
           carbs: number
           created_at: string
           day: string
@@ -33,10 +34,13 @@ export type Database = {
           kcal: number
           meal: Database['public']['Enums']['meal_type']
           protein: number
+          unit_count: number | null
+          unit_name: string | null
           user_id: string
         }
         ComputedFields: never
         Insert: {
+          base_unit?: string
           carbs: number
           created_at?: string
           day: string
@@ -48,9 +52,12 @@ export type Database = {
           kcal: number
           meal: Database['public']['Enums']['meal_type']
           protein: number
+          unit_count?: number | null
+          unit_name?: string | null
           user_id?: string
         }
         Update: {
+          base_unit?: string
           carbs?: number
           created_at?: string
           day?: string
@@ -62,6 +69,8 @@ export type Database = {
           kcal?: number
           meal?: Database['public']['Enums']['meal_type']
           protein?: number
+          unit_count?: number | null
+          unit_name?: string | null
           user_id?: string
         }
         Relationships: [
@@ -77,6 +86,7 @@ export type Database = {
       foods: {
         Row: {
           barcode: string | null
+          base_unit: string
           brand: string | null
           carbs_100g: number
           created_at: string
@@ -87,10 +97,12 @@ export type Database = {
           name: string
           protein_100g: number
           serving_g: number | null
+          units: NonNullable<Json>
         }
         ComputedFields: never
         Insert: {
           barcode?: string | null
+          base_unit?: string
           brand?: string | null
           carbs_100g: number
           created_at?: string
@@ -101,9 +113,11 @@ export type Database = {
           name: string
           protein_100g: number
           serving_g?: number | null
+          units?: NonNullable<Json>
         }
         Update: {
           barcode?: string | null
+          base_unit?: string
           brand?: string | null
           carbs_100g?: number
           created_at?: string
@@ -114,6 +128,7 @@ export type Database = {
           name?: string
           protein_100g?: number
           serving_g?: number | null
+          units?: NonNullable<Json>
         }
         Relationships: []
       }
