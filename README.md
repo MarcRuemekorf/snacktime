@@ -71,3 +71,18 @@ The Node version comes from `.node-version`, which Cloudflare reads too. Netlify
 - **iPhone (Safari):** open the URL → Share button → **Add to Home Screen**.
 
 Sign in once inside the installed app. On iPhone, the home-screen app keeps its own login, separate from Safari, which is why the app signs in with a password rather than email links.
+
+## 5. Log with AI (optional)
+
+Describe a meal or snap a photo, and an AI suggests the foods and grams for you to check. Snacktime doesn't come with an AI: you bring your own, from any provider that speaks the Anthropic Messages format, such as [NanoGPT](https://nano-gpt.com) or [Anthropic](https://console.anthropic.com). Each meal costs a fraction of a cent, or nothing extra with a model included in a NanoGPT subscription, such as MiniMax M3. Pick a model that accepts images and tool calls.
+
+1. Create an API key with your provider, ideally with a spending limit.
+2. Deploy the function and give it your settings (see [`supabase/functions/.env.example`](supabase/functions/.env.example) for examples):
+
+   ```bash
+   npx supabase functions deploy estimate-meal
+   npx supabase secrets set AI_BASE_URL=https://api.nano-gpt.com/api AI_MODEL=minimax/minimax-m3
+   npx supabase secrets set AI_API_KEY=<your key>
+   ```
+
+The key stays in Supabase and never reaches the phone. Your meal descriptions and photos go to the provider you chose, under its privacy terms. Without these settings, the app simply says AI logging isn't set up.
