@@ -167,10 +167,13 @@ function typedBrandTags(typed: string): string[] {
 }
 
 /**
- * The search only matches words in the product name, so "AH pindakaas" misses
- * AH products whose name doesn't say "AH". So the same request also tries the
- * first word (or two) as the brand:
- * `(ah pindakaas) OR (pindakaas AND brands:("xx:albert-heijn"))`
+ * The search matches words in the product name. To find what people type:
+ * - A brand at the start: "AH pindakaas" also tries the first word (or two) as
+ *   the brand, for AH products whose name doesn't say "AH":
+ *   `(ah pindakaas) OR (pindakaas AND brands:("xx:albert-heijn"))`
+ * - Compound words: "kipfiletschnitzel" also finds "kipfilet schnitzel".
+ * - Most words is enough: "krokante" in "AH scharrel krokante kipfiletschnitzel"
+ *   may be missing from the name. Products with all the words still come first.
  */
 function toSearchQuery(query: string): string {
   // Drop the characters the query language uses, so typing them can't break the search.
@@ -179,16 +182,35 @@ function toSearchQuery(query: string): string {
     .replace(/[+\-&|!(){}[\]^"~*?:\\/]/g, ' ')
     .split(/\s+/)
     .filter(Boolean)
+  if (words.length === 0) return ''
   // Longer words may differ by one letter: "natural" finds "naturel", "pindakas" finds "pindakaas".
   // The exact word counts three times as much, so "banaan" still lists bananas before "banana" products.
-  const terms = words.map((w) => (w.length >= 5 ? `(${w}^3 OR ${w}~1)` : w))
-  const alternatives = [terms.join(' ')]
-  for (const brandWords of [1, 2]) {
-    const rest = terms.slice(brandWords)
-    if (rest.length === 0) break
-    alternatives.push(`${rest.join(' ')} AND ${brandField(typedBrandTags(words.slice(0, brandWords).join(' ')))}`)
-  }
-  return alternatives.length === 1 ? alternatives[0] : alternatives.map((a) => `(${a})`).join(' OR ')
+  const terms = words.map((w) => (w.length >= 5 ? `(${[`${w}^3`, `${w}~1`, ...splits(w)].join(' OR ')})` : w))
+  if (words.length === 1) return terms[0]
+
+  // The first word (or two) as a brand: "ah", "albert heijn"
+  const brands = [1, 2]
+    .filter((count) => count < words.length)
+    .map((count) => ({ rest: terms.slice(count), field: brandField(typedBrandTags(words.slice(0, count).join(' '))) }))
+  // Best: all the words, or all but the brand and from that brand.
+  const all = [terms.join(' '), ...brands.map(({ rest, field }) => `${rest.join(' ')} AND ${field}`)]
+  // Then: some of the words, from the brand at the start.
+  const mostFromBrand = brands.map(({ rest, field }) => `(${rest.join(' OR ')}) AND ${field}`)
+  // Last: any of the words.
+  const any = terms.join(' OR ')
+  return `(${all.map((a) => `(${a})`).join(' OR ')})^5 OR (${mostFromBrand.map((a) => `(${a})`).join(' OR ')})^2 OR ${any}`
+}
+
+/**
+ * A long word read as two: "kipfiletschnitzel" → "kipfilet schnitzel", and every
+ * other split with at least 4 letters on each side. Dutch writes compounds as
+ * one word, product names often don't.
+ */
+function splits(word: string): string[] {
+  if (word.length < 10) return []
+  const phrases: string[] = []
+  for (let at = 4; at <= word.length - 4; at++) phrases.push(`"${word.slice(0, at)} ${word.slice(at)}"`)
+  return phrases
 }
 
 /** "Calvé" → "calve", "Albert Heijn" → "albert-heijn": how Open Food Facts writes brand tags. */
