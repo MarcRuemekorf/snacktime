@@ -2,12 +2,14 @@
 // We only use it to *prefill* a food. You check the values once, save it to your
 // own library, and never have to search the big database for that product again.
 //
-// Their limits: ~100 barcode lookups/min and 10 searches/min. That's plenty for
-// two people, but it's why search runs on "Search" instead of on every keystroke.
+// Barcode lookups use the product API (~100/min). Search uses their newer search
+// service: the old /cgi/search.pl now only answers signed-in users. The app
+// searches while you type, but only after a pause, to go easy on a free service.
 
 import type { NewFood } from './types'
 
 const BASE = 'https://world.openfoodfacts.org'
+const SEARCH = 'https://search.openfoodfacts.org/search'
 const FIELDS = [
   'code',
   'product_name',
@@ -24,7 +26,8 @@ interface OffProduct {
   product_name?: string
   product_name_nl?: string
   product_name_en?: string
-  brands?: string
+  /** A comma-separated string from the product API, a list of tags (`xx:albert-heijn`) from search. */
+  brands?: string | string[]
   serving_quantity?: number | string
   nutriments?: Record<string, number | string | undefined>
 }
@@ -41,21 +44,19 @@ export async function lookupBarcode(barcode: string): Promise<NewFood | null> {
 }
 
 /** Full-text search. Only returns products that have nutrition values. */
-export async function searchProducts(query: string): Promise<NewFood[]> {
+export async function searchProducts(query: string, signal?: AbortSignal): Promise<NewFood[]> {
   const params = new URLSearchParams({
-    search_terms: query,
-    search_simple: '1',
-    action: 'process',
-    json: '1',
+    q: query,
+    langs: 'nl,en', // also match Dutch product names
     page_size: '25',
-    sort_by: 'unique_scans_n', // most-scanned (= most common) products first
+    sort_by: '-unique_scans_n', // most-scanned (= most common) products first
     fields: FIELDS,
   })
-  const res = await fetch(`${BASE}/cgi/search.pl?${params}`)
+  const res = await fetch(`${SEARCH}?${params}`, { signal })
   if (!res.ok) throw new Error(`Open Food Facts returned ${res.status}`)
 
-  const data = (await res.json()) as { products?: OffProduct[] }
-  return (data.products ?? []).map(toNewFood).filter((f): f is NewFood => f !== null)
+  const data = (await res.json()) as { hits?: OffProduct[] }
+  return (data.hits ?? []).map(toNewFood).filter((f): f is NewFood => f !== null)
 }
 
 /** Convert an Open Food Facts product to our format (per 100 g). */
@@ -76,7 +77,7 @@ function toNewFood(p: OffProduct): NewFood | null {
 
   return {
     name: name.trim(),
-    brand: p.brands?.split(',')[0]?.trim() || null,
+    brand: firstBrand(p.brands),
     barcode: p.code ?? null,
     kcal_100g: round1(kcal),
     protein_100g: round1(num('proteins_100g') ?? 0),
@@ -84,6 +85,17 @@ function toNewFood(p: OffProduct): NewFood | null {
     fat_100g: round1(num('fat_100g') ?? 0),
     serving_g: Number.isFinite(serving) && serving > 0 ? serving : null,
   }
+}
+
+/** "Ferrero, Nutella" → "Ferrero"; ["xx:albert-heijn"] → "Albert Heijn"; ["xx:Skippy"] → "Skippy". */
+function firstBrand(brands: OffProduct['brands']): string | null {
+  const first = (Array.isArray(brands) ? brands[0] : brands?.split(',')[0])?.replace(/^[a-z]{2}:/, '').trim()
+  if (!first) return null
+  // A tag written as a slug: turn it back into words.
+  if (first === first.toLowerCase() && !first.includes(' ')) {
+    return first.replace(/-/g, ' ').replace(/\b\p{L}/gu, (c) => c.toUpperCase())
+  }
+  return first
 }
 
 function round1(n: number): number {
