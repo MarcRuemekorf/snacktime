@@ -49,6 +49,10 @@
   justify-content: space-between;
   gap: 12px;
 }
+.ai-attach-group {
+  display: flex;
+  gap: 8px;
+}
 .ai-card-actions button {
   width: 52px;
   height: 52px;
@@ -170,7 +174,7 @@
   margin: 0;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   height: 52px;
   padding: 0 4px 0 16px;
   border-radius: 14px;
@@ -185,9 +189,14 @@
   min-width: 0;
   height: auto;
   margin: 0;
-  padding: 0;
+  /* Room for the text cursor: at 0 the browser clips it at the edge. */
+  padding: 0 0 0 2px;
   background: transparent;
   box-shadow: none;
+}
+/* The placeholder is drawn over the cursor; start it just after it. */
+.search-field input::placeholder {
+  padding-left: 2px;
 }
 .search-field input::-webkit-search-cancel-button {
   display: none;

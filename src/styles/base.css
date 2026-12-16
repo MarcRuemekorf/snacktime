@@ -144,6 +144,13 @@ p {
   /* leave room for the notch at the top and the floating tab bar at the bottom */
   padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 110px);
 }
+/* "Add food" has no tab bar: less room at the bottom, and toasts sit lower. */
+.app-no-tabbar {
+  padding-bottom: calc(env(safe-area-inset-bottom) + 24px);
+}
+.app-no-tabbar .toast {
+  bottom: calc(env(safe-area-inset-bottom) + 20px);
+}
 
 .center {
   min-height: 100dvh;
@@ -195,30 +202,30 @@ p {
   bottom: calc(env(safe-area-inset-bottom) + 16px);
   max-width: 528px;
   margin: 0 auto;
-  height: 60px;
+  height: 64px;
   padding: 6px;
-  background: var(--paper);
-  border-radius: 16px;
+  background: var(--card);
+  border-radius: 18px;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
-  box-shadow: 0 6px 24px rgb(0 0 0 / 0.12);
   z-index: 5;
 }
 .tabbar a {
-  border-radius: 11px;
-  background: var(--tab);
-  color: var(--ink);
+  border-radius: 12px;
+  color: var(--muted);
   font-weight: 600;
-  font-size: 14px;
+  font-size: 12px;
   text-decoration: none;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 4px;
 }
 .tabbar a.active {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--button-soft);
+  color: var(--tab-active);
 }
 
 /* ------------------------------------------------------------------ controls */

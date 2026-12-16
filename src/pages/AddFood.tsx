@@ -56,7 +56,7 @@ export default function AddFood() {
   const [savedMeals, setSavedMeals] = useState<SavedMeal[]>([])
   const [query, setQuery] = useState('')
   const [libraryResults, setLibraryResults] = useState<Food[]>([])
-  const [offResults, setOffResults] = useState<NewFood[] | null>(null)
+  const [offResults, setOffResults] = useState<NewFood[] | 'searching' | 'failed' | null>(null)
   const [busyText, setBusyText] = useState<string | null>(null)
 
   // Which overlay is open (at most one at a time).
@@ -76,10 +76,31 @@ export default function AddFood() {
 
   // Search your own library while typing (it's your own small database, so that's cheap).
   useEffect(() => {
-    setOffResults(null)
     if (!query.trim()) return setLibraryResults([])
     const timer = setTimeout(() => searchMyFoods(query).then(setLibraryResults).catch(console.error), 250)
     return () => clearTimeout(timer)
+  }, [query])
+
+  // Open Food Facts while typing too, but from 3 letters and after a longer pause:
+  // it's a free public service. A newer query cancels the request of an older one.
+  useEffect(() => {
+    const q = query.trim()
+    if (q.length < 3) return setOffResults(null)
+    setOffResults('searching')
+    const controller = new AbortController()
+    const timer = setTimeout(() => {
+      searchProducts(q, controller.signal)
+        .then(setOffResults)
+        .catch((e) => {
+          if (controller.signal.aborted) return
+          console.error(e)
+          setOffResults('failed')
+        })
+    }, 500)
+    return () => {
+      clearTimeout(timer)
+      controller.abort()
+    }
   }, [query])
 
   // ------------------------------------------------------------ actions
@@ -119,17 +140,6 @@ export default function AddFood() {
       setForm({ initial: { ...emptyFood(), barcode }, title: 'New product' })
     } catch (e) {
       showToast(`Lookup failed: ${e instanceof Error ? e.message : e}`)
-    } finally {
-      setBusyText(null)
-    }
-  }
-
-  async function handleOffSearch() {
-    setBusyText('Searching Open Food Facts…')
-    try {
-      setOffResults(await searchProducts(query.trim()))
-    } catch (e) {
-      showToast(`Search failed: ${e instanceof Error ? e.message : e}`)
     } finally {
       setBusyText(null)
     }
@@ -257,46 +267,62 @@ export default function AddFood() {
 
       {searching ? (
         <>
-          <span className="eyebrow section-label">Your foods</span>
-          <div className="rows">
-            {libraryResults.length === 0 && <p className="row-empty">Not in your foods yet.</p>}
-            {libraryResults.map((food) => (
-              <FoodRow key={food.id} food={food} grams={food.serving_g ?? 100} onOpen={() => setSelected({ food })} />
-            ))}
-          </div>
+          {libraryResults.length > 0 && (
+            <>
+              <span className="eyebrow section-label">Your foods</span>
+              <div className="rows">
+                {libraryResults.map((food) => {
+                  // The amount you last used for this meal, else a portion or 100 g.
+                  const lastGrams = recents.find((r) => r.food.id === food.id)?.lastGrams
+                  const grams = lastGrams ?? food.serving_g ?? 100
+                  return (
+                    <FoodRow
+                      key={food.id}
+                      food={food}
+                      grams={grams}
+                      lastTime={lastGrams !== undefined}
+                      onOpen={() => setSelected({ food, grams })}
+                      onQuickAdd={meal ? () => add(food, grams) : undefined}
+                    />
+                  )
+                })}
+              </div>
+            </>
+          )}
 
-          {offResults === null ? (
-            <button type="button" className="secondary full" onClick={handleOffSearch}>
-              Search Open Food Facts for “{query.trim()}”
-            </button>
-          ) : (
+          {offResults !== null && (
             <>
               <span className="eyebrow section-label">
                 <span>Open Food Facts</span>
                 <span>per 100 g</span>
               </span>
-              <div className="rows">
-                {offResults.length === 0 && <p className="row-empty">No results with nutrition values.</p>}
-                {offResults.map((product, i) => (
-                  <button
-                    type="button"
-                    key={product.barcode ?? i}
-                    className="row"
-                    onClick={() => pickOffProduct(product)}
-                  >
-                    <span className="row-main">
-                      <span className="row-name">{product.name}</span>
-                      <span className="row-sub">{product.brand}</span>
-                    </span>
-                    <span className="row-kcal">
-                      {fmt(product.kcal_100g, 'kcal')}
-                      <small>kcal</small>
-                    </span>
-                    <span className="row-chevron">
-                      <ChevronRight />
-                    </span>
-                  </button>
-                ))}
+              <div className="rows" aria-busy={offResults === 'searching'}>
+                {offResults === 'searching' && <p className="row-empty">Searching…</p>}
+                {offResults === 'failed' && <p className="row-empty">Couldn’t reach Open Food Facts.</p>}
+                {Array.isArray(offResults) && offResults.length === 0 && (
+                  <p className="row-empty">No results with nutrition values.</p>
+                )}
+                {Array.isArray(offResults) &&
+                  offResults.map((product, i) => (
+                    <button
+                      type="button"
+                      key={product.barcode ?? i}
+                      className="row"
+                      onClick={() => pickOffProduct(product)}
+                    >
+                      <span className="row-main">
+                        <span className="row-name">{product.name}</span>
+                        <span className="row-sub">{product.brand}</span>
+                      </span>
+                      <span className="row-kcal">
+                        {fmt(product.kcal_100g, 'kcal')}
+                        <small>kcal</small>
+                      </span>
+                      <span className="row-chevron">
+                        <ChevronRight />
+                      </span>
+                    </button>
+                  ))}
               </div>
             </>
           )}

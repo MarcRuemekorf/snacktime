@@ -15,7 +15,7 @@
   --accent-track: rgb(91 226 138 / 0.22); /* empty part of a macro bar */
   --ink: #111111; /* text on white surfaces */
   --paper: #ffffff;
-  --tab: #e4e4e4; /* inactive tab / secondary button */
+  --tab: #e4e4e4; /* secondary button */
 
   /* Blue light */
   --bg: #ececec;
@@ -31,6 +31,7 @@
   --hero-track: rgb(17 17 17 / 0.1); /* empty part of the calories bar */
   --hero-fill: #ffffff; /* filled part of the calories bar */
   --accent-text: #1f9d63; /* green text, dark enough for a light card */
+  --tab-active: #111111; /* label and icon of the current tab */
   --sparkle: #5be28a; /* AI icon on the dark "Log with AI" shortcut */
   --ai-arrow: var(--accent); /* arrow button of that shortcut */
   --button-soft: #e4e4e4; /* "+ Add", Delete */
@@ -75,6 +76,7 @@
     --hero-track: rgb(17 17 17 / 0.14);
     --hero-fill: #111111;
     --accent-text: #5be28a;
+    --tab-active: #5be28a;
     --sparkle: #2fc98a; /* darker green, visible on the white shortcut */
     --ai-arrow: var(--hero);
     --button-soft: #2a2a2a;
