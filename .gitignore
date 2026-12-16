@@ -19,3 +19,6 @@ playwright-report/
 !.vscode/extensions.json
 .idea/
 *.tsbuildinfo
+
+# NEVO download (see scripts/build-nevo.mjs)
+data/nevo/

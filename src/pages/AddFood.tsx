@@ -10,6 +10,7 @@ import { FoodRow, SavedMealRow } from '../components/FoodRows'
 import MealSelect from '../components/MealSelect'
 import { useAiLog } from '../components/useAiLog'
 import { useToast } from '../components/useToast'
+import { matchNevo, type NevoMatch } from '../lib/ai'
 import {
   addEntry,
   addSavedMealToDiary,
@@ -65,7 +66,11 @@ export default function AddFood() {
 
   // Which overlay is open (at most one at a time).
   const [selected, setSelected] = useState<{ food: Food; grams?: number } | null>(null)
-  const [form, setForm] = useState<{ initial?: NewFood | Food; title: string } | null>(null)
+  const [form, setForm] = useState<{
+    initial?: NewFood | Food
+    title: string
+    fill?: Promise<NevoMatch | null>
+  } | null>(null)
   const [scanning, setScanning] = useState(false)
   const [toast, showToast] = useToast()
 
@@ -160,7 +165,13 @@ export default function AddFood() {
       if (known) return setSelected({ food: known })
 
       const fromOff = await lookupBarcode(barcode)
-      if (fromOff) return setForm({ initial: fromOff, title: 'Check and save' })
+      if (fromOff?.complete) return setForm({ initial: fromOff.food, title: 'Check and save' })
+      if (fromOff) {
+        // Known, but without values: the closest food in NEVO fills them in while you look.
+        const { name, brand } = fromOff.food
+        const fill = matchNevo({ name, brand, categories: fromOff.categories })
+        return setForm({ initial: fromOff.food, title: 'New product', fill })
+      }
 
       showToast('Product not found. Fill in the label once and it’s saved for next time.')
       setForm({ initial: { ...emptyFood(), barcode }, title: 'New product' })
@@ -441,6 +452,7 @@ export default function AddFood() {
         <FoodForm
           initial={form.initial}
           title={form.title}
+          fill={form.fill}
           onClose={() => setForm(null)}
           onSaved={(food) => {
             setForm(null)
