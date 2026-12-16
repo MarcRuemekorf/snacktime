@@ -274,12 +274,7 @@ export default function AddFood() {
         <label className="search-field">
           <Search size="1.125rem" />
           <span className="visually-hidden">Search your foods</span>
-          <input
-            type="search"
-            placeholder="Search your foods"
-            value={query}
-            onChange={(e) => search(e.target.value)}
-          />
+          <input type="search" placeholder="Search your foods" value={query} onChange={(e) => search(e.target.value)} />
           {searching && (
             <button type="button" className="clear" onClick={() => search('')} aria-label="Clear search">
               <X />

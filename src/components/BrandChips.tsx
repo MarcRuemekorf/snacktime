@@ -36,7 +36,17 @@ export default function BrandChips({
   )
 }
 
-function Chip({ name, count, pressed, onClick }: { name: string; count: number; pressed: boolean; onClick: () => void }) {
+function Chip({
+  name,
+  count,
+  pressed,
+  onClick,
+}: {
+  name: string
+  count: number
+  pressed: boolean
+  onClick: () => void
+}) {
   return (
     <button type="button" className="brand-chip" aria-pressed={pressed} onClick={onClick}>
       {name}
