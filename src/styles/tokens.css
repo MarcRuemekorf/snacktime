@@ -32,6 +32,7 @@
   --hero-fill: #ffffff; /* filled part of the calories bar */
   --accent-text: #1f9d63; /* green text, dark enough for a light card */
   --tab-active: #111111; /* label and icon of the current tab */
+  --tabbar-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 8px 28px rgb(0 0 0 / 0.12), 0 2px 6px rgb(0 0 0 / 0.06);
   --sparkle: #5be28a; /* AI icon on the dark "Log with AI" shortcut */
   --ai-arrow: var(--accent); /* arrow button of that shortcut */
   --button-soft: #e4e4e4; /* "+ Add", Delete */
@@ -77,6 +78,7 @@
     --hero-fill: #111111;
     --accent-text: #5be28a;
     --tab-active: #5be28a;
+    --tabbar-shadow: 0 0 0 1px rgb(255 255 255 / 0.06), 0 -6px 24px rgb(0 0 0 / 0.55), 0 10px 30px rgb(0 0 0 / 0.6);
     --sparkle: #2fc98a; /* darker green, visible on the white shortcut */
     --ai-arrow: var(--hero);
     --button-soft: #2a2a2a;

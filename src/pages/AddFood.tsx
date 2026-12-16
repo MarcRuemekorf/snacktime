@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import AiLogCard from '../components/AiLogCard'
 import AiResult from '../components/AiResult'
 import AmountSheet from '../components/AmountSheet'
+import BrandChips, { type BrandChip } from '../components/BrandChips'
 import FoodForm from '../components/FoodForm'
 import { FoodRow, SavedMealRow } from '../components/FoodRows'
 import MealSelect from '../components/MealSelect'
@@ -19,7 +20,7 @@ import {
 } from '../lib/api'
 import { today } from '../lib/dates'
 import { fmt } from '../lib/nutrition'
-import { lookupBarcode, searchProducts } from '../lib/openFoodFacts'
+import { type BrandFilter, brandKey, lookupBarcode, type ProductSearch, searchProducts } from '../lib/openFoodFacts'
 import {
   type Food,
   MEAL_LABELS,
@@ -57,6 +58,9 @@ export default function AddFood() {
   const [query, setQuery] = useState('')
   const [libraryResults, setLibraryResults] = useState<Food[]>([])
   const [offResults, setOffResults] = useState<NewFood[] | 'searching' | 'failed' | null>(null)
+  // The last search without a brand filter: its brands stay on screen while you filter.
+  const [unfiltered, setUnfiltered] = useState<{ query: string; result: ProductSearch } | null>(null)
+  const [brand, setBrand] = useState<BrandFilter | null>(null)
   const [busyText, setBusyText] = useState<string | null>(null)
 
   // Which overlay is open (at most one at a time).
@@ -86,24 +90,46 @@ export default function AddFood() {
   useEffect(() => {
     const q = query.trim()
     if (q.length < 3) return setOffResults(null)
+    // Back to "All": that search is still here.
+    if (!brand && unfiltered?.query === q) return setOffResults(unfiltered.result.products)
     setOffResults('searching')
     const controller = new AbortController()
-    const timer = setTimeout(() => {
-      searchProducts(q, controller.signal)
-        .then(setOffResults)
-        .catch((e) => {
-          if (controller.signal.aborted) return
-          console.error(e)
-          setOffResults('failed')
-        })
-    }, 500)
+    const timer = setTimeout(
+      () => {
+        searchProducts(q, { brand: brand ?? undefined, signal: controller.signal })
+          .then((result) => {
+            setOffResults(result.products)
+            if (!brand) setUnfiltered({ query: q, result })
+          })
+          .catch((e) => {
+            if (controller.signal.aborted) return
+            console.error(e)
+            setOffResults('failed')
+          })
+      },
+      brand ? 0 : 500, // a tapped brand searches right away
+    )
     return () => {
       clearTimeout(timer)
       controller.abort()
     }
-  }, [query])
+  }, [query, brand, unfiltered])
 
   // ------------------------------------------------------------ actions
+
+  /** A new search starts without a brand filter. */
+  function search(text: string) {
+    setQuery(text)
+    setBrand(null)
+  }
+
+  /** Filter both lists by a brand chip (null = All). */
+  function selectBrand(key: string | null) {
+    const off = unfiltered?.result.brands.find((b) => b.key === key)
+    // A brand only in your own foods: Open Food Facts gets its usual spellings.
+    const name = brandChips.find((b) => b.key === key)?.name ?? ''
+    setBrand(key === null ? null : (off ?? { key, name, count: 0, tags: [] }))
+  }
 
   /** Switch meals in place: replace, so Back still goes straight to the diary. */
   function changeMeal(newMeal: MealType) {
@@ -147,7 +173,7 @@ export default function AddFood() {
 
   /** "Or describe it to AI" while searching: back to the AI card, ready to type. */
   function switchToAi() {
-    setQuery('')
+    search('')
     setTimeout(() => ai.textareaRef.current?.focus())
   }
 
@@ -166,6 +192,13 @@ export default function AddFood() {
   // Saved meals for this meal type sit on top of the recents; the rest get their own list.
   const mealsForThisMeal = savedMeals.filter((saved) => saved.meal === meal)
   const otherSavedMeals = savedMeals.filter((saved) => saved.meal !== meal)
+
+  // Brand chips: the brands of your own matching foods and of all Open Food Facts matches.
+  const offAll = unfiltered?.query === query.trim() ? unfiltered.result : null
+  const brandChips = mergeBrands(libraryResults, offAll?.brands ?? [])
+  const shownLibrary = brand
+    ? libraryResults.filter((food) => food.brand && brandKey(food.brand) === brand.key)
+    : libraryResults
 
   const header = (
     <header className="page-header">
@@ -241,14 +274,9 @@ export default function AddFood() {
         <label className="search-field">
           <Search size="1.125rem" />
           <span className="visually-hidden">Search your foods</span>
-          <input
-            type="search"
-            placeholder="Search your foods"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
+          <input type="search" placeholder="Search your foods" value={query} onChange={(e) => search(e.target.value)} />
           {searching && (
-            <button type="button" className="clear" onClick={() => setQuery('')} aria-label="Clear search">
+            <button type="button" className="clear" onClick={() => search('')} aria-label="Clear search">
               <X />
             </button>
           )}
@@ -267,11 +295,20 @@ export default function AddFood() {
 
       {searching ? (
         <>
-          {libraryResults.length > 0 && (
+          {brandChips.length > 0 && (
+            <BrandChips
+              brands={brandChips}
+              total={libraryResults.length + (offAll?.total ?? 0)}
+              selected={brand?.key ?? null}
+              onSelect={selectBrand}
+            />
+          )}
+
+          {shownLibrary.length > 0 && (
             <>
               <span className="eyebrow section-label">Your foods</span>
               <div className="rows">
-                {libraryResults.map((food) => {
+                {shownLibrary.map((food) => {
                   // The amount you last used for this meal, else a portion or 100 g.
                   const lastGrams = recents.find((r) => r.food.id === food.id)?.lastGrams
                   const grams = lastGrams ?? food.serving_g ?? 100
@@ -388,6 +425,7 @@ export default function AddFood() {
         <AmountSheet
           food={selected.food}
           initialGrams={selected.grams}
+          lastGrams={recents.find((r) => r.food.id === selected.food.id)?.lastGrams}
           confirmLabel={addLabel}
           confirmDisabled={!meal}
           onConfirm={(grams) => add(selected.food, grams)}
@@ -413,6 +451,27 @@ export default function AddFood() {
       {toast}
     </>
   )
+}
+
+/**
+ * The brands of your own foods, spelled as you wrote them ("AH"), and those of
+ * Open Food Facts. A brand in both counts the matches of both. Most matches first.
+ */
+function mergeBrands(library: Food[], off: BrandFilter[]): BrandChip[] {
+  const chips = new Map<string, BrandChip>()
+  for (const food of library) {
+    if (!food.brand) continue
+    const key = brandKey(food.brand)
+    const chip = chips.get(key)
+    if (chip) chip.count++
+    else chips.set(key, { key, name: food.brand, count: 1 })
+  }
+  for (const brand of off) {
+    const chip = chips.get(brand.key)
+    if (chip) chip.count += brand.count
+    else chips.set(brand.key, { key: brand.key, name: brand.name, count: brand.count })
+  }
+  return [...chips.values()].sort((a, b) => b.count - a.count)
 }
 
 function emptyFood(): NewFood {

@@ -7,6 +7,7 @@ import Sheet from './Sheet'
 export default function AmountSheet({
   food,
   initialGrams,
+  lastGrams,
   confirmLabel = 'Add',
   confirmDisabled = false,
   onConfirm,
@@ -15,6 +16,8 @@ export default function AmountSheet({
 }: {
   food: NewFood // a saved Food, or an AI estimate that isn't saved yet
   initialGrams?: number
+  /** What you logged for this meal last time, if you did. */
+  lastGrams?: number
   confirmLabel?: string
   confirmDisabled?: boolean
   onConfirm: (grams: number) => void
@@ -38,7 +41,7 @@ export default function AmountSheet({
     <Sheet
       title={food.name}
       badge={food.brand}
-      subtitle={`${fmt(food.kcal_100g, 'kcal')} kcal per 100 g`}
+      subtitle={`${fmt(food.kcal_100g, 'kcal')} kcal per 100 g${serving ? ` · 1 portion = ${fmt(serving)} g` : ''}`}
       onClose={onClose}
     >
       <label className="amount-input">
@@ -68,7 +71,7 @@ export default function AmountSheet({
             </button>
           ))}
         </div>
-        {serving && <span className="small muted">1 portion = {fmt(serving)} g</span>}
+        {lastGrams !== undefined && <span className="small muted">Last time: {fmt(lastGrams)} g</span>}
       </div>
 
       <MacroPreview macros={preview} />

@@ -209,6 +209,61 @@
   color: var(--muted);
 }
 
+/* Brand filter: one row of chips from edge to edge, scrolling sideways */
+.brand-chips {
+  position: relative;
+  margin: 0 -16px;
+  padding: 0;
+  border: none;
+  min-width: 0; /* a fieldset is as wide as its content by default, which stops the scrolling */
+}
+.brand-chips-scroll {
+  display: flex;
+  gap: 6px;
+  padding: 0 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.brand-chips-scroll::-webkit-scrollbar {
+  display: none;
+}
+/* Fades out on the right, so you can tell there's more */
+.brand-chips::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 32px;
+  background: linear-gradient(90deg, transparent, var(--bg));
+  pointer-events: none;
+}
+.brand-chip {
+  flex-shrink: 0;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.brand-chip[aria-pressed='true'] {
+  background: var(--button-soft);
+  color: var(--tab-active);
+}
+.brand-chip small {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.brand-chip[aria-pressed='true'] small {
+  color: inherit;
+  opacity: 0.8;
+}
+
 .rows {
   display: flex;
   flex-direction: column;
