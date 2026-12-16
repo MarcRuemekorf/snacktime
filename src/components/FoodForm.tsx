@@ -1,12 +1,13 @@
-import { ChevronLeft, Plus, X } from 'lucide-react'
-import { type FormEvent, useEffect, useId, useState } from 'react'
-import type { NevoMatch } from '../lib/ai'
+import { ChevronLeft, CircleAlert, Info, Plus, ScanText, Sparkles, X } from 'lucide-react'
+import { type FormEvent, type ReactNode, useEffect, useId, useState } from 'react'
+import { type LabelValues, type NevoMatch, readLabel } from '../lib/ai'
 import { deleteFood, saveFood } from '../lib/api'
 import { fmt, kcalFromMacros, parseNumber } from '../lib/nutrition'
 import { useProfile } from '../lib/profileContext'
 import type { BaseUnit, Food, NewFood } from '../lib/types'
 import { SwitchOption } from './AmountSheet'
 import { useConfirm } from './ConfirmDialog'
+import LabelCamera from './LabelCamera'
 
 const EMPTY: NewFood = {
   name: '',
@@ -74,6 +75,8 @@ export default function FoodForm({
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [filled, setFilled] = useState<NevoMatch | null | 'waiting'>(fill ? 'waiting' : null)
+  const [camera, setCamera] = useState(false)
+  const [label, setLabel] = useState<'reading' | 'read' | { error: string } | null>(null)
 
   useEffect(() => {
     if (!fill) return
@@ -98,6 +101,35 @@ export default function FoodForm({
       current = false
     }
   }, [fill])
+
+  /** A photo of the nutrition table: its values replace what's in the form. */
+  async function scanLabel(photo: Blob) {
+    setCamera(false)
+    setLabel('reading')
+    try {
+      apply(await readLabel(photo))
+      setLabel('read')
+    } catch (e) {
+      setLabel({ error: e instanceof Error ? e.message : 'Reading the label failed.' })
+    }
+  }
+
+  function apply(values: LabelValues) {
+    setBaseUnit(values.base_unit)
+    setKcal(String(values.kcal_100g))
+    setProtein(String(values.protein_100g))
+    setCarbs(String(values.carbs_100g))
+    setFat(String(values.fat_100g))
+    // The pack's portion as a unit, unless a unit of that size or name is there already.
+    const portion = values.portion
+    if (portion) {
+      setUnits((rows) =>
+        rows.some((r) => parseNumber(r.amount) === portion || r.name.trim().toLowerCase() === 'portion')
+          ? rows
+          : [...rows, { key: Math.max(-1, ...rows.map((r) => r.key)) + 1, name: 'Portion', amount: String(portion) }],
+      )
+    }
+  }
 
   // Sanity check: do the macros roughly add up to the calories?
   const typedKcal = parseNumber(kcal)
@@ -184,11 +216,13 @@ export default function FoodForm({
         <h1>{title}</h1>
       </header>
 
-      {existing && (
-        <p className="food-page-note">
-          Your food list is shared, so changes show up for both of you. Meals you already logged keep their old values.
-        </p>
-      )}
+      <Notice label={label} filled={fill ? filled : undefined} editing={Boolean(existing)} />
+
+      <button type="button" className="scan-label" onClick={() => setCamera(true)} disabled={label === 'reading'}>
+        <ScanText size="1.375rem" />
+        {label === 'read' ? 'Scan again' : 'Scan nutrition label'}
+      </button>
+      {!existing && !fill && !label && <p className="scan-label-or">or enter them yourself</p>}
 
       <form className="food-form" onSubmit={handleSubmit}>
         <label>
@@ -216,16 +250,6 @@ export default function FoodForm({
           <SwitchOption label="100 g" checked={baseUnit === 'g'} onClick={() => setBaseUnit('g')} />
           <SwitchOption label="100 ml" checked={baseUnit === 'ml'} onClick={() => setBaseUnit('ml')} />
         </div>
-
-        {fill && (
-          <p className="warning small" role="status">
-            {filled === 'waiting'
-              ? 'Found it, but without nutrition values. Looking up typical values…'
-              : filled
-                ? `Typical values of “${filled.name}”, from ${filled.source}. Check them against the pack.`
-                : 'Found it, but without nutrition values. Fill them in from the pack.'}
-          </p>
-        )}
 
         <label className="kcal-field">
           Calories
@@ -311,7 +335,77 @@ export default function FoodForm({
         </div>
       </form>
       {confirmDialog}
+      {camera && <LabelCamera onCapture={scanLabel} onClose={() => setCamera(false)} />}
     </div>
+  )
+}
+
+/**
+ * The box under the title: what happened to the values. Reading the label
+ * comes first, then typical values for a product without any (NEVO), then
+ * the note that the food list is shared.
+ */
+function Notice({
+  label,
+  filled,
+  editing,
+}: {
+  label: 'reading' | 'read' | { error: string } | null
+  /** Set for a product without values: NEVO's match, null for none, or still waiting. */
+  filled?: NevoMatch | null | 'waiting'
+  editing: boolean
+}) {
+  if (label === 'reading') {
+    return <NoticeBox icon={<Sparkles />} title="Reading the label…" text="This takes a few seconds." />
+  }
+  if (label === 'read') {
+    return (
+      <NoticeBox
+        icon={<Sparkles />}
+        title="Read from the label."
+        text="Check the values against the pack, then save."
+      />
+    )
+  }
+  if (label) return <NoticeBox icon={<CircleAlert />} title="Couldn’t read the label." text={label.error} />
+  if (filled !== undefined) {
+    const title = 'Found it, but without nutrition values.'
+    if (filled === 'waiting') return <NoticeBox icon={<Info />} title={title} text="Looking up typical values…" />
+    if (filled) {
+      return (
+        <NoticeBox
+          icon={<Info />}
+          title={title}
+          text={`These are typical values of “${filled.name}”, from ${filled.source}. Scan the label for the exact ones.`}
+        />
+      )
+    }
+    return (
+      <NoticeBox
+        icon={<Info />}
+        title={title}
+        text="Scan the label or fill them in once, and it’s saved for both of you."
+      />
+    )
+  }
+  if (editing) {
+    return (
+      <p className="notice">
+        Your food list is shared, so changes show up for both of you. Meals you already logged keep their old values.
+      </p>
+    )
+  }
+  return null
+}
+
+function NoticeBox({ icon, title, text }: { icon: ReactNode; title: string; text: string }) {
+  return (
+    <p className="notice notice-icon" role="status">
+      {icon}
+      <span>
+        <strong>{title}</strong> {text}
+      </span>
+    </p>
   )
 }
 
