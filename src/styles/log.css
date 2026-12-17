@@ -200,6 +200,16 @@
   align-items: center;
   margin-top: 8px;
 }
+/* "Save as meal" and "Copy yesterday" */
+.meal-icon-button {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--button-soft);
+  color: var(--text);
+  display: grid;
+  place-items: center;
+}
 .add-button {
   height: 44px;
   padding: 0 18px;

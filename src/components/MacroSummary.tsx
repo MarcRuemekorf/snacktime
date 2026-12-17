@@ -1,11 +1,23 @@
+import type { ReactNode } from 'react'
 import { fmt } from '../lib/nutrition'
 import type { Macros, Profile } from '../lib/types'
 
 /** "1,406": big numbers get a thousands separator. */
 const big = (n: number) => Math.round(n).toLocaleString('en-GB')
 
-/** Today's totals vs targets. Calories lead; the three macros sit underneath. */
-export default function MacroSummary({ totals, profile }: { totals: Macros; profile: Profile }) {
+/**
+ * Today's totals vs targets. Calories lead; the three macros sit underneath.
+ * `children` go in between (the diary's "Log with AI").
+ */
+export default function MacroSummary({
+  totals,
+  profile,
+  children,
+}: {
+  totals: Macros
+  profile: Profile
+  children?: ReactNode
+}) {
   const left = profile.target_kcal - totals.kcal
   const over = left < 0
 
@@ -20,6 +32,8 @@ export default function MacroSummary({ totals, profile }: { totals: Macros; prof
         <span className="hero-sub">of {big(profile.target_kcal)} kcal daily goal</span>
         <Bar value={totals.kcal} target={profile.target_kcal} className="bar-hero" />
       </section>
+
+      {children}
 
       <section className="macro-grid">
         <MacroCard label="Protein" value={totals.protein} target={profile.target_protein} />
