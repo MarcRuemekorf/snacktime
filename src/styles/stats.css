@@ -1,0 +1,188 @@
+/* ------------------------------------------------------------------ stats */
+
+/* "3 of 4 days on target": solid, unlike the softer pill on the diary's card */
+.hero .stats-pill {
+  background: var(--hero-badge);
+  color: var(--hero-badge-text);
+}
+.stats-average {
+  font-size: 76px;
+}
+.stats-average small {
+  font-family: var(--font);
+  font-stretch: 100%;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0;
+  margin-left: 6px;
+}
+
+/* ---- calories per day */
+
+.stats-chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.stats-chart-head .macro-label {
+  font-size: 13px;
+}
+.stats-goal {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.stats-goal::before {
+  content: '';
+  width: 14px;
+  border-top: 2px dashed currentColor;
+}
+.stats-plot {
+  position: relative;
+  height: 168px;
+  display: grid;
+  gap: 8px;
+  align-items: end;
+}
+.stats-plot-month {
+  height: 158px;
+  gap: 3px;
+}
+.stats-goal-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 2px dashed var(--muted);
+  opacity: 0.6;
+}
+.stats-column {
+  position: relative; /* above the goal line */
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
+.stats-column span {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 0 3px;
+  border-radius: 4px;
+  background: var(--card); /* readable where it crosses the goal line */
+}
+.stats-bar {
+  width: 100%;
+  min-height: 4px;
+  border-radius: 8px;
+}
+.stats-plot-month .stats-bar {
+  border-radius: 3px;
+}
+.stats-bar-on {
+  background: var(--bar-on);
+}
+.stats-bar-over {
+  background: var(--bar-over);
+}
+.stats-bar-under {
+  background: var(--bar-under);
+}
+.stats-bar-today {
+  background: var(--bar-today);
+}
+.stats-bar-empty {
+  background: var(--bar-empty);
+}
+.stats-days {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+  text-align: center;
+}
+.stats-plot-month + .stats-days {
+  gap: 3px;
+  text-align: left;
+}
+.stats-days .today {
+  font-weight: 700;
+  color: var(--text);
+}
+.stats-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-top: 12px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.stats-key {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.stats-key i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+/* ---- average per week (month) */
+
+.stats-weeks {
+  padding-bottom: 6px;
+}
+.stats-weeks .macro-label {
+  margin: 0 0 4px;
+  font-size: 13px;
+}
+.stats-week {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 0;
+  font-size: 15px;
+}
+.stats-week + .stats-week {
+  border-top: 1px solid var(--line);
+}
+
+/* ---- macros, streak, most logged */
+
+.stats-macros .macro-value {
+  font-size: 26px;
+}
+.stats-macros .macro-value small {
+  font-size: 11px;
+}
+.stats-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.stats-facts .card {
+  border-radius: 18px;
+  padding: 14px 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.stats-facts strong {
+  font-size: 24px;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.stats-facts span:last-child {
+  font-size: 12px;
+  color: var(--muted);
+}

@@ -47,6 +47,11 @@ export function fmt(value: number, unit: 'kcal' | 'g' = 'g'): string {
   return (Math.round(value * 10) / 10).toString()
 }
 
+/** "1,406": big numbers such as calories get a thousands separator. */
+export function fmtThousands(value: number): string {
+  return Math.round(value).toLocaleString('en-GB')
+}
+
 /** 0.5 → "½", 1.5 → "1½", 2 → "2": how many of a unit. */
 export function fmtCount(count: number): string {
   const whole = Math.floor(count)

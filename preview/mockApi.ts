@@ -1,7 +1,7 @@
 // Stand-in for src/lib/api.ts: sample data kept in memory. Changes last until
 // the page reloads, so flows (and the tests in tests/) can see their own effect.
 import type { NewEntry } from '../src/lib/api'
-import { today } from '../src/lib/dates'
+import { addDays, today } from '../src/lib/dates'
 import { macrosFor, scaleMacros } from '../src/lib/nutrition'
 import type { DiaryEntry, Food, FoodUnit, MealType, NewFood, Profile, SavedMeal } from '../src/lib/types'
 
@@ -59,7 +59,20 @@ let entries: DiaryEntry[] = [
   entry({ day: today(), meal: 'breakfast', food: skyr, grams: 250 }),
   entry({ day: today(), meal: 'breakfast', food: banana, grams: 120, unit: { name: 'Piece', count: 1 } }),
   entry({ day: today(), meal: 'lunch', food: banana, grams: 120, unit: { name: 'Piece', count: 1 } }),
+  ...history(),
 ]
+
+/** The 12 days before today, for Stats: a mix of under, on and over 2,000 kcal, and one empty day. */
+function history(): DiaryEntry[] {
+  return [1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12].flatMap((ago) => {
+    const day = addDays(today(), -ago)
+    return [
+      entry({ day, meal: 'breakfast', food: oats, grams: 60, unit: { name: 'Bowl', count: 1 } }),
+      entry({ day, meal: 'lunch', food: bread, grams: 380 + ((ago * 37) % 160) }),
+      entry({ day, meal: 'dinner', food: chicken, grams: 450 + ((ago * 53) % 300) }),
+    ]
+  })
+}
 
 let savedMeals: SavedMeal[] = [
   {
@@ -109,6 +122,23 @@ export const deleteEntries = async (ids: string[]) => {
   entries = entries.filter((e) => !ids.includes(e.id))
 }
 export const copyMeal = async () => 0
+
+export const getEntriesBetween = async (from: string, to: string) =>
+  entries.filter((e) => e.day >= from && e.day <= to).sort((a, b) => a.day.localeCompare(b.day))
+// Same rules as the logging_streak database function
+export const getLoggingStreak = async () => {
+  const days = new Set(entries.map((e) => e.day))
+  let best = 0
+  for (const day of days) {
+    if (days.has(addDays(day, -1))) continue
+    let length = 1
+    while (days.has(addDays(day, length))) length++
+    best = Math.max(best, length)
+  }
+  let current = 0
+  for (let day = days.has(today()) ? today() : addDays(today(), -1); days.has(day); day = addDays(day, -1)) current++
+  return { current, best }
+}
 
 export const getRecentFoods = async () => [
   { food: oats, lastGrams: 60, lastUnit: null },

@@ -227,7 +227,13 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      logging_streak: {
+        Args: { p_today: string }
+        Returns: {
+          best_days: number
+          current_days: number
+        }[]
+      }
     }
     Enums: {
       meal_type: 'breakfast' | 'lunch' | 'dinner' | 'snack'

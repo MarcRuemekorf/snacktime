@@ -208,8 +208,8 @@ p {
   border-radius: 18px;
   box-shadow: var(--tabbar-shadow); /* lifts it off the content scrolling underneath */
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
   z-index: 5;
 }
 .tabbar a {
@@ -401,6 +401,13 @@ label {
 .switch button[aria-checked='true'] {
   background: var(--switch-on);
   color: var(--tab-active);
+}
+/* On the page itself instead of in a sheet: a white track, the choice in grey */
+.switch-on-page {
+  background: var(--card);
+}
+.switch-on-page button[aria-checked='true'] {
+  background: var(--button-soft);
 }
 .field-group {
   font-size: 0.9rem;
