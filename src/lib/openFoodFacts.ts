@@ -88,18 +88,22 @@ export interface ProductSearch {
   /** All matches, also those past this page or without nutrition values. */
   total: number
   brands: BrandFilter[]
+  /** This page (from 1), and whether there's a next one. */
+  page: number
+  more: boolean
 }
 
 /**
- * Full-text search, best matches first. Only returns products that have nutrition
- * values. The brands of all matches come along in the same request.
+ * Full-text search, best matches first, a page of 25 at a time. Only returns
+ * products that have nutrition values. The brands of all matches come along
+ * in the same request.
  */
 export async function searchProducts(
   query: string,
-  { brand, signal }: { brand?: BrandFilter; signal?: AbortSignal } = {},
+  { brand, page = 1, signal }: { brand?: BrandFilter; page?: number; signal?: AbortSignal } = {},
 ): Promise<ProductSearch> {
   let q = toSearchQuery(query)
-  if (!q) return { products: [], total: 0, brands: [] }
+  if (!q) return { products: [], total: 0, brands: [], page, more: false }
   // Only products sold here. Barcode lookups still find everything.
   q = `(${q}) AND countries:"en:netherlands"`
   // The tags this search saw, plus the usual spellings, which may be missing from its top brands.
@@ -108,6 +112,7 @@ export async function searchProducts(
     q,
     langs: 'nl,en', // also match Dutch product names
     page_size: '25',
+    page: String(page),
     fields: FIELDS,
     facets: 'brands',
   })
@@ -117,12 +122,15 @@ export async function searchProducts(
   const data = (await res.json()) as {
     hits?: OffProduct[]
     count?: number
+    page_count?: number
     facets?: { brands?: { items?: { key: string; count: number }[] } }
   }
   return {
     products: (data.hits ?? []).map(toNewFood).filter((f): f is NewFood => f !== null),
     total: data.count ?? 0,
     brands: groupBrands(data.facets?.brands?.items ?? []),
+    page,
+    more: page < (data.page_count ?? 0),
   }
 }
 

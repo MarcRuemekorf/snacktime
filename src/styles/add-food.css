@@ -347,3 +347,9 @@
   background: var(--accent);
   color: var(--on-accent);
 }
+
+/* Under the Open Food Facts results: "24 of 306 matches shown" and Show more */
+.search-more {
+  margin-top: 8px;
+  text-align: center;
+}
