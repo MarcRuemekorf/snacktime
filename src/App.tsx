@@ -1,5 +1,5 @@
 import type { Session } from '@supabase/supabase-js'
-import { Bookmark, SlidersHorizontal, TextAlignStart } from 'lucide-react'
+import { Bookmark, ChartNoAxesColumn, SlidersHorizontal, TextAlignStart } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { HashRouter, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { getProfile } from './lib/api'
@@ -11,6 +11,7 @@ import Diary from './pages/Diary'
 import Login from './pages/Login'
 import SavedMeals from './pages/SavedMeals'
 import Settings from './pages/Settings'
+import Stats from './pages/Stats'
 
 export default function App() {
   const [session, setSession] = useState<Session | null>(null)
@@ -63,6 +64,7 @@ function Screens() {
           <Route path="/" element={<Diary />} />
           {/* No meal = the diary's "Log with AI" button; you pick one on the page. */}
           <Route path="/add/:meal?" element={<AddFood />} />
+          <Route path="/stats" element={<Stats />} />
           <Route path="/meals" element={<SavedMeals />} />
           <Route path="/settings" element={<Settings />} />
         </Routes>
@@ -72,6 +74,10 @@ function Screens() {
           <NavLink to="/" end>
             <TextAlignStart size="1.25rem" />
             Log
+          </NavLink>
+          <NavLink to="/stats">
+            <ChartNoAxesColumn size="1.25rem" />
+            Stats
           </NavLink>
           <NavLink to="/meals">
             <Bookmark size="1.25rem" />

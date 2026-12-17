@@ -1,8 +1,5 @@
-import { fmt } from '../lib/nutrition'
+import { fmt, fmtThousands } from '../lib/nutrition'
 import type { Macros, Profile } from '../lib/types'
-
-/** "1,406": big numbers get a thousands separator. */
-const big = (n: number) => Math.round(n).toLocaleString('en-GB')
 
 /** Today's totals vs targets. Calories lead; the three macros sit underneath. */
 export default function MacroSummary({ totals, profile }: { totals: Macros; profile: Profile }) {
@@ -14,10 +11,10 @@ export default function MacroSummary({ totals, profile }: { totals: Macros; prof
       <section className={`hero ${over ? 'over' : ''}`}>
         <div className="hero-top">
           <span className="hero-label">{over ? 'Calories over' : 'Calories left'}</span>
-          <span className="pill pill-ink">{big(totals.kcal)} eaten</span>
+          <span className="pill pill-ink">{fmtThousands(totals.kcal)} eaten</span>
         </div>
-        <span className="display hero-number">{big(Math.abs(left))}</span>
-        <span className="hero-sub">of {big(profile.target_kcal)} kcal daily goal</span>
+        <span className="display hero-number">{fmtThousands(Math.abs(left))}</span>
+        <span className="hero-sub">of {fmtThousands(profile.target_kcal)} kcal daily goal</span>
         <Bar value={totals.kcal} target={profile.target_kcal} className="bar-hero" />
       </section>
 
@@ -30,7 +27,7 @@ export default function MacroSummary({ totals, profile }: { totals: Macros; prof
   )
 }
 
-function MacroCard({ label, value, target }: { label: string; value: number; target: number }) {
+export function MacroCard({ label, value, target }: { label: string; value: number; target: number }) {
   return (
     <div className="macro">
       <span className="macro-label">{label}</span>

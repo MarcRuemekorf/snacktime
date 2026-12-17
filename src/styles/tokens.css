@@ -28,6 +28,8 @@
   --hero-muted: rgb(17 17 17 / 0.7); /* secondary text on --hero */
   --hero-pill: rgb(17 17 17 / 0.1); /* "594 eaten" on the calories card */
   --hero-pill-text: #111111;
+  --hero-badge: #111111; /* "3 of 4 days on target" on the stats card, the same in both modes */
+  --hero-badge-text: #ffffff;
   --hero-track: rgb(17 17 17 / 0.1); /* empty part of the calories bar */
   --hero-fill: #ffffff; /* filled part of the calories bar */
   --accent-text: #1f9d63; /* green text, dark enough for a light card */
@@ -40,6 +42,12 @@
   --pill-text: #ffffff;
   --toast-button: #e4e4e4; /* Undo on the "Added" toast, the same in both modes */
   --toast-button-text: #111111;
+  /* Stats: a bar per day */
+  --bar-on: linear-gradient(180deg, #9be15d 0%, #00e3ae 100%);
+  --bar-over: var(--pill);
+  --bar-under: #a3a3a3;
+  --bar-today: rgb(91 226 138 / 0.35);
+  --bar-empty: var(--button-soft);
   --segment-track: #f1f1f1;
   --segment: #ffffff;
   --switch-track: #ececec; /* "Grams | Bowl", "100 g | 100 ml" */
@@ -88,6 +96,7 @@
     --button-soft: #2a2a2a;
     --pill: #ffffff;
     --pill-text: #111111;
+    --bar-under: #6b6b6b;
     --segment-track: #ffffff;
     --segment: #e4e4e4;
     --switch-track: #1a1a1a;

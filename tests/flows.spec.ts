@@ -179,3 +179,30 @@ test('change the daily targets', async ({ page }) => {
   await page.getByRole('link', { name: 'Log', exact: true }).click()
   await expect(page.getByText('of 2,100 kcal daily goal')).toBeVisible()
 })
+
+test('look back at a week and a month in Stats', async ({ page }) => {
+  await page.goto('/#/')
+  await page.getByRole('link', { name: 'Stats' }).click()
+  await expect(page.getByRole('heading', { name: 'Stats' })).toBeVisible()
+
+  // This week: today isn't counted yet, and there's no next week
+  await expect(page.getByRole('radio', { name: 'Week' })).toBeChecked()
+  await expect(page.getByText(/^This week · /)).toBeVisible()
+  await expect(page.getByText(/today not counted yet/)).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Next week' })).toBeDisabled()
+  await expect(page.getByText(/^Best so far: \d+ days?$/)).toBeVisible()
+
+  // Last week can be opened, and stays open on reload
+  await page.getByRole('button', { name: 'Previous week' }).click()
+  await expect(page.getByText(/^Last week · /)).toBeVisible()
+  await expect(page.getByText(/\d+ of \d+ days? on target/)).toBeVisible()
+  await expect(page.getByText(/today not counted yet/)).toHaveCount(0)
+  await page.reload()
+  await expect(page.getByText(/^Last week · /)).toBeVisible()
+
+  // The month adds its weeks
+  await page.getByRole('radio', { name: 'Month' }).click()
+  await expect(page.getByRole('button', { name: 'Next month' })).toBeDisabled()
+  const weeks = page.getByRole('region', { name: 'Average per week' })
+  await expect(weeks.getByText('this week')).toBeVisible()
+})
