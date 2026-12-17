@@ -74,6 +74,7 @@ npm test               # Playwright flow tests against the mock preview
 - Inside a popup, use `data-autofocus` instead of React's `autoFocus` (which fires while
   the dialog is still closed).
 - Short messages: `useToast()`; pass `{ success: true }` for the green version.
+- After adding food: `useAddedToast()`, with what was added and an Undo.
 - Rendering crashes are caught by `ErrorBoundary`; failed actions should show a toast.
 
 ## Database

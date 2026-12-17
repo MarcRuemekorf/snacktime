@@ -168,7 +168,7 @@ function MealSection({
             aria-label="Copy yesterday"
             title="Copy yesterday"
           >
-            <History size="1.25rem" strokeWidth={2.2} />
+            <History size="1.25rem" />
           </button>
         ) : (
           <button
@@ -178,7 +178,7 @@ function MealSection({
             aria-label="Save as meal"
             title="Save as meal"
           >
-            <Bookmark size="1.25rem" strokeWidth={2.2} />
+            <Bookmark size="1.25rem" />
           </button>
         )}
       </div>

@@ -47,7 +47,7 @@ export function FoodRow({
           onClick={onQuickAdd}
           aria-label={added ? `${amount} ${food.name} added. Add another` : `Add ${amount} ${food.name}`}
         >
-          {added ? <Check strokeWidth={2.8} /> : <Plus />}
+          {added ? <Check /> : <Plus />}
         </button>
       )}
     </div>
@@ -90,7 +90,7 @@ export function SavedMealRow({
         onClick={onAdd}
         aria-label={added ? `${saved.name} added. Add another` : `Add ${saved.name}`}
       >
-        {added ? <Check strokeWidth={2.8} /> : <Plus />}
+        {added ? <Check /> : <Plus />}
       </button>
     </div>
   )

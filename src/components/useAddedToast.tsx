@@ -28,7 +28,7 @@ export function useAddedToast() {
   const element = added ? (
     <div className="added-toast" role="status" key={added.key}>
       <span className="added-toast-check" aria-hidden="true">
-        <Check size="1rem" strokeWidth={3} />
+        <Check size="1rem" />
       </span>
       <span className="added-toast-text">
         <strong>{added.title}</strong>

@@ -73,7 +73,7 @@
   padding: 0 14px;
   border-radius: 12px;
   background: var(--toast-button);
-  color: #111111;
+  color: var(--toast-button-text);
   font-weight: 700;
   font-size: 14px;
 }
