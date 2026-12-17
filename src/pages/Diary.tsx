@@ -64,18 +64,18 @@ export default function Diary() {
         </button>
       </header>
 
-      {/* "Log with AI" sits between the calories and the macros */}
-      <MacroSummary totals={sumMacros(entries)} profile={profile}>
-        <Link className="ai-shortcut" to={day === today() ? '/add' : `/add?day=${day}`}>
-          <span className="ai-shortcut-label">
-            <Sparkles size="1.125rem" />
-            Log with AI
-          </span>
-          <span className="ai-shortcut-arrow" aria-hidden="true">
-            <ArrowRight size="1.125rem" />
-          </span>
-        </Link>
-      </MacroSummary>
+      {/* Calories and macros stay together; "Log with AI" comes after them */}
+      <MacroSummary totals={sumMacros(entries)} profile={profile} />
+
+      <Link className="ai-shortcut" to={day === today() ? '/add' : `/add?day=${day}`}>
+        <span className="ai-shortcut-label">
+          <Sparkles size="1.125rem" />
+          Log with AI
+        </span>
+        <span className="ai-shortcut-arrow" aria-hidden="true">
+          <ArrowRight size="1.125rem" />
+        </span>
+      </Link>
 
       {!loading &&
         MEAL_TYPES.map((meal) => (
