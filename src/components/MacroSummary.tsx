@@ -1,4 +1,4 @@
-import { fmt, fmtThousands } from '../lib/nutrition'
+import { fmtLarge, fmtThousands } from '../lib/nutrition'
 import type { Macros, Profile } from '../lib/types'
 
 /** Today's totals vs targets. Calories lead; the three macros sit underneath. */
@@ -32,7 +32,7 @@ export function MacroCard({ label, value, target }: { label: string; value: numb
     <div className="macro">
       <span className="macro-label">{label}</span>
       <span className="display macro-value">
-        {fmt(value)}
+        {fmtLarge(value)}
         <small> /{target} g</small>
       </span>
       <Bar value={value} target={target} />

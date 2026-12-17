@@ -41,15 +41,29 @@ export function kcalFromMacros(protein: number, carbs: number, fat: number): num
   return protein * 4 + carbs * 4 + fat * 9
 }
 
-/** Round for display: whole numbers for kcal, one decimal below 10 g. */
+// Numbers are written the Dutch way: a decimal comma and a thousands dot ("13,5 g", "1.406 kcal").
+const oneDecimal = new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 1, useGrouping: false })
+const thousands = new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 0 })
+
+/** Round for display: whole numbers for kcal, one decimal for grams ("13,2", "61"). */
 export function fmt(value: number, unit: 'kcal' | 'g' = 'g'): string {
-  if (unit === 'kcal' || Math.abs(value) >= 10) return Math.round(value).toString()
-  return (Math.round(value * 10) / 10).toString()
+  if (unit === 'kcal') return String(Math.round(value) || 0)
+  return oneDecimal.format(Math.round(value * 10) / 10 || 0)
 }
 
-/** "1,406": big numbers such as calories get a thousands separator. */
+/** The big numbers on the macro tiles: whole from 10 g ("128"), one decimal below ("5,4"). */
+export function fmtLarge(value: number): string {
+  return Math.abs(value) >= 10 ? String(Math.round(value)) : fmt(value)
+}
+
+/** "1.406": big numbers such as calories get a thousands separator. */
 export function fmtThousands(value: number): string {
-  return Math.round(value).toLocaleString('en-GB')
+  return thousands.format(Math.round(value) || 0)
+}
+
+/** A number put into a text field, as you'd type it: "13,5". */
+export function fmtInput(value: number): string {
+  return String(value).replace('.', ',')
 }
 
 /** 0.5 → "½", 1.5 → "1½", 2 → "2": how many of a unit. */
