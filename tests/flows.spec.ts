@@ -122,16 +122,16 @@ test('fill in a new food by scanning its nutrition label', async ({ page }) => {
 })
 
 test('log a meal with AI, picking the meal and fixing a guessed amount', async ({ page }) => {
+  // Straight from the diary: the AI answers on Add food
   await page.goto('/#/')
-  await page.getByRole('link', { name: 'Log with AI' }).click()
-
-  const meal = page.getByRole('combobox', { name: 'Meal' })
-  await expect(meal).toHaveValue('') // "Select meal"
-  await page.getByLabel('Log with AI').fill('Bowl of oats with a banana and a spoon of peanut butter')
-  await page.getByRole('button', { name: 'Send' }).click()
+  const field = page.getByRole('form', { name: 'Log with AI' })
+  await field.getByLabel('Describe what you ate').fill('Bowl of oats with a banana and a spoon of peanut butter')
+  await field.getByRole('button', { name: 'Send' }).click()
 
   // Result screen: nothing can be added until a meal is picked
   await expect(page.getByText('AI estimate · 3 items')).toBeVisible()
+  const meal = page.getByRole('combobox', { name: 'Meal' })
+  await expect(meal).toHaveValue('') // "Select meal"
   await expect(page.getByRole('button', { name: 'Select a meal first' })).toBeDisabled()
   await meal.selectOption('breakfast')
 
@@ -146,6 +146,34 @@ test('log a meal with AI, picking the meal and fixing a guessed amount', async (
   await expect(page).toHaveURL(/#\/$/)
   await expect(page.getByText('Pindakaas')).toBeVisible()
   await expect(page.getByText('· 20 g')).toBeVisible()
+})
+
+test('clear a meal from its menu, which works by keyboard too', async ({ page }) => {
+  await page.goto('/#/')
+  const section = (name: string) =>
+    page.locator('section.meal', { has: page.getByRole('heading', { name, exact: true }) })
+
+  // An empty meal can only be copied
+  await section('Dinner').getByRole('button', { name: 'Meal options' }).click()
+  const dinnerMenu = page.getByRole('menu', { name: 'Dinner options' })
+  await expect(dinnerMenu.getByRole('menuitem', { name: 'Copy previous meal' })).toBeFocused()
+  await expect(dinnerMenu.getByRole('menuitem', { name: 'Save as meal' })).toBeDisabled()
+  await expect(dinnerMenu.getByRole('menuitem', { name: 'Clear meal' })).toBeDisabled()
+  await page.keyboard.press('Escape')
+  await expect(dinnerMenu).toHaveCount(0)
+  await expect(section('Dinner').getByRole('button', { name: 'Meal options' })).toBeFocused()
+
+  // Breakfast: arrow down to Clear meal, then confirm
+  const breakfast = section('Breakfast')
+  await expect(breakfast.locator('.entry')).not.toHaveCount(0)
+  await breakfast.getByRole('button', { name: 'Meal options' }).click()
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('ArrowDown')
+  await expect(page.getByRole('menuitem', { name: 'Clear meal' })).toBeFocused()
+  await page.keyboard.press('Enter')
+  await page.getByRole('alertdialog', { name: 'Clear breakfast?' }).getByRole('button', { name: 'Clear meal' }).click()
+  await expect(page.getByRole('status')).toHaveText('Cleared breakfast')
+  await expect(breakfast.locator('.entry')).toHaveCount(0)
 })
 
 test('delete a saved meal through the confirm dialog', async ({ page }) => {
@@ -177,7 +205,7 @@ test('change the daily targets', async ({ page }) => {
   await expect(page.getByRole('status')).toHaveText('Saved')
 
   await page.getByRole('link', { name: 'Log', exact: true }).click()
-  await expect(page.getByText('of 2,100 kcal daily goal')).toBeVisible()
+  await expect(page.getByText('of 2.100 kcal daily goal')).toBeVisible()
 })
 
 test('look back at a week and a month in Stats', async ({ page }) => {

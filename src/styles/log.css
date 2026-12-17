@@ -84,40 +84,65 @@
   background: var(--hero-over);
 }
 
-/* "Log with AI" shortcut under the calories card */
-.ai-shortcut {
+/* "What did you eat?" under the calories card: sends you to Log with AI */
+.ai-quick {
   height: 64px;
-  padding: 0 12px 0 20px;
+  padding: 0 10px 0 18px;
   border-radius: 18px;
   background: var(--pill);
   color: var(--pill-text);
-  text-decoration: none;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  gap: 8px;
 }
-.ai-shortcut-label {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-family: var(--font-display);
-  font-stretch: var(--display-stretch);
-  font-weight: 800;
-  font-size: 20px;
-  letter-spacing: -0.02em;
-}
-.ai-shortcut-label svg {
+.ai-quick > svg {
+  flex-shrink: 0;
   color: var(--sparkle);
 }
-.ai-shortcut-arrow {
+.ai-quick label {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  display: flex;
+}
+.ai-quick input {
+  height: 44px;
+  margin: 0;
+  padding: 0 2px;
+  background: transparent;
+  color: var(--pill-text);
+  font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: -0.02em;
+}
+.ai-quick input::placeholder {
+  color: var(--ai-quick-placeholder);
+  opacity: 1;
+}
+.ai-quick input:focus-visible {
+  box-shadow: none;
+}
+.ai-quick:focus-within {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.ai-quick-camera,
+.ai-quick-send {
   width: 44px;
   height: 44px;
+  flex-shrink: 0;
   border-radius: 12px;
-  background: var(--ai-arrow);
-  color: var(--on-accent);
   display: grid;
   place-items: center;
+}
+.ai-quick-camera {
+  background: var(--ai-quick-button);
+  color: var(--pill-text);
+}
+.ai-quick-send {
+  background: var(--ai-send);
+  color: var(--on-accent);
 }
 
 .macro-grid {
@@ -154,8 +179,13 @@
 }
 
 .meal {
+  position: relative;
   display: flex;
   flex-direction: column;
+}
+/* Its menu floats over the next meal's card */
+.meal-menu-open {
+  z-index: 2;
 }
 .meal-header {
   display: flex;
@@ -202,7 +232,7 @@
   align-items: center;
   margin-top: 8px;
 }
-/* "Save as meal" and "Copy yesterday" */
+/* The meal's "…" */
 .meal-icon-button {
   width: 44px;
   height: 44px;
@@ -211,6 +241,47 @@
   color: var(--text);
   display: grid;
   place-items: center;
+}
+.meal-icon-button[aria-expanded='true'] {
+  background: var(--button-soft-open);
+}
+.meal-menu {
+  position: absolute;
+  right: 16px;
+  top: calc(100% - 8px);
+  width: 232px;
+  border-radius: 16px;
+  background: var(--menu);
+  box-shadow: var(--menu-shadow);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.meal-menu button {
+  height: 48px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--menu-line);
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 500;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.meal-menu button:last-child {
+  border-bottom: none;
+}
+.meal-menu button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.meal-menu button:focus-visible {
+  outline: none;
+  background: var(--card-2);
+}
+.meal-menu .meal-menu-danger {
+  color: var(--danger);
 }
 .add-button {
   height: 44px;

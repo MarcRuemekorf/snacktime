@@ -1,6 +1,6 @@
 import { ChevronLeft, ChevronRight, ScanBarcode, Search, Sparkles, X } from 'lucide-react'
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import AiLogCard from '../components/AiLogCard'
 import AiResult from '../components/AiResult'
 import AmountSheet from '../components/AmountSheet'
@@ -9,7 +9,7 @@ import FoodForm from '../components/FoodForm'
 import { FoodRow, SavedMealRow } from '../components/FoodRows'
 import MealSelect from '../components/MealSelect'
 import { useAddedToast } from '../components/useAddedToast'
-import { useAiLog } from '../components/useAiLog'
+import { type AiStart, useAiLog } from '../components/useAiLog'
 import { useToast } from '../components/useToast'
 import { matchNevo, type NevoMatch } from '../lib/ai'
 import {
@@ -46,7 +46,7 @@ const BarcodeScanner = lazy(() => import('../components/BarcodeScanner'))
  *   4. Search your own library
  *   5. Scan a barcode / search Open Food Facts / create a new food
  *
- * Without a meal in the URL (the diary's "Log with AI" button) you pick one
+ * Without a meal in the URL (the diary's "What did you eat?") you pick one
  * from the meal dropdown before anything can be added.
  */
 export default function AddFood() {
@@ -78,7 +78,19 @@ export default function AddFood() {
   // What you added on this visit ("food:<id>" or "saved:<id>" → how often), for the rows' "Added".
   const [added, setAdded] = useState<Map<string, number>>(new Map())
 
-  const ai = useAiLog({ day, meal, showToast, onAdded: () => navigate(`/${dayQuery}`) })
+  // Sent from the diary's "What did you eat?": ask the AI right away.
+  const location = useLocation()
+  const start = (location.state as { ai?: AiStart } | null)?.ai ?? null
+  const ai = useAiLog({ day, meal, start, showToast, onAdded: () => navigate(`/${dayQuery}`) })
+  const askedFromDiary = useRef(false)
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only once, for what the diary sent
+  useEffect(() => {
+    if (!start || askedFromDiary.current) return
+    askedFromDiary.current = true
+    ai.ask()
+    // Forget it, so going back or reloading doesn't ask again.
+    navigate(location.pathname + location.search, { replace: true, state: null })
+  }, [])
 
   const loadRecents = useCallback(async () => setRecents(meal ? await getRecentFoods(meal) : []), [meal])
 
