@@ -205,7 +205,7 @@ test('change the daily targets', async ({ page }) => {
   await expect(page.getByRole('status')).toHaveText('Saved')
 
   await page.getByRole('link', { name: 'Log', exact: true }).click()
-  await expect(page.getByText('of 2,100 kcal daily goal')).toBeVisible()
+  await expect(page.getByText('of 2.100 kcal daily goal')).toBeVisible()
 })
 
 test('look back at a week and a month in Stats', async ({ page }) => {

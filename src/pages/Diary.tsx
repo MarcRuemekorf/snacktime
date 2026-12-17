@@ -10,7 +10,7 @@ import Sheet from '../components/Sheet'
 import { useToast } from '../components/useToast'
 import { copyMeal, deleteEntries, deleteEntry, getEntries, saveMealFromEntries, updateEntryGrams } from '../lib/api'
 import { addDays, dayTitle, today } from '../lib/dates'
-import { fmt, fmtAmount, parseNumber, scaleMacros, sumMacros, unitOf } from '../lib/nutrition'
+import { fmt, fmtAmount, fmtInput, parseNumber, scaleMacros, sumMacros, unitOf } from '../lib/nutrition'
 import { useProfile } from '../lib/profileContext'
 import { type DiaryEntry, MEAL_LABELS, MEAL_TYPES, type MealType } from '../lib/types'
 
@@ -204,7 +204,7 @@ function EditEntrySheet({
   onClose: () => void
   onChanged: () => void
 }) {
-  const [input, setInput] = useState(String(entry.grams))
+  const [input, setInput] = useState(fmtInput(entry.grams))
   const grams = parseNumber(input)
   const valid = grams > 0
   const preview = scaleMacros(entry, valid ? grams / entry.grams : 0)

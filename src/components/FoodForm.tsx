@@ -2,7 +2,7 @@ import { ChevronLeft, CircleAlert, Info, Plus, ScanText, Sparkles, X } from 'luc
 import { type FormEvent, type ReactNode, useEffect, useId, useState } from 'react'
 import { type LabelValues, type NevoMatch, readLabel } from '../lib/ai'
 import { deleteFood, saveFood } from '../lib/api'
-import { fmt, kcalFromMacros, parseNumber } from '../lib/nutrition'
+import { fmt, fmtInput, kcalFromMacros, parseNumber } from '../lib/nutrition'
 import { useProfile } from '../lib/profileContext'
 import type { BaseUnit, Food, NewFood } from '../lib/types'
 import { SwitchOption } from './AmountSheet'
@@ -59,7 +59,7 @@ export default function FoodForm({
   const existing = initial && 'id' in initial ? initial : undefined
   // A brand-new food has all zeros: show empty fields instead of "0".
   const isBlank = [start.kcal_100g, start.protein_100g, start.carbs_100g, start.fat_100g].every((n) => n === 0)
-  const str = (n: number) => (isBlank && n === 0 ? '' : String(n))
+  const str = (n: number) => (isBlank && n === 0 ? '' : fmtInput(n))
 
   const [name, setName] = useState(start.name)
   const [brand, setBrand] = useState(start.brand ?? '')
@@ -72,7 +72,7 @@ export default function FoodForm({
   // Without units, one empty row shows how they work. Empty rows aren't saved.
   const [units, setUnits] = useState<UnitRow[]>(() =>
     start.units.length
-      ? start.units.map((u, key) => ({ key, name: u.name, amount: String(u.amount) }))
+      ? start.units.map((u, key) => ({ key, name: u.name, amount: fmtInput(u.amount) }))
       : [{ key: 0, name: '', amount: '' }],
   )
   const [error, setError] = useState<string | null>(null)
@@ -94,7 +94,7 @@ export default function FoodForm({
         setFilled(match)
         if (!match) return
         // Only empty fields: what you typed in the meantime stays.
-        const set = (value: number) => (typed: string) => (typed === '' ? String(value) : typed)
+        const set = (value: number) => (typed: string) => (typed === '' ? fmtInput(value) : typed)
         setKcal(set(match.kcal_100g))
         setProtein(set(match.protein_100g))
         setCarbs(set(match.carbs_100g))
@@ -119,10 +119,10 @@ export default function FoodForm({
 
   function apply(values: LabelValues) {
     setBaseUnit(values.base_unit)
-    setKcal(String(values.kcal_100g))
-    setProtein(String(values.protein_100g))
-    setCarbs(String(values.carbs_100g))
-    setFat(String(values.fat_100g))
+    setKcal(fmtInput(values.kcal_100g))
+    setProtein(fmtInput(values.protein_100g))
+    setCarbs(fmtInput(values.carbs_100g))
+    setFat(fmtInput(values.fat_100g))
     // The pack's portion as a unit, unless a unit of that size or name is there already.
     // It takes the place of the empty example row.
     const portion = values.portion
@@ -133,7 +133,7 @@ export default function FoodForm({
         const filled = rows.filter((r) => r.name.trim() || r.amount.trim())
         return [
           ...filled,
-          { key: Math.max(-1, ...rows.map((r) => r.key)) + 1, name: 'Portion', amount: String(portion) },
+          { key: Math.max(-1, ...rows.map((r) => r.key)) + 1, name: 'Portion', amount: fmtInput(portion) },
         ]
       })
     }

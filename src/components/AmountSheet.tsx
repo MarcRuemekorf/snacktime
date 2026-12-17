@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { fmt, fmtAmount, fmtCount, macrosFor, parseNumber } from '../lib/nutrition'
+import { fmt, fmtAmount, fmtCount, fmtInput, macrosFor, parseNumber } from '../lib/nutrition'
 import type { FoodUnit, Macros, NewFood, UnitChoice } from '../lib/types'
 import Sheet from './Sheet'
 
@@ -42,7 +42,7 @@ export default function AmountSheet({
       ? units[0]
       : undefined
   const [unit, setUnit] = useState<FoodUnit | undefined>(startUnit)
-  const [input, setInput] = useState(startUnit ? String(initialUnit?.count ?? 1) : String(initialGrams ?? 100))
+  const [input, setInput] = useState(fmtInput(startUnit ? (initialUnit?.count ?? 1) : (initialGrams ?? 100)))
 
   const typed = parseNumber(input)
   const grams = unit ? typed * unit.amount : typed
@@ -55,8 +55,8 @@ export default function AmountSheet({
     if (next === unit) return
     setUnit(next)
     const amount = valid ? grams : 0
-    if (next) setInput(String(Math.max(0.5, Math.round((amount / next.amount) * 2) / 2) || 1))
-    else setInput(String(Math.round(amount) || 100))
+    if (next) setInput(fmtInput(Math.max(0.5, Math.round((amount / next.amount) * 2) / 2) || 1))
+    else setInput(fmtInput(Math.round(amount) || 100))
   }
 
   // One-tap amounts: ½ to 2 of a unit, or last time, each unit and 100 in grams.
@@ -112,7 +112,7 @@ export default function AmountSheet({
               key={n}
               className={typed === n ? 'active' : ''}
               aria-pressed={typed === n}
-              onClick={() => setInput(String(n))}
+              onClick={() => setInput(fmtInput(n))}
             >
               {unit ? fmtCount(n) : `${fmt(n)} ${base}`}
             </button>
