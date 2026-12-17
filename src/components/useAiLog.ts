@@ -3,6 +3,12 @@ import { type AiItem, AiNotSetUpError, estimateMeal, isFromLibrary } from '../li
 import { addEntries, saveFood } from '../lib/api'
 import type { MealType } from '../lib/types'
 
+/** What you typed or photographed in the diary's "What did you eat?" field. */
+export interface AiStart {
+  text: string
+  photo: File | null
+}
+
 /**
  * "Log with AI": the description and photo, the AI's answer, and adding it all.
  * The text and photo stay when you go from the result back to the card.
@@ -10,16 +16,18 @@ import type { MealType } from '../lib/types'
 export function useAiLog({
   day,
   meal,
+  start,
   showToast,
   onAdded,
 }: {
   day: string
   meal: MealType | null
+  start?: AiStart | null
   showToast: (text: string) => void
   onAdded: () => void
 }) {
-  const [text, setText] = useState('')
-  const [photo, setPhoto] = useState<File | null>(null)
+  const [text, setText] = useState(start?.text ?? '')
+  const [photo, setPhoto] = useState<File | null>(start?.photo ?? null)
   const [busy, setBusy] = useState(false)
   const [items, setItems] = useState<AiItem[] | null>(null) // set = showing the result screen
   const [adjusting, setAdjusting] = useState<number | null>(null) // index of the item being changed

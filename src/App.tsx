@@ -62,7 +62,7 @@ function Screens() {
       <main className={withTabbar ? 'app' : 'app app-no-tabbar'}>
         <Routes>
           <Route path="/" element={<Diary />} />
-          {/* No meal = the diary's "Log with AI" button; you pick one on the page. */}
+          {/* No meal = the diary's "What did you eat?"; you pick one on the page. */}
           <Route path="/add/:meal?" element={<AddFood />} />
           <Route path="/stats" element={<Stats />} />
           <Route path="/meals" element={<SavedMeals />} />

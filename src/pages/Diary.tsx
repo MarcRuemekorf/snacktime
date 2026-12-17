@@ -1,11 +1,14 @@
-import { ArrowRight, Bookmark, ChevronLeft, ChevronRight, History, Plus, Sparkles } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Plus } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import AiQuickLog from '../components/AiQuickLog'
 import { MacroPreview } from '../components/AmountSheet'
+import { useConfirm } from '../components/ConfirmDialog'
 import MacroSummary from '../components/MacroSummary'
+import MealMenu from '../components/MealMenu'
 import Sheet from '../components/Sheet'
 import { useToast } from '../components/useToast'
-import { copyMeal, deleteEntry, getEntries, saveMealFromEntries, updateEntryGrams } from '../lib/api'
+import { copyMeal, deleteEntries, deleteEntry, getEntries, saveMealFromEntries, updateEntryGrams } from '../lib/api'
 import { addDays, dayTitle, today } from '../lib/dates'
 import { fmt, fmtAmount, parseNumber, scaleMacros, sumMacros, unitOf } from '../lib/nutrition'
 import { useProfile } from '../lib/profileContext'
@@ -21,6 +24,7 @@ export default function Diary() {
   const [editing, setEditing] = useState<DiaryEntry | null>(null)
   const [savingMeal, setSavingMeal] = useState<MealType | null>(null)
   const [toast, showToast] = useToast()
+  const [confirmDialog, confirm] = useConfirm()
 
   const load = useCallback(async () => {
     setEntries(await getEntries(day))
@@ -42,6 +46,24 @@ export default function Diary() {
         ? `Copied ${count} item${count > 1 ? 's' : ''} from yesterday`
         : `Nothing logged for ${MEAL_LABELS[meal].toLowerCase()} yesterday`,
     )
+    await load()
+  }
+
+  async function handleClear(meal: MealType) {
+    const items = entries.filter((e) => e.meal === meal)
+    const name = MEAL_LABELS[meal].toLowerCase()
+    const ok = await confirm({
+      title: `Clear ${name}?`,
+      message: `This removes the ${items.length === 1 ? 'item' : `${items.length} items`} you logged for ${name} on this day.`,
+      confirmLabel: 'Clear meal',
+    })
+    if (!ok) return
+    try {
+      await deleteEntries(items.map((e) => e.id))
+      showToast(`Cleared ${name}`)
+    } catch (e) {
+      showToast(`Couldn't clear: ${e instanceof Error ? e.message : e}`)
+    }
     await load()
   }
 
@@ -67,15 +89,7 @@ export default function Diary() {
       {/* Calories and macros stay together; "Log with AI" comes after them */}
       <MacroSummary totals={sumMacros(entries)} profile={profile} />
 
-      <Link className="ai-shortcut" to={day === today() ? '/add' : `/add?day=${day}`}>
-        <span className="ai-shortcut-label">
-          <Sparkles size="1.125rem" />
-          Log with AI
-        </span>
-        <span className="ai-shortcut-arrow" aria-hidden="true">
-          <ArrowRight size="1.125rem" />
-        </span>
-      </Link>
+      <AiQuickLog day={day} />
 
       {!loading &&
         MEAL_TYPES.map((meal) => (
@@ -87,6 +101,7 @@ export default function Diary() {
             onEdit={setEditing}
             onCopyYesterday={() => handleCopyYesterday(meal)}
             onSaveAsMeal={() => setSavingMeal(meal)}
+            onClear={() => handleClear(meal)}
           />
         ))}
 
@@ -113,6 +128,7 @@ export default function Diary() {
         />
       )}
       {toast}
+      {confirmDialog}
     </>
   )
 }
@@ -124,6 +140,7 @@ function MealSection({
   onEdit,
   onCopyYesterday,
   onSaveAsMeal,
+  onClear,
 }: {
   meal: MealType
   day: string
@@ -131,12 +148,15 @@ function MealSection({
   onEdit: (entry: DiaryEntry) => void
   onCopyYesterday: () => void
   onSaveAsMeal: () => void
+  onClear: () => void
 }) {
   const total = sumMacros(entries)
   const addLink = `/add/${meal}?day=${day}`
+  const empty = entries.length === 0
+  const [menuOpen, setMenuOpen] = useState(false)
 
   return (
-    <section className="meal card">
+    <section className={menuOpen ? 'meal card meal-menu-open' : 'meal card'}>
       <header className="meal-header">
         <h2>{MEAL_LABELS[meal]}</h2>
         {entries.length > 0 ? (
@@ -160,27 +180,15 @@ function MealSection({
           <Plus />
           Add
         </Link>
-        {entries.length === 0 ? (
-          <button
-            type="button"
-            className="meal-icon-button"
-            onClick={onCopyYesterday}
-            aria-label="Copy yesterday"
-            title="Copy yesterday"
-          >
-            <History size="1.25rem" />
-          </button>
-        ) : (
-          <button
-            type="button"
-            className="meal-icon-button"
-            onClick={onSaveAsMeal}
-            aria-label="Save as meal"
-            title="Save as meal"
-          >
-            <Bookmark size="1.25rem" />
-          </button>
-        )}
+        <MealMenu
+          label={`${MEAL_LABELS[meal]} options`}
+          onOpenChange={setMenuOpen}
+          items={[
+            { label: 'Copy previous meal', icon: 'copy', onSelect: onCopyYesterday },
+            { label: 'Save as meal', icon: 'save', disabled: empty, onSelect: onSaveAsMeal },
+            { label: 'Clear meal', icon: 'clear', disabled: empty, onSelect: onClear },
+          ]}
+        />
       </div>
     </section>
   )

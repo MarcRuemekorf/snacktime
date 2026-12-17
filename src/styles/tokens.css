@@ -37,8 +37,14 @@
   --accent-text: #1f9d63; /* green text, dark enough for a light card */
   --tab-active: #111111; /* label and icon of the current tab */
   --tabbar-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 8px 28px rgb(0 0 0 / 0.12), 0 2px 6px rgb(0 0 0 / 0.06);
-  --sparkle: #5be28a; /* AI icon on the dark "Log with AI" shortcut */
-  --ai-arrow: var(--accent); /* arrow button of that shortcut */
+  --sparkle: #5be28a; /* AI icon in the dark "What did you eat?" field on the diary */
+  --ai-send: var(--accent); /* its send button */
+  --ai-quick-button: #2a2a2a; /* its camera button */
+  --ai-quick-placeholder: #a3a3a3;
+  --menu: #ffffff; /* a meal's "…" menu */
+  --menu-line: #e4e4e4;
+  --menu-shadow: 0 0 0 1px rgb(0 0 0 / 0.05), 0 16px 40px rgb(0 0 0 / 0.18);
+  --button-soft-open: #d4d4d4; /* the "…" button while its menu is open */
   --button-soft: #e4e4e4; /* "+ Add", Delete */
   --pill: #111111; /* small badges, quick-add buttons, AI shortcut */
   --pill-text: #ffffff;
@@ -90,8 +96,14 @@
     --accent-text: #5be28a;
     --tab-active: #5be28a;
     --tabbar-shadow: 0 0 0 1px rgb(255 255 255 / 0.06), 0 -6px 24px rgb(0 0 0 / 0.55), 0 10px 30px rgb(0 0 0 / 0.6);
-    --sparkle: #2fc98a; /* darker green, visible on the white shortcut */
-    --ai-arrow: var(--hero);
+    --sparkle: #2fc98a; /* darker green, visible on the white field */
+    --ai-send: var(--hero);
+    --ai-quick-button: #ececec;
+    --ai-quick-placeholder: #6b6b6b;
+    --menu: #242424;
+    --menu-line: #333333;
+    --menu-shadow: 0 0 0 1px rgb(255 255 255 / 0.08), 0 16px 40px rgb(0 0 0 / 0.7);
+    --button-soft-open: #3a3a3a;
     --button-soft: #2a2a2a;
     --pill: #ffffff;
     --pill-text: #111111;
