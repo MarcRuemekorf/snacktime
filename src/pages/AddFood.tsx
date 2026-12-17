@@ -22,7 +22,7 @@ import {
   searchMyFoods,
 } from '../lib/api'
 import { today } from '../lib/dates'
-import { fmt, fmtAmount, macrosFor, sumMacros } from '../lib/nutrition'
+import { fmt, fmtAmount, fmtThousands, macrosFor, sumMacros } from '../lib/nutrition'
 import { type BrandFilter, brandKey, lookupBarcode, type ProductSearch, searchProducts } from '../lib/openFoodFacts'
 import {
   type Food,
@@ -61,7 +61,9 @@ export default function AddFood() {
   const [savedMeals, setSavedMeals] = useState<SavedMeal[]>([])
   const [query, setQuery] = useState('')
   const [libraryResults, setLibraryResults] = useState<Food[]>([])
-  const [offResults, setOffResults] = useState<NewFood[] | 'searching' | 'failed' | null>(null)
+  // The pages loaded so far ("Show more" adds the next one to it).
+  const [offResults, setOffResults] = useState<ProductSearch | 'searching' | 'failed' | null>(null)
+  const [loadingMore, setLoadingMore] = useState(false)
   // The last search without a brand filter: its brands stay on screen while you filter.
   const [unfiltered, setUnfiltered] = useState<{ query: string; result: ProductSearch } | null>(null)
   const [brand, setBrand] = useState<BrandFilter | null>(null)
@@ -98,14 +100,14 @@ export default function AddFood() {
     const q = query.trim()
     if (q.length < 3) return setOffResults(null)
     // Back to "All": that search is still here.
-    if (!brand && unfiltered?.query === q) return setOffResults(unfiltered.result.products)
+    if (!brand && unfiltered?.query === q) return setOffResults(unfiltered.result)
     setOffResults('searching')
     const controller = new AbortController()
     const timer = setTimeout(
       () => {
         searchProducts(q, { brand: brand ?? undefined, signal: controller.signal })
           .then((result) => {
-            setOffResults(result.products)
+            setOffResults(result)
             if (!brand) setUnfiltered({ query: q, result })
           })
           .catch((e) => {
@@ -128,6 +130,30 @@ export default function AddFood() {
   function search(text: string) {
     setQuery(text)
     setBrand(null)
+  }
+
+  /** The next page of Open Food Facts results, below the ones already shown. */
+  async function showMore() {
+    if (typeof offResults !== 'object' || !offResults) return
+    const current = offResults
+    setLoadingMore(true)
+    try {
+      const next = await searchProducts(query.trim(), { brand: brand ?? undefined, page: current.page + 1 })
+      const shown = new Set(current.products.map((p) => p.barcode))
+      const result = {
+        ...next,
+        products: [...current.products, ...next.products.filter((p) => !p.barcode || !shown.has(p.barcode))],
+      }
+      // Only if you didn't search for something else meanwhile.
+      setOffResults((now) => (now === current ? result : now))
+      // Kept for "All", so going back there doesn't lose the pages.
+      setUnfiltered((now) => (now?.result === current ? { ...now, result } : now))
+    } catch (e) {
+      console.error(e)
+      showToast('Couldn’t load more from Open Food Facts.')
+    } finally {
+      setLoadingMore(false)
+    }
   }
 
   /** Filter both lists by a brand chip (null = All). */
@@ -313,6 +339,7 @@ export default function AddFood() {
 
   // Brand chips: the brands of your own matching foods and of all Open Food Facts matches.
   const offAll = unfiltered?.query === query.trim() ? unfiltered.result : null
+  const offSearch = typeof offResults === 'object' ? offResults : null
   const brandChips = mergeBrands(libraryResults, offAll?.brands ?? [])
   const shownLibrary = brand
     ? libraryResults.filter((food) => food.brand && brandKey(food.brand) === brand.key)
@@ -472,31 +499,33 @@ export default function AddFood() {
               <div className="rows" aria-busy={offResults === 'searching'}>
                 {offResults === 'searching' && <p className="row-empty">Searching…</p>}
                 {offResults === 'failed' && <p className="row-empty">Couldn’t reach Open Food Facts.</p>}
-                {Array.isArray(offResults) && offResults.length === 0 && (
+                {offSearch && offSearch.products.length === 0 && (
                   <p className="row-empty">No results with nutrition values.</p>
                 )}
-                {Array.isArray(offResults) &&
-                  offResults.map((product, i) => (
-                    <button
-                      type="button"
-                      key={product.barcode ?? i}
-                      className="row"
-                      onClick={() => pickOffProduct(product)}
-                    >
-                      <span className="row-main">
-                        <span className="row-name">{product.name}</span>
-                        <span className="row-sub">{product.brand}</span>
-                      </span>
-                      <span className="row-kcal">
-                        {fmt(product.kcal_100g, 'kcal')}
-                        <small>kcal</small>
-                      </span>
-                      <span className="row-chevron">
-                        <ChevronRight />
-                      </span>
-                    </button>
-                  ))}
+                {offSearch?.products.map((product, i) => (
+                  <button
+                    type="button"
+                    key={product.barcode ?? i}
+                    className="row"
+                    onClick={() => pickOffProduct(product)}
+                  >
+                    <span className="row-main">
+                      <span className="row-name">{product.name}</span>
+                      <span className="row-sub">{product.brand}</span>
+                    </span>
+                    <span className="row-kcal">
+                      {fmt(product.kcal_100g, 'kcal')}
+                      <small>kcal</small>
+                    </span>
+                    <span className="row-chevron">
+                      <ChevronRight />
+                    </span>
+                  </button>
+                ))}
               </div>
+              {offSearch && offSearch.products.length > 0 && (
+                <SearchMore search={offSearch} loading={loadingMore} onMore={showMore} />
+              )}
             </>
           )}
         </>
@@ -589,6 +618,29 @@ export default function AddFood() {
       {toast}
       {addedToast}
     </>
+  )
+}
+
+/**
+ * Below the Open Food Facts results: how many of all matches you see, and the
+ * next page. The total also counts products without nutrition values, which
+ * are never listed, so the last page can end short of it.
+ */
+function SearchMore({ search, loading, onMore }: { search: ProductSearch; loading: boolean; onMore: () => void }) {
+  const shown = search.products.length
+  const total = fmtThousands(search.total)
+  if (!search.more && shown >= search.total) return null
+  return (
+    <div className="search-more">
+      <p className="row-empty" aria-live="polite">
+        {search.more ? `${shown} of ${total} matches shown` : `${shown} of ${total} matches have nutrition values`}
+      </p>
+      {search.more && (
+        <button type="button" className="secondary full" onClick={onMore} disabled={loading}>
+          {loading ? 'Loading…' : 'Show more'}
+        </button>
+      )}
+    </div>
   )
 }
 

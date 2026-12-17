@@ -206,3 +206,26 @@ test('look back at a week and a month in Stats', async ({ page }) => {
   const weeks = page.getByRole('region', { name: 'Average per week' })
   await expect(weeks.getByText('this week')).toBeVisible()
 })
+
+test('page through Open Food Facts results with Show more', async ({ page }) => {
+  // A fake Open Food Facts: 30 matches, of which 28 have nutrition values, on two pages
+  await page.route('https://search.openfoodfacts.org/search?**', (route) => {
+    const pageNumber = Number(new URL(route.request().url()).searchParams.get('page'))
+    const numbers = pageNumber === 1 ? [1, 25] : [26, 30]
+    const hits = []
+    for (let n = numbers[0]; n <= numbers[1]; n++) {
+      const values = n === 3 || n === 27 ? {} : { 'energy-kcal_100g': 600 }
+      hits.push({ code: `87100000000${n}`, product_name: `Pindakaas ${n}`, brands: 'Calvé', nutriments: values })
+    }
+    route.fulfill({ json: { hits, count: 30, page: pageNumber, page_count: 2, facets: {} } })
+  })
+  await page.goto('/#/add/breakfast')
+  await page.getByPlaceholder('Search your foods').fill('pindakaas')
+
+  await expect(page.getByText('24 of 30 matches shown')).toBeVisible()
+  await page.getByRole('button', { name: 'Show more' }).click()
+  await expect(page.getByRole('button', { name: /^Pindakaas 30/ })).toBeVisible()
+  // The last page: the two without values are never listed, and there's nothing more to load
+  await expect(page.getByText('28 of 30 matches have nutrition values')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Show more' })).toHaveCount(0)
+})
