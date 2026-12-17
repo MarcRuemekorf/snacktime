@@ -493,7 +493,7 @@ export default function AddFood() {
           {offResults !== null && (
             <>
               <span className="eyebrow section-label">
-                <span>Open Food Facts</span>
+                <span>More foods</span>
                 <span>per 100 g</span>
               </span>
               <div className="rows" aria-busy={offResults === 'searching'}>

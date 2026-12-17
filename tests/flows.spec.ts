@@ -83,7 +83,7 @@ test('create a food with a unit on its own page, and leave it with Back', async 
   await page.getByLabel('Protein').fill('3,5')
   await page.getByLabel('Carbs').fill('4,7')
   await page.getByLabel('Fat').fill('1,5')
-  await page.getByRole('button', { name: 'Add a unit' }).click()
+  // An empty unit row is there already
   await page.getByLabel('Unit', { exact: true }).fill('Glas')
   await page.getByLabel('Weight').fill('250')
   await page.getByRole('button', { name: 'Save and add to breakfast' }).click()

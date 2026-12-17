@@ -1,7 +1,7 @@
 import { type FormEvent, useEffect, useState } from 'react'
 import { useToast } from '../components/useToast'
 import { updateProfile } from '../lib/api'
-import { fmt, kcalFromMacros, parseNumber } from '../lib/nutrition'
+import { fmtThousands, kcalFromMacros, parseNumber } from '../lib/nutrition'
 import { useProfile } from '../lib/profileContext'
 import { supabase } from '../lib/supabase'
 
@@ -46,7 +46,7 @@ export default function Settings() {
           <TargetField label="Fat" unit="g" value={fat} onChange={setFat} />
         </div>
         <p className="targets-sum">
-          <span className="pill">{fmt(macroKcal, 'kcal')} kcal</span>
+          <span className="pill">{fmtThousands(macroKcal)} kcal</span>
           is what these macros add up to
         </p>
         {error && <p className="small error">{error}</p>}

@@ -69,8 +69,11 @@ export default function FoodForm({
   const [protein, setProtein] = useState(str(start.protein_100g))
   const [carbs, setCarbs] = useState(str(start.carbs_100g))
   const [fat, setFat] = useState(str(start.fat_100g))
+  // Without units, one empty row shows how they work. Empty rows aren't saved.
   const [units, setUnits] = useState<UnitRow[]>(() =>
-    start.units.map((u, key) => ({ key, name: u.name, amount: String(u.amount) })),
+    start.units.length
+      ? start.units.map((u, key) => ({ key, name: u.name, amount: String(u.amount) }))
+      : [{ key: 0, name: '', amount: '' }],
   )
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -121,13 +124,18 @@ export default function FoodForm({
     setCarbs(String(values.carbs_100g))
     setFat(String(values.fat_100g))
     // The pack's portion as a unit, unless a unit of that size or name is there already.
+    // It takes the place of the empty example row.
     const portion = values.portion
     if (portion) {
-      setUnits((rows) =>
-        rows.some((r) => parseNumber(r.amount) === portion || r.name.trim().toLowerCase() === 'portion')
-          ? rows
-          : [...rows, { key: Math.max(-1, ...rows.map((r) => r.key)) + 1, name: 'Portion', amount: String(portion) }],
-      )
+      setUnits((rows) => {
+        if (rows.some((r) => parseNumber(r.amount) === portion || r.name.trim().toLowerCase() === 'portion'))
+          return rows
+        const filled = rows.filter((r) => r.name.trim() || r.amount.trim())
+        return [
+          ...filled,
+          { key: Math.max(-1, ...rows.map((r) => r.key)) + 1, name: 'Portion', amount: String(portion) },
+        ]
+      })
     }
   }
 
@@ -272,45 +280,47 @@ export default function FoodForm({
         )}
 
         <span className="food-form-label">Units</span>
-        {units.length > 0 && (
-          <ul className="unit-rows" id={`${id}-units`}>
-            {units.map((row) => (
-              <li key={row.key}>
-                <label>
-                  Unit
-                  <input
-                    value={row.name}
-                    onChange={(e) => changeUnit(row.key, { name: e.target.value })}
-                    placeholder="e.g. Piece"
-                  />
-                </label>
-                <label>
-                  Weight
-                  <span className="unit-amount">
+        <div className="unit-card">
+          {units.length > 0 && (
+            <ul className="unit-rows" id={`${id}-units`}>
+              {units.map((row) => (
+                <li key={row.key}>
+                  <label>
+                    Unit
                     <input
-                      inputMode="decimal"
-                      value={row.amount}
-                      onChange={(e) => changeUnit(row.key, { amount: e.target.value })}
-                      placeholder="e.g. 120"
+                      value={row.name}
+                      onChange={(e) => changeUnit(row.key, { name: e.target.value })}
+                      placeholder="e.g. Piece"
                     />
-                    <span>{baseUnit}</span>
-                  </span>
-                </label>
-                <button
-                  type="button"
-                  className="unit-remove"
-                  onClick={() => setUnits((rows) => rows.filter((r) => r.key !== row.key))}
-                  aria-label={`Remove unit ${row.name}`.trim()}
-                >
-                  <X size="1rem" />
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-        <p className="small muted">
-          Optional. Lets you log in pieces, slices or bowls instead of {baseUnit === 'ml' ? 'millilitres' : 'grams'}.
-        </p>
+                  </label>
+                  <label>
+                    Weight
+                    <span className="unit-amount">
+                      <input
+                        inputMode="decimal"
+                        value={row.amount}
+                        onChange={(e) => changeUnit(row.key, { amount: e.target.value })}
+                        placeholder="e.g. 120"
+                      />
+                      <span>{baseUnit}</span>
+                    </span>
+                  </label>
+                  <button
+                    type="button"
+                    className="unit-remove"
+                    onClick={() => setUnits((rows) => rows.filter((r) => r.key !== row.key))}
+                    aria-label={`Remove unit ${row.name}`.trim()}
+                  >
+                    <X size="1rem" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="small muted">
+            Optional. Lets you log in pieces, slices or bowls instead of {baseUnit === 'ml' ? 'millilitres' : 'grams'}.
+          </p>
+        </div>
         <button type="button" className="add-unit" onClick={addUnit}>
           <Plus size="1rem" />
           Add a unit

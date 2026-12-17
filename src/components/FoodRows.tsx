@@ -76,7 +76,7 @@ export function SavedMealRow({
               'Added'
             ) : (
               <>
-                <Bookmark size="0.625rem" />
+                <Bookmark size="0.625rem" fill="currentColor" />
                 Saved meal
               </>
             )}

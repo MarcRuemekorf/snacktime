@@ -141,7 +141,7 @@
   letter-spacing: -0.05em;
 }
 .kcal-field input::placeholder {
-  color: var(--hero-muted);
+  color: var(--hero-placeholder-faint);
 }
 .food-form .kcal-field input:focus-visible,
 .food-form .macro-fields input:focus-visible {
@@ -184,13 +184,22 @@
   }
 }
 
-/* Units: one row per unit, in a card */
-.unit-rows {
-  list-style: none;
-  margin: 0;
+/* Units: one row per unit and what they're for, in a card */
+.unit-card {
   padding: 12px;
   border-radius: 18px;
   background: var(--card);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.unit-card p {
+  margin: 0;
+}
+.unit-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
   gap: 10px;

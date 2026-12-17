@@ -5,6 +5,10 @@
   background: var(--hero-badge);
   color: var(--hero-badge-text);
 }
+/* Tighter than the diary's card: no gap between its lines */
+.stats-hero {
+  gap: 0;
+}
 .stats-average {
   font-size: 76px;
 }

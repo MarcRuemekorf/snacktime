@@ -133,7 +133,7 @@ function Average({ period, stats, goal }: { period: Period; stats: PeriodStats; 
       ? `Right on your ${fmtThousands(goal)} kcal goal`
       : `${fmtThousands(Math.abs(difference))} ${difference > 0 ? 'over' : 'under'} your ${fmtThousands(goal)} kcal goal`
   return (
-    <section className="hero">
+    <section className="hero stats-hero">
       <div className="hero-top">
         <span className="hero-label">Average per day</span>
         {stats.counted > 0 && (

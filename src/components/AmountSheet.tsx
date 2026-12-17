@@ -104,7 +104,8 @@ export default function AmountSheet({
       </label>
 
       <div className="field-group">
-        <div className="segmented">
+        {/* biome-ignore lint/a11y/useSemanticElements: a fieldset can't be a grid of segments like this */}
+        <div className="segmented" role="group" aria-label="Quick amounts">
           {quickAmounts.map((n) => (
             <button
               type="button"
