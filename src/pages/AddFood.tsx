@@ -8,19 +8,21 @@ import BrandChips, { type BrandChip } from '../components/BrandChips'
 import FoodForm from '../components/FoodForm'
 import { FoodRow, SavedMealRow } from '../components/FoodRows'
 import MealSelect from '../components/MealSelect'
+import { useAddedToast } from '../components/useAddedToast'
 import { useAiLog } from '../components/useAiLog'
 import { useToast } from '../components/useToast'
 import { matchNevo, type NevoMatch } from '../lib/ai'
 import {
   addEntry,
   addSavedMealToDiary,
+  deleteEntries,
   findFoodByBarcode,
   getRecentFoods,
   getSavedMeals,
   searchMyFoods,
 } from '../lib/api'
 import { today } from '../lib/dates'
-import { fmt, fmtAmount } from '../lib/nutrition'
+import { fmt, fmtAmount, macrosFor, sumMacros } from '../lib/nutrition'
 import { type BrandFilter, brandKey, lookupBarcode, type ProductSearch, searchProducts } from '../lib/openFoodFacts'
 import {
   type Food,
@@ -70,6 +72,9 @@ export default function AddFood() {
   const [form, setForm] = useState<FormState | null>(null)
   const [scanning, setScanning] = useState(false)
   const [toast, showToast] = useToast()
+  const [addedToast, showAdded] = useAddedToast()
+  // What you added on this visit ("food:<id>" or "saved:<id>" → how often), for the rows' "Added".
+  const [added, setAdded] = useState<Map<string, number>>(new Map())
 
   const ai = useAiLog({ day, meal, showToast, onAdded: () => navigate(`/${dayQuery}`) })
 
@@ -135,15 +140,54 @@ export default function AddFood() {
 
   /** Switch meals in place: replace, so Back still goes straight to the diary. */
   function changeMeal(newMeal: MealType) {
+    setAdded(new Map())
     navigate(`/add/${newMeal}${dayQuery}`, { replace: true })
   }
 
   async function add(food: Food, grams: number, unit: UnitChoice = null) {
     if (!meal) return
-    await addEntry({ day, meal, food, grams, unit })
+    const ids = await addEntry({ day, meal, food, grams, unit })
     setSelected(null)
-    showToast(`Added ${fmtAmount(grams, food.base_unit, unit)} ${food.name}`)
+    const key = `food:${food.id}`
+    countAdded(key, 1)
+    const kcal = fmt(macrosFor(food, grams).kcal, 'kcal')
+    showAdded({
+      title: `Added to ${mealLabel}`,
+      detail: `${food.name} · ${fmtAmount(grams, food.base_unit, unit)} · ${kcal} kcal`,
+      undo: () => undo(ids, key, food.name),
+    })
     loadRecents()
+  }
+
+  async function addSavedMeal(saved: SavedMeal) {
+    if (!meal) return
+    const ids = await addSavedMealToDiary(saved, day, meal)
+    const key = `saved:${saved.id}`
+    countAdded(key, 1)
+    const kcal = fmt(sumMacros(saved.items.map((i) => macrosFor(i.food, i.grams))).kcal, 'kcal')
+    const items = `${saved.items.length} item${saved.items.length === 1 ? '' : 's'}`
+    showAdded({
+      title: `Added to ${mealLabel}`,
+      detail: `${saved.name} · ${items} · ${kcal} kcal`,
+      undo: () => undo(ids, key, saved.name),
+    })
+    loadRecents()
+  }
+
+  /** Undo on the "Added" toast: remove exactly the entries that add created. */
+  async function undo(ids: string[], key: string, name: string) {
+    try {
+      await deleteEntries(ids)
+      countAdded(key, -1)
+      showToast(`Removed ${name}`)
+      loadRecents()
+    } catch (e) {
+      showToast(`Couldn’t undo: ${e instanceof Error ? e.message : e}`)
+    }
+  }
+
+  function countAdded(key: string, change: number) {
+    setAdded((current) => new Map(current).set(key, Math.max(0, (current.get(key) ?? 0) + change)))
   }
 
   // ------------------------------------------------------------ the food form, as a page
@@ -216,13 +260,6 @@ export default function AddFood() {
     showToast(`Deleted ${food.name}`)
     loadRecents()
     getSavedMeals().then(setSavedMeals).catch(console.error)
-  }
-
-  async function addSavedMeal(saved: SavedMeal) {
-    if (!meal) return
-    await addSavedMealToDiary(saved, day, meal)
-    showToast(`Added "${saved.name}"`)
-    loadRecents()
   }
 
   /** Barcode → your library first → then Open Food Facts → else empty form. */
@@ -416,6 +453,7 @@ export default function AddFood() {
                       grams={grams}
                       unit={unit}
                       lastTime={lastTime}
+                      added={Boolean(added.get(`food:${food.id}`))}
                       onOpen={() => setSelected(lastTime ? { food, grams, unit } : { food })}
                       onQuickAdd={meal ? () => add(food, grams, unit) : undefined}
                     />
@@ -469,7 +507,12 @@ export default function AddFood() {
           <span className="eyebrow section-label">Recent for {mealLabel}</span>
           <div className="rows">
             {mealsForThisMeal.map((saved) => (
-              <SavedMealRow key={saved.id} saved={saved} onAdd={() => addSavedMeal(saved)} />
+              <SavedMealRow
+                key={saved.id}
+                saved={saved}
+                added={Boolean(added.get(`saved:${saved.id}`))}
+                onAdd={() => addSavedMeal(saved)}
+              />
             ))}
             {recents.length === 0 && mealsForThisMeal.length === 0 && (
               <p className="row-empty">Foods you add to this meal show up here.</p>
@@ -480,6 +523,7 @@ export default function AddFood() {
                 food={food}
                 grams={lastGrams}
                 unit={lastUnit}
+                added={Boolean(added.get(`food:${food.id}`))}
                 onOpen={() => setSelected({ food, grams: lastGrams, unit: lastUnit })}
                 onQuickAdd={() => add(food, lastGrams, lastUnit)}
               />
@@ -491,7 +535,12 @@ export default function AddFood() {
               <span className="eyebrow section-label">Other saved meals</span>
               <div className="rows">
                 {otherSavedMeals.map((saved) => (
-                  <SavedMealRow key={saved.id} saved={saved} onAdd={() => addSavedMeal(saved)} />
+                  <SavedMealRow
+                    key={saved.id}
+                    saved={saved}
+                    added={Boolean(added.get(`saved:${saved.id}`))}
+                    onAdd={() => addSavedMeal(saved)}
+                  />
                 ))}
               </div>
             </>
@@ -538,6 +587,7 @@ export default function AddFood() {
         />
       )}
       {toast}
+      {addedToast}
     </>
   )
 }

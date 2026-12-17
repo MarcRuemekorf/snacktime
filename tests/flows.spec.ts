@@ -16,10 +16,32 @@ test('log a recent food with a custom amount', async ({ page }) => {
   await expect(grams).toBeFocused()
   await grams.fill('100')
   await sheet.getByRole('button', { name: 'Add to breakfast' }).click()
-  await expect(page.getByRole('status')).toHaveText('Added 100 g Havermout')
+  await expect(page.getByRole('status')).toContainText('Added to breakfast')
+  await expect(page.getByRole('status')).toContainText('Havermout · 100 g · 372 kcal')
 
   await page.getByRole('link', { name: 'Back to diary' }).click()
   await expect(breakfast.getByText('· 100 g')).toBeVisible()
+})
+
+test('quick-add a recent food, see it marked as added, and undo it', async ({ page }) => {
+  await page.goto('/#/add/breakfast')
+  await page.getByRole('button', { name: 'Add 250 g Skyr naturel' }).click()
+
+  const toast = page.getByRole('status')
+  await expect(toast).toContainText('Added to breakfast')
+  await expect(toast).toContainText('Skyr naturel · 250 g · 158 kcal')
+  // The row says so, and its check adds another
+  const again = page.getByRole('button', { name: '250 g Skyr naturel added. Add another' })
+  await expect(again).toBeVisible()
+
+  await toast.getByRole('button', { name: 'Undo' }).click()
+  await expect(page.getByRole('status')).toHaveText('Removed Skyr naturel')
+  await expect(page.getByRole('button', { name: 'Add 250 g Skyr naturel' })).toBeVisible()
+
+  // Only the original entry is left in the diary
+  await page.getByRole('link', { name: 'Back to diary' }).click()
+  const breakfast = page.locator('section.meal', { has: page.getByRole('heading', { name: 'Breakfast' }) })
+  await expect(breakfast.getByText(/^Skyr naturel/)).toHaveCount(1)
 })
 
 test('log a food in its own unit, which it remembers for next time', async ({ page }) => {
@@ -38,7 +60,7 @@ test('log a food in its own unit, which it remembers for next time', async ({ pa
   await sheet.getByRole('button', { name: '1½' }).click()
   await expect(sheet.getByText('= 180 g', { exact: true })).toBeVisible()
   await sheet.getByRole('button', { name: 'Add to breakfast' }).click()
-  await expect(page.getByRole('status')).toHaveText('Added 1½ × piece Banaan')
+  await expect(page.getByRole('status')).toContainText('Banaan · 1½ × piece')
 
   await page.getByRole('link', { name: 'Back to diary' }).click()
   await expect(breakfast.getByText('· 1½ × piece')).toBeVisible()
