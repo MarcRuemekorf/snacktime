@@ -137,6 +137,7 @@ p {
 
 .app {
   max-width: 560px;
+  min-height: 100dvh;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -192,7 +193,7 @@ p {
   font-size: 46px;
   letter-spacing: -0.04em;
   line-height: 1;
-  margin: 12px 0 10px;
+  margin: 0 0 10px;
 }
 
 .tabbar {
@@ -357,26 +358,26 @@ label {
   gap: 0 10px;
 }
 
+/* The quick amounts in the amount sheet: a .switch, a little taller to tap */
 .segmented {
   display: grid;
   grid-auto-columns: minmax(0, 1fr);
   grid-auto-flow: column;
-  gap: 6px;
-  padding: 6px;
-  border-radius: 16px;
-  background: var(--segment-track);
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--switch-track);
 }
 .segmented button {
   height: 44px;
-  border-radius: 11px;
-  background: var(--segment);
-  color: var(--ink);
-  font-weight: 600;
+  border-radius: 10px;
+  color: var(--muted);
+  font-weight: 700;
   font-size: 14px;
 }
 .segmented button.active {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--switch-on);
+  color: var(--tab-active);
 }
 /* A choice between a few options, such as "Grams | Bowl" or "100 g | 100 ml" */
 .switch {

@@ -50,7 +50,7 @@
 .scanner-frame {
   position: relative;
   flex: 1;
-  margin: 0 40px;
+  margin: 68px 40px 0;
   max-height: 200px;
   border-radius: 20px;
   box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.35);

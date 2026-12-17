@@ -40,7 +40,7 @@
   line-height: 1.1;
 }
 .ai-card textarea::placeholder {
-  color: var(--hero-muted);
+  color: var(--hero-placeholder);
   opacity: 1;
 }
 .ai-card-actions {
@@ -159,6 +159,14 @@
 .row-guessed {
   box-shadow: inset 0 0 0 1.5px var(--accent);
 }
+/* Add and Edit at the bottom of the screen, however short the list */
+.ai-result-actions {
+  margin-top: auto;
+  padding-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
 .ai-guessed {
   color: var(--accent-text);
   font-weight: 600;
@@ -167,6 +175,9 @@
 .search-row {
   display: flex;
   gap: 8px;
+}
+.ai-card + .search-row {
+  margin-top: 8px;
 }
 .search-field {
   flex: 1;

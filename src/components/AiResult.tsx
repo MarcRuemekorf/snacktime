@@ -79,12 +79,14 @@ export default function AiResult({
         ))}
       </div>
 
-      <button type="button" className="primary full" disabled={!canAdd || busy || items.length === 0} onClick={onAdd}>
-        {busy ? 'Adding…' : addLabel}
-      </button>
-      <button type="button" className="hint-link" onClick={onEdit}>
-        Not right? <span>Edit the description</span>
-      </button>
+      <div className="ai-result-actions">
+        <button type="button" className="primary" disabled={!canAdd || busy || items.length === 0} onClick={onAdd}>
+          {busy ? 'Adding…' : addLabel}
+        </button>
+        <button type="button" className="hint-link" onClick={onEdit}>
+          Not right? <span>Edit the description</span>
+        </button>
+      </div>
     </>
   )
 }

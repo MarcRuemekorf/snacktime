@@ -26,9 +26,8 @@ export default function Login() {
     <div className="login-screen">
       <div className="login-card">
         <h1 className="wordmark">
-          Snack
-          <br />
-          time<span>.</span>
+          <BrandMark />
+          snacktime
         </h1>
         <form className="login" onSubmit={handleSubmit}>
           <label>
@@ -58,5 +57,14 @@ export default function Login() {
         </form>
       </div>
     </div>
+  )
+}
+
+/** The app icon's three bars, cut out of a black tile so the card shows through. */
+function BrandMark() {
+  return (
+    <svg viewBox="0 0 200 200" aria-hidden="true" fillRule="evenodd">
+      <path d="M50 0H150A50 50 0 0 1 200 50V150A50 50 0 0 1 150 200H50A50 50 0 0 1 0 150V50A50 50 0 0 1 50 0ZM91.75 52.75H141.25A12.75 12.75 0 0 1 141.25 78.25H91.75A12.75 12.75 0 0 1 91.75 52.75ZM58.75 87.25H141.25A12.75 12.75 0 0 1 141.25 112.75H58.75A12.75 12.75 0 0 1 58.75 87.25ZM58.75 121.75H108.25A12.75 12.75 0 0 1 108.25 147.25H58.75A12.75 12.75 0 0 1 58.75 121.75Z" />
+    </svg>
   )
 }
