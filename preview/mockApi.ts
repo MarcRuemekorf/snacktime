@@ -92,7 +92,9 @@ export const updateProfile = async (_id: string, patch: Partial<Omit<Profile, 'i
 
 export const getEntries = async (day: string) => entries.filter((e) => e.day === day)
 export const addEntries = async (list: NewEntry[]) => {
-  entries = [...entries, ...list.map(entry)]
+  const added = list.map(entry)
+  entries = [...entries, ...added]
+  return added.map((e) => e.id)
 }
 export const addEntry = async (one: NewEntry) => addEntries([one])
 export const updateEntryGrams = async (old: DiaryEntry, grams: number) => {
@@ -102,6 +104,9 @@ export const updateEntryGrams = async (old: DiaryEntry, grams: number) => {
 }
 export const deleteEntry = async (id: string) => {
   entries = entries.filter((e) => e.id !== id)
+}
+export const deleteEntries = async (ids: string[]) => {
+  entries = entries.filter((e) => !ids.includes(e.id))
 }
 export const copyMeal = async () => 0
 

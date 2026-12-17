@@ -1,4 +1,4 @@
-import { ArrowRight, ChevronLeft, ChevronRight, Plus, Sparkles } from 'lucide-react'
+import { ArrowRight, Bookmark, ChevronLeft, ChevronRight, History, Plus, Sparkles } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { MacroPreview } from '../components/AmountSheet'
@@ -64,6 +64,7 @@ export default function Diary() {
         </button>
       </header>
 
+      {/* Calories and macros stay together; "Log with AI" comes after them */}
       <MacroSummary totals={sumMacros(entries)} profile={profile} />
 
       <Link className="ai-shortcut" to={day === today() ? '/add' : `/add?day=${day}`}>
@@ -160,12 +161,24 @@ function MealSection({
           Add
         </Link>
         {entries.length === 0 ? (
-          <button type="button" className="link" onClick={onCopyYesterday}>
-            Copy yesterday
+          <button
+            type="button"
+            className="meal-icon-button"
+            onClick={onCopyYesterday}
+            aria-label="Copy yesterday"
+            title="Copy yesterday"
+          >
+            <History size="1.25rem" />
           </button>
         ) : (
-          <button type="button" className="link" onClick={onSaveAsMeal}>
-            Save as meal
+          <button
+            type="button"
+            className="meal-icon-button"
+            onClick={onSaveAsMeal}
+            aria-label="Save as meal"
+            title="Save as meal"
+          >
+            <Bookmark size="1.25rem" />
           </button>
         )}
       </div>

@@ -38,6 +38,8 @@
   --button-soft: #e4e4e4; /* "+ Add", Delete */
   --pill: #111111; /* small badges, quick-add buttons, AI shortcut */
   --pill-text: #ffffff;
+  --toast-button: #e4e4e4; /* Undo on the "Added" toast, the same in both modes */
+  --toast-button-text: #111111;
   --segment-track: #f1f1f1;
   --segment: #ffffff;
   --switch-track: #ececec; /* "Grams | Bowl", "100 g | 100 ml" */

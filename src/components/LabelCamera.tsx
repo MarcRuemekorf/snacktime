@@ -98,7 +98,7 @@ export default function LabelCamera({ onCapture, onClose }: { onCapture: (photo:
         </h1>
       </div>
 
-      <div className="label-frame" aria-hidden="true">
+      <div className="label-frame corner-frame" aria-hidden="true">
         <span />
         <span />
         <span />

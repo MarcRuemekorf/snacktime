@@ -42,8 +42,11 @@ export interface NewEntry {
   unit?: UnitChoice
 }
 
-/** Log one or more foods. Macros are calculated here and stored as a snapshot. */
-export async function addEntries(entries: NewEntry[]): Promise<void> {
+/**
+ * Log one or more foods. Macros are calculated here and stored as a snapshot.
+ * Returns the new entries' ids, so "Undo" can remove exactly those.
+ */
+export async function addEntries(entries: NewEntry[]): Promise<string[]> {
   const rows = entries.map(({ day, meal, food, grams, unit }) => ({
     day,
     meal,
@@ -55,10 +58,11 @@ export async function addEntries(entries: NewEntry[]): Promise<void> {
     food_name: food.brand ? `${food.name} (${food.brand})` : food.name,
     ...macrosFor(food, grams),
   }))
-  unwrap(await supabase.from('diary_entries').insert(rows))
+  const added: { id: string }[] = unwrap(await supabase.from('diary_entries').insert(rows).select('id'))
+  return added.map((row) => row.id)
 }
 
-export async function addEntry(entry: NewEntry): Promise<void> {
+export async function addEntry(entry: NewEntry): Promise<string[]> {
   return addEntries([entry])
 }
 
@@ -75,6 +79,10 @@ export async function updateEntryGrams(entry: DiaryEntry, grams: number): Promis
 
 export async function deleteEntry(id: string): Promise<void> {
   unwrap(await supabase.from('diary_entries').delete().eq('id', id))
+}
+
+export async function deleteEntries(ids: string[]): Promise<void> {
+  unwrap(await supabase.from('diary_entries').delete().in('id', ids))
 }
 
 /** Copy all entries of one meal to another day (e.g. "same breakfast as yesterday"). */
@@ -191,6 +199,6 @@ export async function deleteSavedMeal(id: string): Promise<void> {
   unwrap(await supabase.from('saved_meals').delete().eq('id', id))
 }
 
-export async function addSavedMealToDiary(saved: SavedMeal, day: string, meal: MealType): Promise<void> {
-  await addEntries(saved.items.map((item) => ({ day, meal, food: item.food, grams: item.grams })))
+export async function addSavedMealToDiary(saved: SavedMeal, day: string, meal: MealType): Promise<string[]> {
+  return addEntries(saved.items.map((item) => ({ day, meal, food: item.food, grams: item.grams })))
 }

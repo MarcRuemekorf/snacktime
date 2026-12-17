@@ -20,3 +20,60 @@
   background: var(--success);
   color: var(--on-success);
 }
+
+/* "Added to breakfast" with Undo (useAddedToast). Inverted like --pill:
+   black in light mode, white in dark mode. */
+.added-toast {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: calc(env(safe-area-inset-bottom) + 20px);
+  max-width: 528px;
+  margin: 0 auto;
+  min-height: 60px;
+  padding: 8px 8px 8px 12px;
+  border-radius: 16px;
+  background: var(--pill);
+  color: var(--pill-text);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  z-index: 30;
+  animation: slide-up 0.2s ease;
+}
+.added-toast-check {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  display: grid;
+  place-items: center;
+}
+.added-toast-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.added-toast-text strong {
+  font-size: 15px;
+}
+.added-toast-text span {
+  font-size: 12px;
+  opacity: 0.65;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.added-toast button {
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  background: var(--toast-button);
+  color: var(--toast-button-text);
+  font-weight: 700;
+  font-size: 14px;
+}
