@@ -51,16 +51,15 @@
   position: relative;
   flex: 1;
   margin: 0 40px;
-  max-height: 220px;
-  border: 3px solid rgb(255 255 255 / 0.85);
+  max-height: 200px;
   border-radius: 20px;
   box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.35);
 }
 .scanner-frame::after {
   content: '';
   position: absolute;
-  left: 20px;
-  right: 20px;
+  left: 24px;
+  right: 24px;
   top: 50%;
   height: 3px;
   border-radius: 999px;
@@ -116,7 +115,7 @@
 
 /* ------------------------------------------------------------------ label camera */
 
-/* A tall frame for a nutrition table, marked by its four green corners */
+/* A tall frame for a nutrition table */
 .label-frame {
   position: relative;
   flex: 1;
@@ -125,36 +124,7 @@
   border-radius: 20px;
   box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.35);
 }
-.label-frame span {
-  position: absolute;
-  width: 40px;
-  height: 40px;
-  border: 0 solid var(--accent);
-}
-.label-frame span:nth-child(1) {
-  top: 0;
-  left: 0;
-  border-width: 6px 0 0 6px;
-  border-top-left-radius: 20px;
-}
-.label-frame span:nth-child(2) {
-  top: 0;
-  right: 0;
-  border-width: 6px 6px 0 0;
-  border-top-right-radius: 20px;
-}
-.label-frame span:nth-child(3) {
-  bottom: 0;
-  right: 0;
-  border-width: 0 6px 6px 0;
-  border-bottom-right-radius: 20px;
-}
-.label-frame span:nth-child(4) {
-  bottom: 0;
-  left: 0;
-  border-width: 0 0 6px 6px;
-  border-bottom-left-radius: 20px;
-}
+
 .label-camera .scanner-hint {
   margin-top: 20px;
 }
@@ -184,4 +154,38 @@
   height: 100%;
   border-radius: 999px;
   background: var(--hero);
+}
+
+/* ------------------------------------------------------------------ frame corners */
+
+/* Both camera frames are marked by four green corners (four empty spans). */
+.corner-frame span {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  border: 0 solid var(--accent);
+}
+.corner-frame span:nth-child(1) {
+  top: 0;
+  left: 0;
+  border-width: 6px 0 0 6px;
+  border-top-left-radius: 20px;
+}
+.corner-frame span:nth-child(2) {
+  top: 0;
+  right: 0;
+  border-width: 6px 6px 0 0;
+  border-top-right-radius: 20px;
+}
+.corner-frame span:nth-child(3) {
+  bottom: 0;
+  right: 0;
+  border-width: 0 6px 6px 0;
+  border-bottom-right-radius: 20px;
+}
+.corner-frame span:nth-child(4) {
+  bottom: 0;
+  left: 0;
+  border-width: 0 0 6px 6px;
+  border-bottom-left-radius: 20px;
 }

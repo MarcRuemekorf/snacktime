@@ -1,5 +1,5 @@
 import { BarcodeDetector, prepareZXingModule } from 'barcode-detector/ponyfill'
-import { X } from 'lucide-react'
+import { ChevronLeft } from 'lucide-react'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 // Bundle the scanner engine with the app instead of loading it from a CDN,
 // so it's cached by the PWA and works on a flaky connection.
@@ -112,7 +112,7 @@ export default function BarcodeScanner({
       <div className="scanner-top">
         <header>
           <button type="button" className="icon-button" onClick={onClose} aria-label="Close scanner">
-            <X />
+            <ChevronLeft size="1.125rem" />
           </button>
           <MealSelect value={meal} onChange={onMealChange} />
         </header>
@@ -122,7 +122,12 @@ export default function BarcodeScanner({
         </h1>
       </div>
 
-      <div className="scanner-frame" />
+      <div className="scanner-frame corner-frame" aria-hidden="true">
+        <span />
+        <span />
+        <span />
+        <span />
+      </div>
       <p className="scanner-hint">{error ?? 'Point the camera at the barcode'}</p>
 
       <section className="scanner-bottom">
