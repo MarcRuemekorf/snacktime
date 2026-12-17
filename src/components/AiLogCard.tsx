@@ -96,7 +96,7 @@ export default function AiLogCard({
   )
 }
 
-function PhotoInput({
+export function PhotoInput({
   ref,
   capture,
   onPick,
