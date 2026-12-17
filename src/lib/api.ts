@@ -2,6 +2,7 @@
 // never talk to Supabase directly. Row Level Security (see schema.sql)
 // makes sure every query only sees the signed-in user's own diary.
 
+import { today } from './dates'
 import { macrosFor, scaleMacros, unitOf } from './nutrition'
 import { supabase } from './supabase'
 import type { DiaryEntry, Food, MealType, NewFood, Profile, RecentFood, SavedMeal, UnitChoice } from './types'
@@ -201,4 +202,19 @@ export async function deleteSavedMeal(id: string): Promise<void> {
 
 export async function addSavedMealToDiary(saved: SavedMeal, day: string, meal: MealType): Promise<string[]> {
   return addEntries(saved.items.map((item) => ({ day, meal, food: item.food, grams: item.grams })))
+}
+
+// ---------------------------------------------------------------- stats
+
+/** Every entry from `from` to `to` (both included), for the Stats screen. */
+export async function getEntriesBetween(from: string, to: string): Promise<DiaryEntry[]> {
+  return unwrap(await supabase.from('diary_entries').select('*').gte('day', from).lte('day', to).order('day'))
+}
+
+/** Days in a row with something logged: up to today (or yesterday, while today is empty), and the best ever. */
+export async function getLoggingStreak(): Promise<{ current: number; best: number }> {
+  const rows: { current_days: number; best_days: number }[] = unwrap(
+    await supabase.rpc('logging_streak', { p_today: today() }),
+  )
+  return { current: rows[0]?.current_days ?? 0, best: rows[0]?.best_days ?? 0 }
 }
