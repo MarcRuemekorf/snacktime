@@ -3,19 +3,20 @@ import type { Macros, Profile } from '../lib/types'
 
 /** Today's totals vs targets. Calories lead; the three macros sit underneath. */
 export default function MacroSummary({ totals, profile }: { totals: Macros; profile: Profile }) {
-  const left = profile.target_kcal - totals.kcal
+  // Rounded like the number on screen, so "0" always reads "Goal reached"
+  const left = profile.target_kcal - Math.round(totals.kcal)
   const over = left < 0
 
   return (
     <>
       <section className={`hero ${over ? 'over' : ''}`}>
         <div className="hero-top">
-          <span className="hero-label">{over ? 'Calories over' : 'Calories left'}</span>
+          <span className="hero-label">{over ? 'Calories over' : left === 0 ? 'Goal reached' : 'Calories left'}</span>
           <span className="pill pill-ink">{fmtThousands(totals.kcal)} eaten</span>
         </div>
         <span className="display hero-number">{fmtThousands(Math.abs(left))}</span>
         <span className="hero-sub">of {fmtThousands(profile.target_kcal)} kcal daily goal</span>
-        <Bar value={totals.kcal} target={profile.target_kcal} className="bar-hero" />
+        <Bar value={Math.round(totals.kcal)} target={profile.target_kcal} className="bar-hero" />
       </section>
 
       <section className="macro-grid">
@@ -41,11 +42,19 @@ export function MacroCard({ label, value, target }: { label: string; value: numb
 }
 
 function Bar({ value, target, className = '' }: { value: number; target: number; className?: string }) {
-  const percent = target > 0 ? Math.min(100, (value / target) * 100) : 0
-  const over = value > target
+  if (target > 0 && value > target) {
+    // The fill shows the target's share of what was eaten; the end piece is the extra
+    return (
+      <div className={`bar over ${className}`}>
+        <div className="bar-fill" style={{ width: `${(target / value) * 100}%` }} />
+        <div className="bar-end" />
+      </div>
+    )
+  }
+  const percent = target > 0 ? (value / target) * 100 : 0
   return (
     <div className={`bar ${className}`}>
-      <div className={`bar-fill ${over ? 'bar-over' : ''}`} style={{ width: `${percent}%` }} />
+      <div className="bar-fill" style={{ width: `${percent}%` }} />
     </div>
   )
 }
