@@ -176,6 +176,34 @@ test('clear a meal from its menu, which works by keyboard too', async ({ page })
   await expect(breakfast.locator('.entry')).toHaveCount(0)
 })
 
+test('see which foods a macro came from, per food across meals', async ({ page }) => {
+  await page.goto('/#/')
+  const protein = page.getByRole('button', { name: /^Protein/ })
+  await protein.click()
+
+  const sheet = page.getByRole('dialog', { name: "Today's sources" })
+  await expect(sheet.getByRole('radio', { name: 'Protein' })).toBeChecked()
+  const rows = sheet.getByRole('listitem')
+  await expect(rows.first()).toContainText('Skyr naturel')
+  await expect(rows.first()).toContainText('72%')
+  // Banaan was eaten twice: one row, both meals
+  await expect(rows.filter({ hasText: 'Banaan' })).toContainText('Breakfast, lunch')
+
+  // Calories rank the foods differently
+  await sheet.getByRole('radio', { name: 'Kcal' }).click()
+  await expect(rows.first()).toContainText('Havermout')
+  await expect(rows.first()).toContainText('223 kcal')
+
+  await page.keyboard.press('Escape')
+  await expect(sheet).toBeHidden()
+  await expect(protein).toBeFocused()
+
+  // On another day the title doesn't say "today"
+  await page.getByRole('button', { name: 'Previous day' }).click()
+  await page.getByRole('button', { name: /^Calories/ }).click()
+  await expect(page.getByRole('dialog', { name: 'Sources' })).toContainText('Yesterday')
+})
+
 test('delete a saved meal through the confirm dialog', async ({ page }) => {
   await page.goto('/#/')
   await page.getByRole('link', { name: 'Meals' }).click()

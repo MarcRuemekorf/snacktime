@@ -4,6 +4,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import AiQuickLog from '../components/AiQuickLog'
 import { MacroPreview } from '../components/AmountSheet'
 import { useConfirm } from '../components/ConfirmDialog'
+import MacroSources, { type Nutrient } from '../components/MacroSources'
 import MacroSummary from '../components/MacroSummary'
 import MealMenu from '../components/MealMenu'
 import Sheet from '../components/Sheet'
@@ -23,6 +24,7 @@ export default function Diary() {
   const [loading, setLoading] = useState(true)
   const [editing, setEditing] = useState<DiaryEntry | null>(null)
   const [savingMeal, setSavingMeal] = useState<MealType | null>(null)
+  const [sources, setSources] = useState<Nutrient | null>(null)
   const [toast, showToast] = useToast()
   const [confirmDialog, confirm] = useConfirm()
 
@@ -87,7 +89,7 @@ export default function Diary() {
       </header>
 
       {/* Calories and macros stay together; "Log with AI" comes after them */}
-      <MacroSummary totals={sumMacros(entries)} profile={profile} />
+      <MacroSummary totals={sumMacros(entries)} profile={profile} onShowSources={setSources} />
 
       <AiQuickLog day={day} />
 
@@ -104,6 +106,16 @@ export default function Diary() {
             onClear={() => handleClear(meal)}
           />
         ))}
+
+      {sources && (
+        <MacroSources
+          day={day}
+          entries={entries}
+          profile={profile}
+          initial={sources}
+          onClose={() => setSources(null)}
+        />
+      )}
 
       {editing && (
         <EditEntrySheet
