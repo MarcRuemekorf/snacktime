@@ -8,7 +8,22 @@
   --hero: linear-gradient(140deg, #9be15d 0%, #00e3ae 100%); /* calories card, AI card, kcal target */
   --hero-text: #111111;
   --hero-chip: rgb(17 17 17 / 0.1); /* fields and buttons on --hero */
-  --hero-over: #8f1d14; /* "over your goal", readable on mint */
+  /* Over the calorie goal the whole calories card changes, never only one colour on mint.
+     The bar shows the part up to the goal (fill) and the part over it (end). */
+  --hero-over: #111111; /* the Stats chart's "over" colour */
+  --hero-over-text: #ffffff;
+  --hero-over-muted: #a3a3a3;
+  --hero-over-pill: rgb(255 255 255 / 0.16);
+  --hero-over-pill-text: #ffffff;
+  --hero-over-bar: #ffffff; /* one full bar: fill and end are see-through */
+  --hero-over-fill: transparent;
+  --hero-over-end: transparent;
+  --hero-over-gap: 0px;
+  /* A macro over its target, built the same way */
+  --macro-over-bar: #111111;
+  --macro-over-fill: transparent;
+  --macro-over-end: transparent;
+  --macro-over-gap: 0px;
   --accent: #5be28a; /* primary actions, focus ring */
   --on-accent: #111111; /* text on --accent */
   --accent-bar: linear-gradient(90deg, #9be15d 0%, #00e3ae 100%); /* macro bars */
@@ -93,6 +108,19 @@
     --hero-pill: #111111;
     --hero-pill-text: #ffffff;
     --hero-track: rgb(17 17 17 / 0.14);
+    --hero-over: linear-gradient(140deg, #ff9a8b 0%, #ff5e62 100%);
+    --hero-over-text: #111111;
+    --hero-over-muted: #5a1a14;
+    --hero-over-pill: #111111;
+    --hero-over-pill-text: #ffffff;
+    --hero-over-bar: transparent; /* no track: the fill and a deeper red end, split by a gap */
+    --hero-over-fill: #111111;
+    --hero-over-end: #c8323a;
+    --hero-over-gap: 3px;
+    --macro-over-bar: transparent;
+    --macro-over-fill: var(--accent-bar);
+    --macro-over-end: #ffffff;
+    --macro-over-gap: 2px;
     --accent-text: #5be28a;
     --tab-active: #5be28a;
     --tabbar-shadow: 0 0 0 1px rgb(255 255 255 / 0.06), 0 -6px 24px rgb(0 0 0 / 0.55), 0 10px 30px rgb(0 0 0 / 0.6);

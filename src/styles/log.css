@@ -46,14 +46,22 @@
   color: var(--hero-muted);
   margin-top: 8px;
 }
-.hero.over .hero-number {
-  color: var(--hero-over);
-}
 .hero .pill {
   background: var(--hero-pill);
   color: var(--hero-pill-text);
   height: 26px;
   font-weight: 600;
+}
+.hero.over {
+  background: var(--hero-over);
+  color: var(--hero-over-text);
+}
+.hero.over .hero-sub {
+  color: var(--hero-over-muted);
+}
+.hero.over .pill {
+  background: var(--hero-over-pill);
+  color: var(--hero-over-pill-text);
 }
 
 .bar {
@@ -77,11 +85,30 @@
 .bar-hero .bar-fill {
   background: var(--hero-fill);
 }
-.bar-over {
-  background: var(--danger);
+/* Over the target: the fill stops at the target and an end piece shows the extra */
+.bar.over {
+  display: flex;
+  gap: var(--macro-over-gap);
+  background: var(--macro-over-bar);
 }
-.bar-hero .bar-over {
-  background: var(--hero-over);
+.bar.over .bar-fill {
+  flex: none;
+  background: var(--macro-over-fill);
+}
+.bar-end {
+  flex: 1;
+  border-radius: 999px;
+  background: var(--macro-over-end);
+}
+.bar-hero.over {
+  gap: var(--hero-over-gap);
+  background: var(--hero-over-bar);
+}
+.bar-hero.over .bar-fill {
+  background: var(--hero-over-fill);
+}
+.bar-hero.over .bar-end {
+  background: var(--hero-over-end);
 }
 
 /* "What did you eat?" under the calories card: sends you to Log with AI */
@@ -271,10 +298,6 @@
 }
 .meal-menu button:last-child {
   border-bottom: none;
-}
-.meal-menu button:disabled {
-  opacity: 0.4;
-  cursor: default;
 }
 .meal-menu button:focus-visible {
   outline: none;
