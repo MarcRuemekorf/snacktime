@@ -34,10 +34,52 @@ const food = (
 })
 
 export const oats = food('f1', 'Havermout', 'AH', 372, 13.5, 58.7, 7, [{ name: 'Bowl', amount: 60 }])
-export const skyr = food('f2', 'Skyr naturel', 'Milbona', 63, 11, 4, 0.2)
+export const skyr = food('f2', 'Skyr naturel', 'Arla', 63, 11, 4, 0.2)
 export const banana = food('f3', 'Banaan', null, 89, 1.1, 22.8, 0.3, [{ name: 'Piece', amount: 120 }])
-const bread = food('f4', 'Volkoren brood', null, 240, 10, 40, 3)
-const chicken = food('f5', 'Kipfilet', null, 110, 23, 0, 1.5)
+const bread = food('f4', 'Volkoren brood', 'Jumbo', 240, 10, 40, 3, [{ name: 'Slice', amount: 35 }])
+const chicken = food('f5', 'Kipfilet', 'AH', 110, 23, 0, 1.5)
+
+// Everyone's foods, as in the shared library. "My foods" lists only yours (created_by 'u1'):
+// the board's foods, plus enough plain ones to need "Show more", plus one of someone else's.
+let foods: Food[] = [
+  oats,
+  skyr,
+  banana,
+  bread,
+  chicken,
+  food('f6', 'Havermout fijn', 'Jumbo', 370, 13, 59, 7, [{ name: 'Portion', amount: 40 }]),
+  food('f7', 'Pindakaas', 'Calvé', 640, 22, 13, 52, [{ name: 'Tbsp', amount: 15 }]),
+  food('f8', 'Zilvervliesrijst', 'Lassie', 350, 8, 74, 2.5),
+  ...[
+    'Appel',
+    'Avocado',
+    'Blauwe bessen',
+    'Broccoli',
+    'Cashewnoten',
+    'Cottage cheese',
+    'Couscous',
+    'Ei',
+    'Feta',
+    'Griekse yoghurt',
+    'Hummus',
+    'Kikkererwten',
+    'Komkommer',
+    'Linzen',
+    'Mango',
+    'Mozzarella',
+    'Paprika',
+    'Pasta',
+    'Peer',
+    'Quinoa',
+    'Spinazie',
+    'Tomaat',
+    'Tonijn',
+    'Walnoten',
+    'Wortel',
+    'Zalm',
+  ].map((name, i) => food(`g${i + 1}`, name, null, 100, 5, 10, 3)),
+  { ...food('x1', 'Hagelslag', 'De Ruijter', 450, 5, 70, 17), created_by: 'u2' },
+]
 
 // Same snapshot logic as the real addEntries
 const entry = ({ day, meal, food: f, grams, unit }: NewEntry): DiaryEntry => ({
@@ -145,15 +187,34 @@ export const getRecentFoods = async () => [
   { food: skyr, lastGrams: 250, lastUnit: null },
   { food: banana, lastGrams: 120, lastUnit: { name: 'Piece', count: 1 } },
 ]
-export const searchMyFoods = async () => [oats]
+const matching = (query: string) => {
+  const q = query.trim().toLowerCase()
+  return foods
+    .filter((f) => !q || f.name.toLowerCase().includes(q) || f.brand?.toLowerCase().includes(q))
+    .sort((a, b) => a.name.localeCompare(b.name, 'nl'))
+}
+export const searchMyFoods = async (query: string) => (query.trim() ? matching(query).slice(0, 30) : [])
+export const listMyFoods = async (
+  userId: string,
+  { query = '', offset = 0, limit = 30 }: { query?: string; offset?: number; limit?: number } = {},
+) => {
+  const mine = matching(query).filter((f) => f.created_by === userId)
+  return { foods: mine.slice(offset, offset + limit), total: mine.length }
+}
 export const findFoodByBarcode = async () => null
-export const deleteFood = async (_id: string) => {}
-export const saveFood = async (f: NewFood, id?: string): Promise<Food> => ({ ...f, id: id ?? crypto.randomUUID() })
+export const deleteFood = async (id: string) => {
+  foods = foods.filter((f) => f.id !== id)
+}
+export const saveFood = async (f: NewFood, id?: string): Promise<Food> => {
+  const saved: Food = { ...f, id: id ?? crypto.randomUUID(), created_by: id ? f.created_by : profile.id }
+  foods = id ? foods.map((x) => (x.id === id ? saved : x)) : [...foods, saved]
+  return saved
+}
 
 export const getSavedMeals = async () => savedMeals
 export const saveMealFromEntries = async (name: string, meal: MealType, from: DiaryEntry[]) => {
   const items = from.flatMap((e, i) => {
-    const f = [oats, skyr, banana, bread, chicken].find((x) => x.id === e.food_id)
+    const f = foods.find((x) => x.id === e.food_id)
     return f ? [{ id: `${name}-${i}`, food_id: f.id, grams: e.grams, food: f }] : []
   })
   savedMeals = [...savedMeals, { id: crypto.randomUUID(), name, meal, items }]
