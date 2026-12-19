@@ -37,8 +37,8 @@ export type FoodUnit = {
 }
 
 /**
- * A product or ingredient in the shared library. Values are per 100 of its
- * base unit. `serving_g` is the old single portion, replaced by `units`.
+ * A product or ingredient, owned by the user who saved it. Values are per 100
+ * of its base unit. `serving_g` is the old single portion, replaced by `units`.
  */
 export type Food = Omit<Row<'foods'>, 'created_at' | 'serving_g' | 'base_unit' | 'units' | 'created_by'> & {
   base_unit: BaseUnit

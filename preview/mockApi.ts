@@ -39,7 +39,7 @@ export const banana = food('f3', 'Banaan', null, 89, 1.1, 22.8, 0.3, [{ name: 'P
 const bread = food('f4', 'Volkoren brood', 'Jumbo', 240, 10, 40, 3, [{ name: 'Slice', amount: 35 }])
 const chicken = food('f5', 'Kipfilet', 'AH', 110, 23, 0, 1.5)
 
-// Everyone's foods, as in the shared library. "My foods" lists only yours (created_by 'u1'):
+// Every user's foods; like the database, the app only gets yours (created_by 'u1'):
 // the board's foods, plus enough plain ones to need "Show more", plus one of someone else's.
 let foods: Food[] = [
   oats,
@@ -190,6 +190,7 @@ export const getRecentFoods = async () => [
 const matching = (query: string) => {
   const q = query.trim().toLowerCase()
   return foods
+    .filter((f) => f.created_by === profile.id) // row-level security: only your own foods
     .filter((f) => !q || f.name.toLowerCase().includes(q) || f.brand?.toLowerCase().includes(q))
     .sort((a, b) => a.name.localeCompare(b.name, 'nl'))
 }

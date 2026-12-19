@@ -90,7 +90,7 @@ export type Database = {
           brand: string | null
           carbs_100g: number
           created_at: string
-          created_by: string | null
+          created_by: string
           fat_100g: number
           id: string
           kcal_100g: number
@@ -106,7 +106,7 @@ export type Database = {
           brand?: string | null
           carbs_100g: number
           created_at?: string
-          created_by?: string | null
+          created_by?: string
           fat_100g: number
           id?: string
           kcal_100g: number
@@ -121,7 +121,7 @@ export type Database = {
           brand?: string | null
           carbs_100g?: number
           created_at?: string
-          created_by?: string | null
+          created_by?: string
           fat_100g?: number
           id?: string
           kcal_100g?: number
