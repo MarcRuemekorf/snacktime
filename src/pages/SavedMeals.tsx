@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useConfirm } from '../components/ConfirmDialog'
+import SavedHeader from '../components/SavedHeader'
 import { deleteSavedMeal, getSavedMeals } from '../lib/api'
 import { fmt, fmtAmount, macrosFor, sumMacros } from '../lib/nutrition'
 import { MEAL_LABELS, type SavedMeal } from '../lib/types'
@@ -26,7 +27,7 @@ export default function SavedMeals() {
 
   return (
     <>
-      <h1 className="page-title">Saved meals</h1>
+      <SavedHeader />
 
       {meals?.length === 0 && (
         <p className="muted card">

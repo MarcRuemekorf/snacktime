@@ -9,6 +9,7 @@ import type { Profile } from './lib/types'
 import AddFood from './pages/AddFood'
 import Diary from './pages/Diary'
 import Login from './pages/Login'
+import MyFoods from './pages/MyFoods'
 import SavedMeals from './pages/SavedMeals'
 import Settings from './pages/Settings'
 import Stats from './pages/Stats'
@@ -54,9 +55,11 @@ export default function App() {
   )
 }
 
-/** The pages, and the tab bar on all but "Add food", which has its own back button. */
+/** The pages, and the tab bar on all but "Add food" and the food form, which have their own back button. */
 function Screens() {
-  const withTabbar = !useLocation().pathname.startsWith('/add')
+  const { pathname, search } = useLocation()
+  // The food form (?food=) is a page of its own, with a back arrow instead of the tab bar.
+  const withTabbar = !pathname.startsWith('/add') && !new URLSearchParams(search).has('food')
   return (
     <>
       <main className={withTabbar ? 'app' : 'app app-no-tabbar'}>
@@ -65,6 +68,7 @@ function Screens() {
           {/* No meal = the diary's "What did you eat?"; you pick one on the page. */}
           <Route path="/add/:meal?" element={<AddFood />} />
           <Route path="/stats" element={<Stats />} />
+          <Route path="/foods" element={<MyFoods />} />
           <Route path="/meals" element={<SavedMeals />} />
           <Route path="/settings" element={<Settings />} />
         </Routes>
@@ -79,9 +83,10 @@ function Screens() {
             <ChartNoAxesColumn size="1.25rem" />
             Stats
           </NavLink>
-          <NavLink to="/meals">
+          {/* "My foods" has two views, Foods and Meals; the tab is active on both. */}
+          <NavLink to="/foods" className={({ isActive }) => (isActive || pathname === '/meals' ? 'active' : undefined)}>
             <Bookmark size="1.25rem" />
-            Saved meals
+            My foods
           </NavLink>
           <NavLink to="/settings">
             <SlidersHorizontal size="1.25rem" />

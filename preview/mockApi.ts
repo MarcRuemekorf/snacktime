@@ -206,7 +206,9 @@ export const deleteFood = async (id: string) => {
   foods = foods.filter((f) => f.id !== id)
 }
 export const saveFood = async (f: NewFood, id?: string): Promise<Food> => {
-  const saved: Food = { ...f, id: id ?? crypto.randomUUID(), created_by: id ? f.created_by : profile.id }
+  // Like the database: the owner is set on create and never changes.
+  const owner = foods.find((x) => x.id === id)?.created_by ?? profile.id
+  const saved: Food = { ...f, id: id ?? crypto.randomUUID(), created_by: owner }
   foods = id ? foods.map((x) => (x.id === id ? saved : x)) : [...foods, saved]
   return saved
 }
