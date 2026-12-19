@@ -73,6 +73,7 @@
   --bar-empty: var(--button-soft);
   --switch-track: #ececec; /* "Grams | Bowl", "100 g | 100 ml", the quick amounts */
   --switch-on: #ffffff;
+  --switch-tabs-track: #e4e4e4; /* "Foods | Meals" on the page background */
   --grabber: #e6e6e6;
   --backdrop: rgb(17 17 17 / 0.45);
   --danger: #c0392b;
@@ -138,6 +139,7 @@
     --bar-under: #6b6b6b;
     --switch-track: #1a1a1a;
     --switch-on: #2a2a2a;
+    --switch-tabs-track: #1a1a1a;
     --grabber: #333333;
     --backdrop: rgb(0 0 0 / 0.6);
     --danger: #ff8a7a;

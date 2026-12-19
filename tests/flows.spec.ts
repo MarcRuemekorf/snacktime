@@ -206,6 +206,7 @@ test('see which foods a macro came from, per food across meals', async ({ page }
 
 test('delete a saved meal through the confirm dialog', async ({ page }) => {
   await page.goto('/#/')
+  await page.getByRole('link', { name: 'My foods' }).click()
   await page.getByRole('link', { name: 'Meals' }).click()
   const card = page.locator('section.saved-meal', { has: page.getByRole('heading', { name: 'Usual breakfast' }) })
   const deleteButton = card.getByRole('button', { name: 'Delete' })
@@ -284,4 +285,66 @@ test('page through Open Food Facts results with Show more', async ({ page }) => 
   // The last page: the two without values are never listed, and there's nothing more to load
   await expect(page.getByText('28 of 30 matches have nutrition values')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Show more' })).toHaveCount(0)
+})
+
+test('find one of your foods, rename it and see it in the list', async ({ page }) => {
+  await page.goto('/#/')
+  await page.getByRole('link', { name: 'My foods' }).click()
+  await expect(page).toHaveURL(/#\/foods$/)
+  await expect(page.getByRole('heading', { name: 'Saved' })).toBeVisible()
+
+  // Meals is the other view of the same tab; Back returns to Foods
+  const views = page.getByRole('navigation', { name: 'Show' })
+  await views.getByRole('link', { name: 'Meals' }).click()
+  await expect(page.getByRole('heading', { name: 'Usual breakfast' })).toBeVisible()
+  await page.goBack()
+  await expect(views.getByRole('link', { name: 'Foods' })).toHaveAttribute('aria-current', 'page')
+
+  await page.getByPlaceholder('Search your foods').fill('kip')
+  await expect(page.getByText('1 match', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: /^Kipfilet/ }).click()
+  await expect(page.getByRole('heading', { name: 'Edit food' })).toBeVisible()
+  await page.getByLabel('Name').fill('Kipfilet gegrild')
+  await page.getByRole('button', { name: 'Save changes' }).click()
+
+  await expect(page.getByRole('status')).toHaveText('Saved Kipfilet gegrild')
+  await expect(page.getByRole('button', { name: /^Kipfilet gegrild AH/ })).toBeVisible()
+})
+
+test('Show more loads the rest of your foods', async ({ page }) => {
+  await page.goto('/#/foods')
+  await expect(page.getByText('34 foods · A–Z')).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Havermout AH · 1 bowl = 60 g/ })).toBeVisible()
+  await expect(page.getByText('30 of 34 foods shown')).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Zilvervliesrijst/ })).toHaveCount(0)
+
+  await page.getByRole('button', { name: 'Show more' }).click()
+  await expect(page.getByRole('button', { name: /^Zilvervliesrijst/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Show more' })).toHaveCount(0)
+  await expect(page.getByText(/foods shown/)).toHaveCount(0)
+  // Someone else's food is never listed
+  await expect(page.getByRole('button', { name: /^Hagelslag/ })).toHaveCount(0)
+})
+
+test('create a food from My foods, then delete it', async ({ page }) => {
+  await page.goto('/#/foods')
+  await page.getByRole('button', { name: /Create a new food/ }).click()
+  await expect(page.getByRole('heading', { name: 'New food' })).toBeVisible()
+  await expect(page.getByRole('button', { name: /add to/ })).toHaveCount(0)
+  await page.getByLabel('Name').fill('Aardbeien')
+  await page.getByLabel('Calories').fill('32')
+  await page.getByLabel('Protein').fill('0,7')
+  await page.getByLabel('Carbs').fill('7,7')
+  await page.getByLabel('Fat').fill('0,3')
+  await page.getByRole('button', { name: 'Save food' }).click()
+
+  await expect(page.getByRole('status')).toHaveText('Saved Aardbeien')
+  await expect(page.getByText('35 foods · A–Z')).toBeVisible()
+  await page.getByRole('button', { name: /^Aardbeien/ }).click()
+  await page.getByRole('button', { name: 'Delete food' }).click()
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Delete food' }).click()
+
+  await expect(page.getByRole('status')).toHaveText('Deleted Aardbeien')
+  await expect(page.getByText('34 foods · A–Z')).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Aardbeien/ })).toHaveCount(0)
 })

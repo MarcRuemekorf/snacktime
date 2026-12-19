@@ -142,13 +142,33 @@ export async function getRecentFoods(meal: MealType, limit = 20): Promise<Recent
 
 // ---------------------------------------------------------------- foods (shared library)
 
+/** Remove characters that have a special meaning in Supabase filters. */
+function cleanQuery(query: string) {
+  return query.replace(/[,()%*]/g, ' ').trim()
+}
+
 export async function searchMyFoods(query: string): Promise<Food[]> {
-  // Remove characters that have a special meaning in Supabase filters.
-  const q = query.replace(/[,()%*]/g, ' ').trim()
+  const q = cleanQuery(query)
   if (!q) return []
   return unwrap(
     await supabase.from('foods').select('*').or(`name.ilike.%${q}%,brand.ilike.%${q}%`).order('name').limit(30),
   )
+}
+
+/**
+ * The foods this person created, A–Z, a page at a time, with the total for the
+ * count line. Filters on `created_by` itself, so the list is right whether or
+ * not the database already limits foods to their owner.
+ */
+export async function listMyFoods(
+  userId: string,
+  { query = '', offset = 0, limit = 30 }: { query?: string; offset?: number; limit?: number } = {},
+): Promise<{ foods: Food[]; total: number }> {
+  let request = supabase.from('foods').select('*', { count: 'exact' }).eq('created_by', userId)
+  const q = cleanQuery(query)
+  if (q) request = request.or(`name.ilike.%${q}%,brand.ilike.%${q}%`)
+  const { data, count, error } = await request.order('name').range(offset, offset + limit - 1)
+  return { foods: unwrap<Food[]>({ data, error }), total: count ?? 0 }
 }
 
 export async function findFoodByBarcode(barcode: string): Promise<Food | null> {
