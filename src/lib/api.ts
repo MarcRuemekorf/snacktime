@@ -140,7 +140,7 @@ export async function getRecentFoods(meal: MealType, limit = 20): Promise<Recent
   return recents
 }
 
-// ---------------------------------------------------------------- foods (shared library)
+// ---------------------------------------------------------------- foods (your own)
 
 /** Remove characters that have a special meaning in Supabase filters. */
 function cleanQuery(query: string) {
@@ -157,8 +157,8 @@ export async function searchMyFoods(query: string): Promise<Food[]> {
 
 /**
  * The foods this person created, A–Z, a page at a time, with the total for the
- * count line. Filters on `created_by` itself, so the list is right whether or
- * not the database already limits foods to their owner.
+ * count line. Row Level Security already limits foods to their owner; the
+ * `created_by` filter keeps the query explicit and uses the owner index.
  */
 export async function listMyFoods(
   userId: string,
@@ -180,19 +180,19 @@ export async function saveFood(food: NewFood, id?: string): Promise<Food> {
   const { created_by: _, ...values } = food // set by the database, never by the app
   const query = id ? supabase.from('foods').update(values).eq('id', id) : supabase.from('foods').insert(values)
   const { data, error } = await query.select().single()
-  // 23505: the barcode is unique, so two foods can't share one.
+  // 23505: a barcode is unique per user, so two of your foods can't share one.
   if (error?.code === '23505') throw new Error('Another food in your list already has this barcode.')
   return unwrap({ data, error })
 }
 
 /**
- * Delete a food from the shared list. Saved meals lose it too; meals you
- * already logged keep their snapshot. Only whoever added a food may delete it.
+ * Delete one of your foods. Saved meals lose it too; meals you already logged
+ * keep their snapshot.
  */
 export async function deleteFood(id: string): Promise<void> {
   const deleted: { id: string }[] = unwrap(await supabase.from('foods').delete().eq('id', id).select('id'))
-  // Row Level Security doesn't raise an error, it just deletes nothing.
-  if (deleted.length === 0) throw new Error('Only the person who added this food can delete it.')
+  // Nothing deleted: the food was already gone (a stale list), or isn't yours.
+  if (deleted.length === 0) throw new Error('Couldn’t delete this food.')
 }
 
 // ---------------------------------------------------------------- saved meals

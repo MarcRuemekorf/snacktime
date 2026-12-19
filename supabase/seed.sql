@@ -1,6 +1,6 @@
 -- =====================================================================
 -- Local test data, loaded by `supabase db reset` (never on the live project).
--- Two accounts, so the shared food library can be tried with both:
+-- Two accounts, to check that users don't see each other's foods:
 --   one@snacktime.test / snacktime
 --   two@snacktime.test / snacktime
 -- =====================================================================

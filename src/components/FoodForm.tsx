@@ -198,7 +198,7 @@ export default function FoodForm({
     if (!existing || !onDeleted) return
     const ok = await confirm({
       title: `Delete ${existing.name}?`,
-      message: 'It disappears from the food list and your saved meals, for both of you. Meals you already logged stay.',
+      message: 'It disappears from your foods and your saved meals. Meals you already logged stay.',
       confirmLabel: 'Delete food',
     })
     if (!ok) return
@@ -353,7 +353,7 @@ export default function FoodForm({
 /**
  * The box under the title: what happened to the values. Reading the label
  * comes first, then typical values for a product without any (NEVO), then
- * the note that the food list is shared.
+ * the note that past meals keep their values.
  */
 function Notice({
   label,
@@ -394,16 +394,12 @@ function Notice({
       <NoticeBox
         icon={<Info />}
         title={title}
-        text="Scan the label or fill them in once, and it’s saved for both of you."
+        text="Scan the label or fill them in once, and it’s saved for next time."
       />
     )
   }
   if (editing) {
-    return (
-      <p className="notice">
-        Your food list is shared, so changes show up for both of you. Meals you already logged keep their old values.
-      </p>
-    )
+    return <p className="notice">Meals you already logged keep their old values.</p>
   }
   return null
 }

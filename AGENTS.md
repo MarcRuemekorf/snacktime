@@ -5,7 +5,7 @@ The single source of project conventions, for people and AI agents alike.
 
 ## What it is
 
-A calorie and macro tracker for two people: a PWA for Android and iPhone, no app stores.
+A calorie and macro tracker for many users: a PWA for Android and iPhone, no app stores.
 React 19 + TypeScript + Vite, Supabase (database, sign-in, RLS), barcode scanning with
 `barcode-detector` + `zxing-wasm`, Open Food Facts, plain CSS, Lucide icons.
 See the README for setup and the file map.
@@ -93,8 +93,8 @@ npm test               # Playwright flow tests against the mock preview
     so a local build talks to real data.
 - After a schema change, run `npm run db:types` (with the local stack running). It rewrites
   `src/lib/database.types.ts`; the row types in `src/lib/types.ts` derive from it.
-- Every table has row-level security: diaries, saved meals and profiles are per person,
-  the food library is shared. A new table needs its policies in the same migration.
+- Every table has row-level security: foods, diaries, saved meals and profiles are per
+  user. A new table needs its policies in the same migration.
 - The live project only changes through `npx supabase db push --remote`, after the
   migration has run locally (without `--remote`, `db push` targets the local stack).
   Don't use `supabase config push`: `config.jsonc` holds local settings (such as the
