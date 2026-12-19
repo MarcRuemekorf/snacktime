@@ -10,6 +10,7 @@ import { FoodRow, SavedMealRow } from '../components/FoodRows'
 import MealSelect from '../components/MealSelect'
 import { useAddedToast } from '../components/useAddedToast'
 import { type AiStart, useAiLog } from '../components/useAiLog'
+import { useFormPage } from '../components/useFormPage'
 import { useToast } from '../components/useToast'
 import { matchNevo, type NevoMatch } from '../lib/ai'
 import {
@@ -51,7 +52,7 @@ const BarcodeScanner = lazy(() => import('../components/BarcodeScanner'))
  */
 export default function AddFood() {
   const { meal: mealParam } = useParams()
-  const [params, setParams] = useSearchParams()
+  const [params] = useSearchParams()
   const navigate = useNavigate()
   const meal: MealType | null = MEAL_TYPES.includes(mealParam as MealType) ? (mealParam as MealType) : null
   const day = params.get('day') ?? today()
@@ -71,7 +72,6 @@ export default function AddFood() {
 
   // Which overlay is open (at most one at a time).
   const [selected, setSelected] = useState<{ food: Food; grams?: number; unit?: UnitChoice } | null>(null)
-  const [form, setForm] = useState<FormState | null>(null)
   const [scanning, setScanning] = useState(false)
   const [toast, showToast] = useToast()
   const [addedToast, showAdded] = useAddedToast()
@@ -230,56 +230,7 @@ export default function AddFood() {
 
   // ------------------------------------------------------------ the food form, as a page
 
-  // The form has its own history entry (?food=…), so Back, the back gesture and
-  // the form's own back arrow all close it, back to where you were on this page.
-  const formOpen = params.has('food')
-  const [scrollBack, setScrollBack] = useState(0)
-
-  function openForm(next: FormState) {
-    setScrollBack(window.scrollY)
-    setForm(next)
-    setParams((current) => {
-      const nextParams = new URLSearchParams(current)
-      nextParams.set('food', next.initial && 'id' in next.initial ? 'edit' : 'new')
-      return nextParams
-    })
-  }
-
-  function closeForm() {
-    if (formOpen)
-      navigate(-1) // the effect below then clears the form
-    else setForm(null)
-  }
-
-  // Back from the form (the address loses ?food=): forget it, and return to the
-  // same spot in the list. Only on that change: right after openForm the
-  // address may not have ?food= yet.
-  const wasOpen = useRef(formOpen)
-  useEffect(() => {
-    if (wasOpen.current && !formOpen) {
-      setForm(null)
-      requestAnimationFrame(() => window.scrollTo(0, scrollBack))
-    }
-    wasOpen.current = formOpen
-  }, [formOpen, scrollBack])
-
-  // Opened with ?food= (a reload): the form's data is gone, so drop it quietly.
-  const [startedWithForm] = useState(formOpen)
-  useEffect(() => {
-    if (!startedWithForm) return
-    setParams(
-      (current) => {
-        const nextParams = new URLSearchParams(current)
-        nextParams.delete('food')
-        return nextParams
-      },
-      { replace: true },
-    )
-  }, [startedWithForm, setParams])
-
-  useEffect(() => {
-    if (formOpen && form) window.scrollTo(0, 0)
-  }, [formOpen, form])
+  const { form, openForm, closeForm } = useFormPage<FormState>()
 
   function handleSaved(food: Food, then: 'add' | 'done') {
     const wasEditing = Boolean(form?.initial && 'id' in form.initial)
@@ -372,7 +323,7 @@ export default function AddFood() {
     </header>
   )
 
-  if (form && formOpen) {
+  if (form) {
     const editing = form.initial && 'id' in form.initial ? form.initial : null
     return (
       <>
