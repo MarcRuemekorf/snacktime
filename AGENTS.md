@@ -19,6 +19,7 @@ npm run check          # Biome: formatting, lint and import order (npm run forma
 npm run typecheck      # tsc -b, strict, includes preview/ and tests/
 npm run build
 npm test               # Playwright flow tests against the mock preview
+npx supabase test db   # pgTAP database tests in supabase/tests/ (needs the local stack running)
 ```
 
 - Work on a branch and open a pull request; `main` only changes through PRs with green CI.
@@ -105,6 +106,8 @@ npm test               # Playwright flow tests against the mock preview
 - Test **high-level flows** the way someone uses the app (`tests/flows.spec.ts`), not every
   function separately. Add a flow when a feature adds a new path through the app.
 - Tests run against the mock preview. Find elements by role and label, like a screen reader.
+- Database rules (row-level security, constraints) get pgTAP tests in `supabase/tests/`,
+  one transaction per file that ends in `rollback`.
 - Each test starts on a fresh page; the fake backend keeps changes in memory until reload.
 
 ## Mock preview
