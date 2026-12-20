@@ -8,7 +8,7 @@ import { expect, test } from '@playwright/test'
 test('log a recent food with a custom amount', async ({ page }) => {
   await page.goto('/#/')
   const breakfast = page.locator('section.meal', { has: page.getByRole('heading', { name: 'Breakfast' }) })
-  await breakfast.getByRole('link', { name: 'Add' }).click()
+  await breakfast.getByRole('link', { name: 'Add log' }).click()
 
   await page.getByRole('button', { name: /^Havermout/ }).click()
   const sheet = page.getByRole('dialog', { name: 'Havermout' })
@@ -47,7 +47,7 @@ test('quick-add a recent food, see it marked as added, and undo it', async ({ pa
 test('log a food in its own unit, which it remembers for next time', async ({ page }) => {
   await page.goto('/#/')
   const breakfast = page.locator('section.meal', { has: page.getByRole('heading', { name: 'Breakfast' }) })
-  await breakfast.getByRole('link', { name: 'Add' }).click()
+  await breakfast.getByRole('link', { name: 'Add log' }).click()
 
   // Last time it was 1 piece, so the sheet opens counting pieces
   await page
@@ -146,6 +146,46 @@ test('log a meal with AI, picking the meal and fixing a guessed amount', async (
   await expect(page).toHaveURL(/#\/$/)
   await expect(page.getByText('Pindakaas')).toBeVisible()
   await expect(page.getByText('· 20 g')).toBeVisible()
+})
+
+test('move a logged item to another meal', async ({ page }) => {
+  await page.goto('/#/')
+  const meal = (name: string) => page.locator('section.meal', { has: page.getByRole('heading', { name }) })
+
+  await meal('Breakfast')
+    .getByRole('button', { name: /^Edit Skyr naturel/ })
+    .click()
+  const sheet = page.getByRole('dialog', { name: /^Skyr naturel/ })
+  await expect(sheet).toContainText('Edit log')
+  await expect(sheet).toContainText('63 kcal per 100 g')
+  const meals = sheet.getByRole('radiogroup', { name: 'Meal' })
+  await expect(meals.getByRole('radio', { name: 'Breakfast' })).toHaveAttribute('aria-checked', 'true')
+
+  await meals.getByRole('radio', { name: 'Lunch' }).click()
+  await sheet.getByRole('button', { name: 'Save changes' }).click()
+  await expect(sheet).toBeHidden()
+  await expect(page.getByRole('status')).toHaveText('Moved to lunch')
+  await expect(meal('Lunch').getByRole('button', { name: /^Edit Skyr naturel.*, 250 g, 158 kcal$/ })).toBeVisible()
+  await expect(meal('Breakfast').getByRole('button', { name: /^Edit Skyr naturel/ })).toHaveCount(0)
+})
+
+test('remove a logged item and undo it', async ({ page }) => {
+  await page.goto('/#/')
+  const breakfast = page.locator('section.meal', { has: page.getByRole('heading', { name: 'Breakfast' }) })
+  const rows = breakfast.getByRole('button', { name: /^Edit / })
+  await expect(rows.nth(2)).toHaveAccessibleName(/^Edit Banaan, 1 piece/)
+
+  await rows.nth(2).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Remove from log' }).click()
+  const bar = page.getByRole('status')
+  await expect(bar).toContainText('Removed from breakfast')
+  await expect(bar).toContainText('Banaan · 1 piece')
+  await expect(rows).toHaveCount(2)
+
+  await bar.getByRole('button', { name: 'Undo' }).click()
+  // Back as it was: in a unit, and in its old place
+  await expect(rows).toHaveCount(3)
+  await expect(rows.nth(2)).toHaveAccessibleName(/^Edit Banaan, 1 piece/)
 })
 
 test('clear a meal from its menu, which works by keyboard too', async ({ page }) => {

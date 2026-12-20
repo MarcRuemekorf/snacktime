@@ -4,6 +4,7 @@ import Dialog from './Dialog'
 
 /** A panel that slides up from the bottom of the screen. Tap outside or press Escape to close. */
 export default function Sheet({
+  eyebrow,
   title,
   badge,
   subtitle,
@@ -11,6 +12,8 @@ export default function Sheet({
   children,
   tall = false,
 }: {
+  /** A small label above the title, such as "Edit log". */
+  eyebrow?: string
   title: string
   badge?: string | null
   subtitle?: ReactNode
@@ -31,6 +34,7 @@ export default function Sheet({
         <div className="sheet-grabber" aria-hidden="true" />
         <header className="sheet-header">
           <div className="sheet-heading">
+            {eyebrow && <span className="sheet-eyebrow eyebrow">{eyebrow}</span>}
             <div className="sheet-title">
               <h2 id={`${id}-title`}>{title}</h2>
               {badge && <span className="pill">{badge}</span>}

@@ -1,19 +1,28 @@
-import { ChevronLeft, ChevronRight, Plus } from 'lucide-react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import AiQuickLog from '../components/AiQuickLog'
-import { MacroPreview } from '../components/AmountSheet'
+import { MacroPreview, SwitchOption } from '../components/AmountSheet'
 import { useConfirm } from '../components/ConfirmDialog'
 import MacroSources, { type Nutrient } from '../components/MacroSources'
 import MacroSummary from '../components/MacroSummary'
 import MealMenu from '../components/MealMenu'
 import Sheet from '../components/Sheet'
+import { useAddedToast } from '../components/useAddedToast'
 import { useToast } from '../components/useToast'
-import { copyMeal, deleteEntries, deleteEntry, getEntries, saveMealFromEntries, updateEntryGrams } from '../lib/api'
+import {
+  copyMeal,
+  deleteEntries,
+  deleteEntry,
+  getEntries,
+  restoreEntry,
+  saveMealFromEntries,
+  updateEntry,
+} from '../lib/api'
 import { addDays, dayTitle, today } from '../lib/dates'
 import { fmt, fmtAmount, fmtInput, parseNumber, scaleMacros, sumMacros, unitOf } from '../lib/nutrition'
 import { useProfile } from '../lib/profileContext'
-import { type DiaryEntry, MEAL_LABELS, MEAL_TYPES, type MealType } from '../lib/types'
+import { type DiaryEntry, MEAL_LABELS, MEAL_SHORT_LABELS, MEAL_TYPES, type MealType } from '../lib/types'
 
 export default function Diary() {
   const { profile } = useProfile()
@@ -26,6 +35,7 @@ export default function Diary() {
   const [savingMeal, setSavingMeal] = useState<MealType | null>(null)
   const [sources, setSources] = useState<Nutrient | null>(null)
   const [toast, showToast] = useToast()
+  const [removedToast, showRemoved] = useAddedToast()
   const [confirmDialog, confirm] = useConfirm()
 
   const load = useCallback(async () => {
@@ -121,10 +131,24 @@ export default function Diary() {
         <EditEntrySheet
           entry={editing}
           onClose={() => setEditing(null)}
-          onChanged={async () => {
+          onSaved={async (movedTo) => {
             setEditing(null)
+            if (movedTo) showToast(`Moved to ${MEAL_LABELS[movedTo].toLowerCase()}`)
             await load()
           }}
+          onRemoved={async (removed) => {
+            setEditing(null)
+            showRemoved({
+              title: `Removed from ${MEAL_LABELS[removed.meal].toLowerCase()}`,
+              detail: `${removed.food_name} · ${fmtAmount(removed.grams, removed.base_unit, unitOf(removed))} · ${fmt(removed.kcal, 'kcal')} kcal`,
+              undo: () =>
+                restoreEntry(removed)
+                  .then(load)
+                  .catch((e) => showToast(`Couldn't undo: ${e.message}`)),
+            })
+            await load()
+          }}
+          onError={showToast}
         />
       )}
 
@@ -140,6 +164,7 @@ export default function Diary() {
         />
       )}
       {toast}
+      {removedToast}
       {confirmDialog}
     </>
   )
@@ -179,7 +204,13 @@ function MealSection({
       </header>
 
       {entries.map((entry) => (
-        <button type="button" key={entry.id} className="entry" onClick={() => onEdit(entry)}>
+        <button
+          type="button"
+          key={entry.id}
+          className="entry"
+          aria-label={`Edit ${entry.food_name}, ${fmtAmount(entry.grams, entry.base_unit, unitOf(entry))}, ${fmt(entry.kcal, 'kcal')} kcal`}
+          onClick={() => onEdit(entry)}
+        >
           <span className="entry-name">
             {entry.food_name} <span>· {fmtAmount(entry.grams, entry.base_unit, unitOf(entry))}</span>
           </span>
@@ -189,8 +220,7 @@ function MealSection({
 
       <div className="meal-actions">
         <Link className="add-button" to={addLink}>
-          <Plus />
-          Add
+          Add log
         </Link>
         <MealMenu
           label={`${MEAL_LABELS[meal]} options`}
@@ -206,37 +236,72 @@ function MealSection({
   )
 }
 
-/** Change the amount of a logged item, or remove it. */
+/** Move a logged item to another meal, change its amount, or remove it. */
 function EditEntrySheet({
   entry,
   onClose,
-  onChanged,
+  onSaved,
+  onRemoved,
+  onError,
 }: {
   entry: DiaryEntry
   onClose: () => void
-  onChanged: () => void
+  /** With the new meal when the item moved. */
+  onSaved: (movedTo?: MealType) => void
+  onRemoved: (entry: DiaryEntry) => void
+  onError: (message: string) => void
 }) {
+  const [meal, setMeal] = useState(entry.meal)
   const [input, setInput] = useState(fmtInput(entry.grams))
+  const [busy, setBusy] = useState(false)
   const grams = parseNumber(input)
   const valid = grams > 0
   const preview = scaleMacros(entry, valid ? grams / entry.grams : 0)
+  const moved = meal !== entry.meal
+  const resized = grams !== entry.grams
 
   async function save() {
-    await updateEntryGrams(entry, grams)
-    onChanged()
+    // Only send what changed: a move alone keeps the amount, unit and macros exactly as logged
+    if (moved || resized) {
+      setBusy(true)
+      try {
+        await updateEntry(entry, { meal: moved ? meal : undefined, grams: resized ? grams : undefined })
+      } catch (e) {
+        setBusy(false)
+        return onError(`Couldn't save: ${e instanceof Error ? e.message : e}`)
+      }
+    }
+    onSaved(moved ? meal : undefined)
   }
 
   async function remove() {
-    await deleteEntry(entry.id)
-    onChanged()
+    setBusy(true)
+    try {
+      await deleteEntry(entry.id)
+    } catch (e) {
+      setBusy(false)
+      return onError(`Couldn't remove: ${e instanceof Error ? e.message : e}`)
+    }
+    onRemoved(entry)
   }
 
   return (
     <Sheet
+      eyebrow="Edit log"
       title={entry.food_name}
-      subtitle={`Logged ${fmtAmount(entry.grams, entry.base_unit, unitOf(entry))}`}
+      subtitle={`${fmt((entry.kcal / entry.grams) * 100, 'kcal')} kcal per 100 ${entry.base_unit}`}
       onClose={onClose}
     >
+      <div className="sheet-field">
+        <span className="eyebrow" aria-hidden="true">
+          Meal
+        </span>
+        <div className="switch switch-compact" role="radiogroup" aria-label="Meal">
+          {MEAL_TYPES.map((m) => (
+            <SwitchOption key={m} label={MEAL_SHORT_LABELS[m]} checked={meal === m} onClick={() => setMeal(m)} />
+          ))}
+        </div>
+      </div>
       <label className="amount-input">
         <span className="visually-hidden">Amount in {entry.base_unit === 'ml' ? 'millilitres' : 'grams'}</span>
         <input
@@ -249,11 +314,11 @@ function EditEntrySheet({
         <span aria-hidden="true">{entry.base_unit}</span>
       </label>
       <MacroPreview macros={preview} />
-      <button type="button" className="primary full" disabled={!valid} onClick={save}>
-        Save
+      <button type="button" className="primary full" disabled={!valid || busy} onClick={save}>
+        Save changes
       </button>
-      <button type="button" className="danger full" onClick={remove}>
-        Remove from diary
+      <button type="button" className="danger-link" disabled={busy} onClick={remove}>
+        Remove from log
       </button>
     </Sheet>
   )
