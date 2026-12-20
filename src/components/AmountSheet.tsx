@@ -1,3 +1,4 @@
+import { Check } from 'lucide-react'
 import { useState } from 'react'
 import { fmt, fmtAmount, fmtCount, fmtInput, macrosFor, parseNumber } from '../lib/nutrition'
 import type { FoodUnit, Macros, NewFood, UnitChoice } from '../lib/types'
@@ -18,6 +19,7 @@ export default function AmountSheet({
   lastUnit,
   confirmLabel = 'Add',
   confirmDisabled = false,
+  justSaved = false,
   onConfirm,
   onClose,
   onEditFood,
@@ -25,11 +27,16 @@ export default function AmountSheet({
   food: NewFood // a saved Food, or an AI estimate that isn't saved yet
   initialGrams?: number
   initialUnit?: UnitChoice
-  /** What you logged for this meal last time, if you did. */
-  lastGrams?: number
+  /**
+   * What you logged for this meal last time; null if you never did ("First time
+   * logging this"). Left out where there's no history, as for an AI estimate.
+   */
+  lastGrams?: number | null
   lastUnit?: UnitChoice
   confirmLabel?: string
   confirmDisabled?: boolean
+  /** The food was saved to your foods just now: say so at the top. */
+  justSaved?: boolean
   onConfirm: (grams: number, unit: UnitChoice) => void
   onClose: () => void
   onEditFood?: () => void
@@ -76,6 +83,15 @@ export default function AmountSheet({
       subtitle={`${fmt(food.kcal_100g, 'kcal')} kcal per 100 ${base}${unitsText}`}
       onClose={onClose}
     >
+      {justSaved && (
+        <p className="saved-note" role="status">
+          <span className="saved-note-check" aria-hidden="true">
+            <Check size="0.875rem" />
+          </span>
+          Saved to your foods
+        </p>
+      )}
+
       {units.length > 0 && (
         <div className="switch" role="radiogroup" aria-label="Unit">
           <SwitchOption label={baseName} checked={!unit} onClick={() => switchUnit(undefined)} />
@@ -118,7 +134,8 @@ export default function AmountSheet({
             </button>
           ))}
         </div>
-        {lastGrams !== undefined && (
+        {lastGrams === null && <span className="small muted">First time logging this. Pick any amount.</span>}
+        {typeof lastGrams === 'number' && (
           <span className="small muted">Last time: {fmtAmount(lastGrams, base, lastUnit)}</span>
         )}
       </div>

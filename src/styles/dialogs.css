@@ -78,6 +78,19 @@ html:has(.dialog[open]) {
   height: 22px;
   padding: 0 8px;
 }
+.sheet-eyebrow {
+  color: var(--muted);
+  margin-bottom: 2px; /* 6px to the title, with the heading's gap */
+}
+.sheet-title-display h2 {
+  font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
+  font-weight: 800;
+  font-size: 28px;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  text-transform: none;
+}
 .sheet-subtitle {
   font-size: 12px;
   color: var(--muted);
@@ -98,6 +111,66 @@ html:has(.dialog[open]) {
 }
 .sheet-body .hint-link {
   margin-top: -6px;
+}
+
+/* "Saved to your foods" at the top of the amount sheet, right after saving. */
+.saved-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--note);
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0;
+}
+.saved-note-check {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  flex-shrink: 0;
+}
+
+/* The new product sheet: check an Open Food Facts product before saving it. */
+.new-product-intro {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+  margin: 0;
+}
+.new-product-per {
+  color: var(--muted);
+  margin-top: 4px;
+}
+.unit-card {
+  background: var(--card-2);
+  border-radius: 16px;
+  padding: 14px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.unit-card > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.unit-card .eyebrow {
+  color: var(--muted);
+}
+.unit-card strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+.unit-card small {
+  font-size: 12px;
+  color: var(--muted);
 }
 
 .amount-input {
