@@ -36,6 +36,7 @@
   --bg: #ececec;
   --card: #ffffff;
   --card-2: #f1f1f1; /* tiles and buttons inside a card or sheet */
+  --note: #ececec; /* a status line in a sheet ("Saved to your foods") */
   --sheet: #ffffff;
   --text: #111111;
   --muted: #6b6b6b;
@@ -101,6 +102,7 @@
     --bg: #050505;
     --card: #1a1a1a;
     --card-2: #242424;
+    --note: #242424;
     --sheet: #121212;
     --text: #ffffff;
     --muted: #a3a3a3;

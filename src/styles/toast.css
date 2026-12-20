@@ -1,6 +1,11 @@
 /* ------------------------------------------------------------------ toast */
 
 .toast {
+  /* Undo the browser's popover defaults (centred, with a border). */
+  inset: auto;
+  margin: 0;
+  border: 0;
+  overflow: visible;
   position: fixed;
   left: 50%;
   bottom: calc(env(safe-area-inset-bottom) + 92px);

@@ -12,9 +12,19 @@ export function useToast() {
 
   const show = useCallback((text: string, { success = false } = {}) => setMessage({ text, success }), [])
   const element = message ? (
-    <div className={`toast ${message.success ? 'toast-success' : ''}`} role="status">
+    <div ref={showPopover} popover="manual" className={`toast ${message.success ? 'toast-success' : ''}`} role="status">
       {message.text}
     </div>
   ) : null
   return [element, show] as const
+}
+
+/**
+ * Show a toast as a popover as soon as it's on the page (also when a page swaps
+ * and it mounts anew). A popover sits in the top layer, so the message also shows
+ * over an open sheet, such as an error while saving from it; a z-index can't get
+ * above a modal dialog.
+ */
+function showPopover(element: HTMLElement | null) {
+  if (element && !element.matches(':popover-open')) element.showPopover()
 }
