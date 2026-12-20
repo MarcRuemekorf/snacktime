@@ -317,9 +317,13 @@ export default function FoodForm({
               ))}
             </ul>
           )}
-          <p className="small muted">
-            Optional. Lets you log in pieces, slices or bowls instead of {baseUnit === 'ml' ? 'millilitres' : 'grams'}.
-          </p>
+          {/* Only for a food that had no units yet: once it has one, the rows explain themselves. */}
+          {start.units.length === 0 && (
+            <p className="small muted">
+              Optional. Lets you log in pieces, slices or bowls instead of {baseUnit === 'ml' ? 'millilitres' : 'grams'}
+              .
+            </p>
+          )}
         </div>
         <button type="button" className="add-unit" onClick={addUnit}>
           <Plus size="1rem" />

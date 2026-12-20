@@ -48,7 +48,7 @@ export default function NewProductSheet({
       <MacroPreview macros={macrosFor(product, 100)} />
 
       {unit && (
-        <div className="unit-card">
+        <div className="product-unit">
           <div>
             <span className="eyebrow">Unit</span>
             <strong>
