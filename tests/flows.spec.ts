@@ -83,7 +83,8 @@ test('create a food with a unit on its own page, and leave it with Back', async 
   await page.getByLabel('Protein').fill('3,5')
   await page.getByLabel('Carbs').fill('4,7')
   await page.getByLabel('Fat').fill('1,5')
-  // An empty unit row is there already
+  // An empty unit row is there already, with a word on what units are for
+  await expect(page.getByText(/^Optional\. Lets you log in pieces/)).toBeVisible()
   await page.getByLabel('Unit', { exact: true }).fill('Glas')
   await page.getByLabel('Weight').fill('250')
   await page.getByRole('button', { name: 'Save and log to breakfast' }).click()
@@ -399,8 +400,23 @@ test('find one of your foods, rename it and see it in the list', async ({ page }
   await page.goBack()
   await expect(views.getByRole('link', { name: 'Foods' })).toHaveAttribute('aria-current', 'page')
 
-  await page.getByPlaceholder('Search your foods').fill('kip')
+  // The search box keeps its height however long the list is (flex once stretched or squashed it)
+  const search = page.getByRole('searchbox', { name: 'Search your foods' })
+  const searchHeight = async () => (await page.locator('.search-field').boundingBox())?.height
+  await expect(page.getByText('34 foods · A–Z')).toBeVisible()
+  expect(await searchHeight()).toBe(52)
+  await search.fill('zzz')
+  await expect(page.getByText('No foods match “zzz”')).toBeVisible()
+  expect(await searchHeight()).toBe(52)
+  // × empties the search and brings the whole list back
+  await page.getByRole('button', { name: 'Clear search' }).click()
+  await expect(search).toHaveValue('')
+  await expect(page.getByText('34 foods · A–Z')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Clear search' })).toHaveCount(0)
+
+  await search.fill('kip')
   await expect(page.getByText('1 match', { exact: true })).toBeVisible()
+  expect(await searchHeight()).toBe(52)
   await page.getByRole('button', { name: /^Kipfilet/ }).click()
   await expect(page.getByRole('heading', { name: 'Edit food' })).toBeVisible()
   await page.getByLabel('Name').fill('Kipfilet gegrild')
@@ -408,6 +424,23 @@ test('find one of your foods, rename it and see it in the list', async ({ page }
 
   await expect(page.getByRole('status')).toHaveText('Saved Kipfilet gegrild')
   await expect(page.getByRole('button', { name: /^Kipfilet gegrild AH/ })).toBeVisible()
+})
+
+test('edit a food that has a unit: its fields stand out from the units card', async ({ page }) => {
+  await page.goto('/#/foods')
+  await page.getByRole('button', { name: /^Havermout AH · 1 bowl = 60 g/ }).click()
+  await expect(page.getByRole('heading', { name: 'Edit food' })).toBeVisible()
+  const unit = page.getByLabel('Unit', { exact: true })
+  await expect(unit).toHaveValue('Bowl')
+  // A rule for another unit card once painted the card in the fields' colour
+  const field = await unit.evaluate((el) => el.ownerDocument.defaultView?.getComputedStyle(el).backgroundColor)
+  const card = await page
+    .locator('.unit-card')
+    .evaluate((el) => el.ownerDocument.defaultView?.getComputedStyle(el).backgroundColor)
+  expect(field).toBeTruthy()
+  expect(field).not.toBe(card)
+  // The food has a unit, so the hint about units is gone
+  await expect(page.getByText(/^Optional\. Lets you log in pieces/)).toHaveCount(0)
 })
 
 test('Show more loads the rest of your foods', async ({ page }) => {

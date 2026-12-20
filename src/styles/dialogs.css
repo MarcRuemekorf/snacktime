@@ -157,7 +157,7 @@ html:has(.dialog[open]) {
   color: var(--muted);
   margin-top: 4px;
 }
-.unit-card {
+.product-unit {
   background: var(--card-2);
   border-radius: 16px;
   padding: 14px 16px;
@@ -166,19 +166,19 @@ html:has(.dialog[open]) {
   align-items: center;
   gap: 12px;
 }
-.unit-card > div {
+.product-unit > div {
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
-.unit-card .eyebrow {
+.product-unit .eyebrow {
   color: var(--muted);
 }
-.unit-card strong {
+.product-unit strong {
   font-size: 15px;
   font-weight: 600;
 }
-.unit-card small {
+.product-unit small {
   font-size: 12px;
   color: var(--muted);
 }
