@@ -109,7 +109,17 @@ html:has(.dialog[open]) {
 .sheet-body > .full {
   margin-top: 0;
 }
-.sheet-body .hint-link {
+/* A small label above a control, such as "Meal" above the meal switch */
+.sheet-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.sheet-field > .eyebrow {
+  color: var(--muted);
+}
+.sheet-body .hint-link,
+.sheet-body .danger-link {
   margin-top: -6px;
 }
 

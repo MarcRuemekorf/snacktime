@@ -67,15 +67,38 @@ export async function addEntry(entry: NewEntry): Promise<string[]> {
   return addEntries([entry])
 }
 
-/** Change the amount of a logged food; macros scale along. It's then no longer in a unit. */
-export async function updateEntryGrams(entry: DiaryEntry, grams: number): Promise<void> {
-  const macros = scaleMacros(entry, grams / entry.grams)
+/**
+ * Move a logged food to another meal and/or change its amount. A new amount scales the
+ * macros and drops the unit ("1 bowl"); without one, amount, unit and macros stay as logged.
+ */
+export async function updateEntry(entry: DiaryEntry, change: { meal?: MealType; grams?: number }): Promise<void> {
+  const { meal, grams } = change
   unwrap(
     await supabase
       .from('diary_entries')
-      .update({ grams, unit_name: null, unit_count: null, ...macros })
+      .update({
+        ...(meal !== undefined && { meal }),
+        ...(grams !== undefined && {
+          grams,
+          unit_name: null,
+          unit_count: null,
+          ...scaleMacros(entry, grams / entry.grams),
+        }),
+      })
       .eq('id', entry.id),
   )
+}
+
+/**
+ * Put a removed entry back exactly as it was (for Undo): same id, created_at (its place in
+ * the list) and macro snapshot. Not addEntries, which recomputes macros from the food.
+ */
+export async function restoreEntry(entry: DiaryEntry): Promise<void> {
+  // The food may have been deleted since; the entry then keeps its snapshot without a link.
+  const food = entry.food_id
+    ? unwrap<{ id: string }[]>(await supabase.from('foods').select('id').eq('id', entry.food_id))
+    : []
+  unwrap(await supabase.from('diary_entries').insert({ ...entry, food_id: food.length ? entry.food_id : null }))
 }
 
 export async function deleteEntry(id: string): Promise<void> {

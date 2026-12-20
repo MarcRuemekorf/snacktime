@@ -16,6 +16,14 @@ export const MEAL_LABELS: Record<MealType, string> = {
   snack: 'Snacks',
 }
 
+/** Shorter labels where four have to fit side by side, such as the meal switch. */
+export const MEAL_SHORT_LABELS: Record<MealType, string> = {
+  breakfast: 'Breakfast',
+  lunch: 'Lunch',
+  dinner: 'Dinner',
+  snack: 'Snack',
+}
+
 /** The four numbers we track everywhere. */
 export interface Macros {
   kcal: number

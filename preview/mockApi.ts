@@ -81,6 +81,9 @@ let foods: Food[] = [
   { ...food('x1', 'Hagelslag', 'De Ruijter', 450, 5, 70, 17), created_by: 'u2' },
 ]
 
+// Each entry a millisecond after the last, so they keep a clear order (as created_at does for real)
+let clock = Date.now()
+
 // Same snapshot logic as the real addEntries
 const entry = ({ day, meal, food: f, grams, unit }: NewEntry): DiaryEntry => ({
   id: crypto.randomUUID(),
@@ -92,7 +95,7 @@ const entry = ({ day, meal, food: f, grams, unit }: NewEntry): DiaryEntry => ({
   base_unit: f.base_unit,
   unit_name: unit?.name ?? null,
   unit_count: unit?.count ?? null,
-  created_at: new Date().toISOString(),
+  created_at: new Date(clock++).toISOString(),
   ...macrosFor(f, grams),
 })
 
@@ -152,10 +155,26 @@ export const addEntries = async (list: NewEntry[]) => {
   return added.map((e) => e.id)
 }
 export const addEntry = async (one: NewEntry) => addEntries([one])
-export const updateEntryGrams = async (old: DiaryEntry, grams: number) => {
+export const updateEntry = async (old: DiaryEntry, { meal, grams }: { meal?: MealType; grams?: number }) => {
   entries = entries.map((e) =>
-    e.id === old.id ? { ...e, grams, unit_name: null, unit_count: null, ...scaleMacros(old, grams / old.grams) } : e,
+    e.id === old.id
+      ? {
+          ...e,
+          ...(meal !== undefined && { meal }),
+          ...(grams !== undefined && {
+            grams,
+            unit_name: null,
+            unit_count: null,
+            ...scaleMacros(old, grams / old.grams),
+          }),
+        }
+      : e,
   )
+}
+// Back in its old place: before the first entry that was logged after it
+export const restoreEntry = async (old: DiaryEntry) => {
+  const at = entries.findIndex((e) => e.created_at > old.created_at)
+  entries = at < 0 ? [...entries, old] : [...entries.slice(0, at), old, ...entries.slice(at)]
 }
 export const deleteEntry = async (id: string) => {
   entries = entries.filter((e) => e.id !== id)
