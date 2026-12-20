@@ -202,13 +202,18 @@ export const listMyFoods = async (
   const mine = matching(query).filter((f) => f.created_by === userId)
   return { foods: mine.slice(offset, offset + limit), total: mine.length }
 }
-export const findFoodByBarcode = async () => null
+export const findFoodByBarcode = async (barcode: string) =>
+  foods.find((f) => f.barcode === barcode && f.created_by === profile.id) ?? null
 export const deleteFood = async (id: string) => {
   foods = foods.filter((f) => f.id !== id)
 }
 export const saveFood = async (f: NewFood, id?: string): Promise<Food> => {
   // Like the database: the owner is set on create and never changes.
   const owner = foods.find((x) => x.id === id)?.created_by ?? profile.id
+  // Like the database: a barcode is unique per user.
+  if (f.barcode && foods.some((x) => x.barcode === f.barcode && x.created_by === owner && x.id !== id)) {
+    throw new Error('Another food in your list already has this barcode.')
+  }
   const saved: Food = { ...f, id: id ?? crypto.randomUUID(), created_by: owner }
   foods = id ? foods.map((x) => (x.id === id ? saved : x)) : [...foods, saved]
   return saved
