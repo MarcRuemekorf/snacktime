@@ -27,7 +27,7 @@ const screens: Record<string, () => ReactNode> = {
     <AmountSheet
       food={oats}
       initialGrams={60}
-      confirmLabel="Add to breakfast"
+      confirmLabel="Log to breakfast"
       onConfirm={noop}
       onClose={noop}
       onEditFood={noop}

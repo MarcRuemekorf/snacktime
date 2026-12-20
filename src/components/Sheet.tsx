@@ -5,6 +5,8 @@ import Dialog from './Dialog'
 /** A panel that slides up from the bottom of the screen. Tap outside or press Escape to close. */
 export default function Sheet({
   title,
+  eyebrow,
+  display = false,
   badge,
   subtitle,
   onClose,
@@ -12,6 +14,10 @@ export default function Sheet({
   tall = false,
 }: {
   title: string
+  /** A small label above the title ("New product"). */
+  eyebrow?: string
+  /** The title large, in the display font, instead of a small uppercase label. */
+  display?: boolean
   badge?: string | null
   subtitle?: ReactNode
   onClose: () => void
@@ -31,7 +37,8 @@ export default function Sheet({
         <div className="sheet-grabber" aria-hidden="true" />
         <header className="sheet-header">
           <div className="sheet-heading">
-            <div className="sheet-title">
+            {eyebrow && <span className="eyebrow sheet-eyebrow">{eyebrow}</span>}
+            <div className={`sheet-title ${display ? 'sheet-title-display' : ''}`}>
               <h2 id={`${id}-title`}>{title}</h2>
               {badge && <span className="pill">{badge}</span>}
             </div>

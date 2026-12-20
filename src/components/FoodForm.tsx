@@ -45,7 +45,7 @@ export default function FoodForm({
   title: string
   /** Typical values on their way, for a product without any (see matchNevo). Fills the empty fields. */
   fill?: Promise<NevoMatch | null>
-  /** For a new food: "Save and add to breakfast". Without it, the button just saves. */
+  /** For a new food: "Save and log to breakfast". Without it, the button just saves. */
   addLabel?: string | null
   /** `add`: go on to choose an amount. `done`: only saved. */
   onSaved: (food: Food, then: 'add' | 'done') => void
