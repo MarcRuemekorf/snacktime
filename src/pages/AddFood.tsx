@@ -1,4 +1,4 @@
-import { ChevronLeft, ScanBarcode, Search, Sparkles, X } from 'lucide-react'
+import { ChevronLeft, ScanBarcode, Sparkles } from 'lucide-react'
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import AiLogCard from '../components/AiLogCard'
@@ -9,6 +9,7 @@ import FoodForm from '../components/FoodForm'
 import { FoodRow, SavedMealRow } from '../components/FoodRows'
 import MealSelect from '../components/MealSelect'
 import NewProductSheet from '../components/NewProductSheet'
+import SearchField from '../components/SearchField'
 import { useAddedToast } from '../components/useAddedToast'
 import { type AiStart, useAiLog } from '../components/useAiLog'
 import { useFormPage } from '../components/useFormPage'
@@ -418,16 +419,7 @@ export default function AddFood() {
       )}
 
       <div className="search-row">
-        <label className="search-field">
-          <Search size="1.125rem" />
-          <span className="visually-hidden">Search your foods</span>
-          <input type="search" placeholder="Search your foods" value={query} onChange={(e) => search(e.target.value)} />
-          {searching && (
-            <button type="button" className="clear" onClick={() => search('')} aria-label="Clear search">
-              <X />
-            </button>
-          )}
-        </label>
+        <SearchField label="Search your foods" placeholder="Search your foods" value={query} onChange={search} />
         <button
           type="button"
           className="icon-button icon-button-big"

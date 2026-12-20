@@ -179,45 +179,8 @@
 .ai-card + .search-row {
   margin-top: 8px;
 }
-.search-field {
+.search-row > .search-field {
   flex: 1;
-  min-width: 0;
-  margin: 0;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 52px;
-  padding: 0 4px 0 16px;
-  border-radius: 14px;
-  background: var(--card);
-  color: var(--muted);
-}
-.search-field:focus-within {
-  box-shadow: inset 0 0 0 2px var(--accent);
-}
-.search-field input {
-  flex: 1;
-  min-width: 0;
-  height: auto;
-  margin: 0;
-  /* Room for the text cursor: at 0 the browser clips it at the edge. */
-  padding: 0 0 0 2px;
-  background: transparent;
-  box-shadow: none;
-}
-/* The placeholder is drawn over the cursor; start it just after it. */
-.search-field input::placeholder {
-  padding-left: 2px;
-}
-.search-field input::-webkit-search-cancel-button {
-  display: none;
-}
-.search-field .clear {
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  color: var(--muted);
 }
 
 /* Brand filter: one row of chips from edge to edge, scrolling sideways */

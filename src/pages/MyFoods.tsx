@@ -1,7 +1,8 @@
-import { ChevronRight, Search, X } from 'lucide-react'
+import { ChevronRight } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import FoodForm from '../components/FoodForm'
 import SavedHeader from '../components/SavedHeader'
+import SearchField from '../components/SearchField'
 import { useFormPage } from '../components/useFormPage'
 import { useToast } from '../components/useToast'
 import { listMyFoods } from '../lib/api'
@@ -98,21 +99,7 @@ export default function MyFoods() {
     <>
       <SavedHeader />
 
-      <label className="search-field">
-        <Search size="1.125rem" />
-        <span className="visually-hidden">Search your foods</span>
-        <input
-          type="search"
-          placeholder="Search your foods"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-        />
-        {query && (
-          <button type="button" className="clear" onClick={() => setQuery('')} aria-label="Clear search">
-            <X />
-          </button>
-        )}
-      </label>
+      <SearchField label="Search your foods" placeholder="Search your foods" value={query} onChange={setQuery} />
 
       {list && total > 0 && (
         <span className="eyebrow section-label">
