@@ -134,6 +134,16 @@ export type Database = {
       }
       profiles: {
         Row: {
+          calc_at: string | null
+          calc_birth_year: number | null
+          calc_daily_life: string | null
+          calc_goal: string | null
+          calc_height_cm: number | null
+          calc_pace: string | null
+          calc_sex: string | null
+          calc_target_kg: number | null
+          calc_weight_kg: number | null
+          calc_workouts: string | null
           display_name: string | null
           id: string
           target_carbs: number
@@ -143,6 +153,16 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          calc_at?: string | null
+          calc_birth_year?: number | null
+          calc_daily_life?: string | null
+          calc_goal?: string | null
+          calc_height_cm?: number | null
+          calc_pace?: string | null
+          calc_sex?: string | null
+          calc_target_kg?: number | null
+          calc_weight_kg?: number | null
+          calc_workouts?: string | null
           display_name?: string | null
           id: string
           target_carbs?: number
@@ -151,6 +171,16 @@ export type Database = {
           target_protein?: number
         }
         Update: {
+          calc_at?: string | null
+          calc_birth_year?: number | null
+          calc_daily_life?: string | null
+          calc_goal?: string | null
+          calc_height_cm?: number | null
+          calc_pace?: string | null
+          calc_sex?: string | null
+          calc_target_kg?: number | null
+          calc_weight_kg?: number | null
+          calc_workouts?: string | null
           display_name?: string | null
           id?: string
           target_carbs?: number

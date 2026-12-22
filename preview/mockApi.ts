@@ -137,6 +137,17 @@ let savedMeals: SavedMeal[] = [
 const profile: Profile = {
   id: 'u1',
   display_name: null,
+  // The calculator hasn't been used yet.
+  calc_sex: null,
+  calc_birth_year: null,
+  calc_height_cm: null,
+  calc_weight_kg: null,
+  calc_daily_life: null,
+  calc_workouts: null,
+  calc_goal: null,
+  calc_target_kg: null,
+  calc_pace: null,
+  calc_at: null,
   target_kcal: 2000,
   target_protein: 140,
   target_carbs: 220,

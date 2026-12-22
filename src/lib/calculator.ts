@@ -1,0 +1,123 @@
+// The targets calculator: works out daily calories and macros from someone's body,
+// daily life and goal. Pure functions only, so the numbers are easy to check by hand.
+
+export type Sex = 'male' | 'female'
+export type DailyLife = 'sitting' | 'feet' | 'physical'
+export type Workouts = '0' | '1-2' | '3-4' | '5+'
+export type Goal = 'lose' | 'maintain' | 'gain'
+export type Pace = 'easy' | 'steady' | 'fast'
+
+export interface Body {
+  sex: Sex
+  age: number
+  heightCm: number
+  weightKg: number
+  dailyLife: DailyLife
+  workouts: Workouts
+}
+
+// Factors in thousandths and paces in grams keep the sums in whole numbers, so
+// floating point can't turn 4 kg at 0.4 kg a week into 10.000001 (and so 11) weeks.
+const DAILY_LIFE_BASE: Record<DailyLife, number> = { sitting: 1200, feet: 1350, physical: 1500 }
+const WORKOUTS_ADD: Record<Workouts, number> = { '0': 0, '1-2': 100, '3-4': 175, '5+': 250 }
+
+export const PACE_GRAMS: Record<'lose' | 'gain', Record<Pace, number>> = {
+  lose: { easy: 250, steady: 400, fast: 600 },
+  gain: { easy: 100, steady: 250, fast: 400 },
+}
+
+/** A kg of body weight is about 7,700 kcal, so each kg per week is 1,100 kcal a day. */
+const KCAL_PER_KG_PER_WEEK = 1100
+
+export const FLOOR_KCAL: Record<Sex, number> = { male: 1500, female: 1200 }
+
+export const LIMITS = {
+  age: { min: 15, max: 100 },
+  height: { min: 100, max: 250 },
+  weight: { min: 30, max: 300 },
+}
+
+/** Basal metabolic rate (Mifflin-St Jeor), in kcal a day. */
+export function bmr(body: Body): number {
+  return 10 * body.weightKg + 6.25 * body.heightCm - 5 * body.age + (body.sex === 'male' ? 5 : -161)
+}
+
+/** What keeps the weight steady, rounded to 10 kcal. */
+export function maintenance(body: Body): number {
+  const factor = DAILY_LIFE_BASE[body.dailyLife] + WORKOUTS_ADD[body.workouts]
+  return Math.round((bmr(body) * factor) / 10_000) * 10
+}
+
+/** Pace in kg per week, e.g. 0.4. */
+export function paceKg(goal: 'lose' | 'gain', pace: Pace): number {
+  return PACE_GRAMS[goal][pace] / 1000
+}
+
+export interface GoalKcal {
+  kcal: number
+  /** True when the goal was raised to the safety floor. */
+  capped: boolean
+}
+
+export function goalKcal(maintenanceKcal: number, sex: Sex, goal: Goal, pace: Pace): GoalKcal {
+  let kcal = maintenanceKcal
+  if (goal !== 'maintain') {
+    const change = (PACE_GRAMS[goal][pace] * KCAL_PER_KG_PER_WEEK) / 1000
+    kcal = goal === 'lose' ? kcal - change : kcal + change
+  }
+  const floor = FLOOR_KCAL[sex]
+  return kcal < floor ? { kcal: floor, capped: true } : { kcal, capped: false }
+}
+
+/** Whole weeks to go from one weight to the other at a pace. */
+export function weeksTo(weightKg: number, targetKg: number, goal: 'lose' | 'gain', pace: Pace): number {
+  const grams = Math.round(Math.abs(targetKg - weightKg) * 1000)
+  return Math.ceil(grams / PACE_GRAMS[goal][pace])
+}
+
+export interface Macros {
+  protein: number
+  carbs: number
+  fat: number
+}
+
+/** Protein and fat per kg of the target weight; carbs fill the rest of the calories. */
+export function macros(kcal: number, weightKg: number): Macros {
+  const protein = Math.round(1.8 * weightKg)
+  const fat = Math.round(0.8 * weightKg)
+  const carbs = Math.max(0, Math.round((kcal - protein * 4 - fat * 9) / 4))
+  return { protein, carbs, fat }
+}
+
+function within(value: number, limits: { min: number; max: number }): boolean {
+  return Number.isFinite(value) && value >= limits.min && value <= limits.max
+}
+
+export function validAge(age: number): boolean {
+  return Number.isInteger(age) && within(age, LIMITS.age)
+}
+
+export function validHeight(cm: number): boolean {
+  return within(cm, LIMITS.height)
+}
+
+export function validWeight(kg: number): boolean {
+  return within(kg, LIMITS.weight)
+}
+
+/** A target weight has to be a weight, on the side of the current weight that the goal points to. */
+export function validTarget(goal: Goal, weightKg: number, targetKg: number): boolean {
+  if (goal === 'maintain') return true
+  if (!validWeight(targetKg)) return false
+  return goal === 'lose' ? targetKg < weightKg : targetKg > weightKg
+}
+
+/** Formats a kg amount without trailing zeros: 4, 3.5, 0.25. */
+export function formatKg(kg: number): string {
+  return String(Math.round(kg * 100) / 100)
+}
+
+/** Rounds to the nearest 0.5 kg, for the short summary in Settings. */
+export function halfKg(kg: number): number {
+  return Math.round(kg * 2) / 2
+}
