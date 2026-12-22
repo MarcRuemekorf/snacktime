@@ -31,6 +31,8 @@
   --ink: #111111; /* text on white surfaces */
   --paper: #ffffff;
   --tab: #e4e4e4; /* secondary button */
+  /* A thin ring that lifts a card off the page (a shadow, so it may be a raw colour) */
+  --ring: 0 0 0 1px rgba(17, 17, 17, 0.07), 0 1px 3px rgba(17, 17, 17, 0.06);
 
   /* Blue light */
   --bg: #ececec;
@@ -126,6 +128,8 @@
     --macro-over-gap: 2px;
     --accent-text: #5be28a;
     --tab-active: #5be28a;
+    --tab: #383838;
+    --ring: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
     --tabbar-shadow: 0 0 0 1px rgb(255 255 255 / 0.06), 0 -6px 24px rgb(0 0 0 / 0.55), 0 10px 30px rgb(0 0 0 / 0.6);
     --sparkle: #2fc98a; /* darker green, visible on the white field */
     --ai-send: var(--hero);

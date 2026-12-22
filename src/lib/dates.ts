@@ -46,3 +46,13 @@ function shortDate(day: string): string {
     month: 'short',
   })
 }
+
+/** "2 Mar 2027" */
+export function fullDate(day: string): string {
+  return fromISODay(day).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+}
+
+/** "22 Dec" */
+export function dayMonth(day: string): string {
+  return fromISODay(day).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
+}

@@ -10,6 +10,7 @@
   border-radius: 18px;
   padding: 14px 12px;
   background: var(--card);
+  box-shadow: var(--ring);
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -49,14 +50,14 @@
   color: var(--muted);
 }
 .target-kcal {
-  background: var(--hero);
-  color: var(--hero-text);
+  color: var(--text);
   border-radius: 22px;
   padding: 16px 18px;
   gap: 4px;
 }
 .target-kcal .target-label {
   font-size: 12px;
+  color: var(--accent-text);
 }
 .target-kcal input {
   width: 4ch;
@@ -65,10 +66,10 @@
   line-height: 1;
 }
 .target-kcal input:focus-visible {
-  box-shadow: 0 3px 0 var(--hero-text);
+  box-shadow: 0 3px 0 var(--accent);
 }
 .target-kcal .target-unit {
-  color: var(--hero-text);
+  color: var(--text);
   font-size: 14px;
   font-weight: 600;
 }
@@ -95,6 +96,7 @@
   padding: 12px 12px 12px 16px;
   border-radius: 18px;
   background: var(--card);
+  box-shadow: var(--ring);
   font-size: 13px;
   color: var(--muted);
 }
@@ -103,6 +105,40 @@
   text-overflow: ellipsis;
 }
 .account .secondary {
+  min-height: 44px;
+  font-size: 14px;
+  border-radius: 12px;
+  padding: 0 14px;
+  flex-shrink: 0;
+}
+
+/* "Not sure what to aim for?" / "Calculated for you": the way into the calculator */
+.calc-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 12px 12px 16px;
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: var(--ring);
+}
+.calc-card-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.calc-card-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+.calc-card-line {
+  font-size: 12px;
+  color: var(--muted);
+}
+.calc-card .secondary {
   min-height: 44px;
   font-size: 14px;
   border-radius: 12px;
