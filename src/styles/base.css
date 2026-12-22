@@ -265,7 +265,7 @@ button:disabled {
 }
 .secondary {
   background: var(--tab);
-  color: var(--ink);
+  color: var(--text);
   font-weight: 600;
 }
 .danger {
