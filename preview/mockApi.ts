@@ -3,7 +3,7 @@
 import type { NewEntry } from '../src/lib/api'
 import { addDays, today } from '../src/lib/dates'
 import { macrosFor, scaleMacros } from '../src/lib/nutrition'
-import type { DiaryEntry, Food, FoodUnit, MealType, NewFood, Profile, SavedMeal } from '../src/lib/types'
+import type { DiaryEntry, Food, FoodUnit, MealType, NewFood, Profile, SavedMeal, UnitChoice } from '../src/lib/types'
 
 // Type-only guard: compiling fails when this file stops matching src/lib/api.ts
 // (a function added, removed or changed there), so the preview can't silently fall behind.
@@ -155,7 +155,10 @@ export const addEntries = async (list: NewEntry[]) => {
   return added.map((e) => e.id)
 }
 export const addEntry = async (one: NewEntry) => addEntries([one])
-export const updateEntry = async (old: DiaryEntry, { meal, grams }: { meal?: MealType; grams?: number }) => {
+export const updateEntry = async (
+  old: DiaryEntry,
+  { meal, grams, unit }: { meal?: MealType; grams?: number; unit?: UnitChoice },
+) => {
   entries = entries.map((e) =>
     e.id === old.id
       ? {
@@ -163,8 +166,8 @@ export const updateEntry = async (old: DiaryEntry, { meal, grams }: { meal?: Mea
           ...(meal !== undefined && { meal }),
           ...(grams !== undefined && {
             grams,
-            unit_name: null,
-            unit_count: null,
+            unit_name: unit?.name ?? null,
+            unit_count: unit?.count ?? null,
             ...scaleMacros(old, grams / old.grams),
           }),
         }
@@ -221,6 +224,7 @@ export const listMyFoods = async (
   const mine = matching(query).filter((f) => f.created_by === userId)
   return { foods: mine.slice(offset, offset + limit), total: mine.length }
 }
+export const getFood = async (id: string) => foods.find((f) => f.id === id && f.created_by === profile.id) ?? null
 export const findFoodByBarcode = async (barcode: string) =>
   foods.find((f) => f.barcode === barcode && f.created_by === profile.id) ?? null
 export const deleteFood = async (id: string) => {

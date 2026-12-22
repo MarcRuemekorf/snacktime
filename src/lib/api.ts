@@ -69,10 +69,14 @@ export async function addEntry(entry: NewEntry): Promise<string[]> {
 
 /**
  * Move a logged food to another meal and/or change its amount. A new amount scales the
- * macros and drops the unit ("1 bowl"); without one, amount, unit and macros stay as logged.
+ * macros from the entry's snapshot and stores the unit it was entered in ("2 × bowl"), or
+ * none for grams; without one, amount, unit and macros stay as logged.
  */
-export async function updateEntry(entry: DiaryEntry, change: { meal?: MealType; grams?: number }): Promise<void> {
-  const { meal, grams } = change
+export async function updateEntry(
+  entry: DiaryEntry,
+  change: { meal?: MealType; grams?: number; unit?: UnitChoice },
+): Promise<void> {
+  const { meal, grams, unit } = change
   unwrap(
     await supabase
       .from('diary_entries')
@@ -80,8 +84,8 @@ export async function updateEntry(entry: DiaryEntry, change: { meal?: MealType; 
         ...(meal !== undefined && { meal }),
         ...(grams !== undefined && {
           grams,
-          unit_name: null,
-          unit_count: null,
+          unit_name: unit?.name ?? null,
+          unit_count: unit?.count ?? null,
           ...scaleMacros(entry, grams / entry.grams),
         }),
       })
@@ -192,6 +196,11 @@ export async function listMyFoods(
   if (q) request = request.or(`name.ilike.%${q}%,brand.ilike.%${q}%`)
   const { data, count, error } = await request.order('name').range(offset, offset + limit - 1)
   return { foods: unwrap<Food[]>({ data, error }), total: count ?? 0 }
+}
+
+/** One of your foods, or null if it's gone (row-level security hides other people's). */
+export async function getFood(id: string): Promise<Food | null> {
+  return unwrap(await supabase.from('foods').select('*').eq('id', id).maybeSingle())
 }
 
 export async function findFoodByBarcode(barcode: string): Promise<Food | null> {
