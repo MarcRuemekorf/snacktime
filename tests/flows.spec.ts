@@ -170,6 +170,65 @@ test('move a logged item to another meal', async ({ page }) => {
   await expect(meal('Breakfast').getByRole('button', { name: /^Edit Skyr naturel/ })).toHaveCount(0)
 })
 
+test('change a logged item in its unit, then back to grams', async ({ page }) => {
+  await page.goto('/#/')
+  const breakfast = page.locator('section.meal', { has: page.getByRole('heading', { name: 'Breakfast' }) })
+  const banana = breakfast.getByRole('button', { name: /^Edit Banaan/ })
+
+  await banana.click()
+  const sheet = page.getByRole('dialog', { name: /^Banaan/ })
+  const amountIn = sheet.getByRole('radiogroup', { name: 'Amount in' })
+  await expect(amountIn.getByRole('radio', { name: 'Grams' })).toHaveAttribute('aria-checked', 'false')
+  await expect(amountIn.getByRole('radio', { name: 'Piece' })).toHaveAttribute('aria-checked', 'true')
+  const pieces = sheet.getByLabel('Amount in piece')
+  await expect(pieces).toHaveValue('1')
+  await expect(sheet).toContainText('= 120 g')
+
+  await pieces.fill('2')
+  await expect(sheet).toContainText('= 240 g')
+  await sheet.getByRole('button', { name: 'Save changes' }).click()
+  await expect(sheet).toBeHidden()
+  await expect(banana).toHaveAccessibleName('Edit Banaan, 2 × piece, 214 kcal')
+
+  // Back in grams: about the same amount, and the unit is gone once saved
+  await banana.click()
+  await amountIn.getByRole('radio', { name: 'Grams' }).click()
+  const grams = sheet.getByLabel('Amount in grams')
+  await expect(grams).toHaveValue('240')
+  await expect(sheet).not.toContainText('= ')
+  await grams.fill('150')
+  await sheet.getByRole('button', { name: 'Save changes' }).click()
+  await expect(banana).toHaveAccessibleName('Edit Banaan, 150 g, 134 kcal')
+})
+
+test('change an item logged in grams to a unit of its food; a food without units has no switch', async ({ page }) => {
+  await page.goto('/#/')
+  const breakfast = page.locator('section.meal', { has: page.getByRole('heading', { name: 'Breakfast' }) })
+  const oats = breakfast.getByRole('button', { name: /^Edit Havermout/ })
+
+  await oats.click()
+  const sheet = page.getByRole('dialog', { name: /^Havermout/ })
+  const amountIn = sheet.getByRole('radiogroup', { name: 'Amount in' })
+  await expect(sheet.getByText('Amount in', { exact: true })).toBeVisible()
+  await expect(amountIn.getByRole('radio', { name: 'Grams' })).toHaveAttribute('aria-checked', 'true')
+  await expect(sheet.getByLabel('Amount in grams')).toHaveValue('60')
+
+  await amountIn.getByRole('radio', { name: 'Bowl' }).click()
+  const bowls = sheet.getByLabel('Amount in bowl')
+  await expect(bowls).toHaveValue('1')
+  await expect(sheet).toContainText('= 60 g')
+  await bowls.fill('2')
+  await sheet.getByRole('button', { name: 'Save changes' }).click()
+  await expect(sheet).toBeHidden()
+  await expect(oats).toHaveAccessibleName('Edit Havermout (AH), 2 × bowl, 446 kcal')
+
+  await breakfast.getByRole('button', { name: /^Edit Skyr naturel/ }).click()
+  const skyr = page.getByRole('dialog', { name: /^Skyr naturel/ })
+  await expect(skyr.getByLabel('Amount in grams')).toHaveValue('250')
+  await expect(skyr.getByRole('radiogroup', { name: 'Amount in' })).toHaveCount(0)
+  await expect(skyr.getByText('Amount in', { exact: true })).toHaveCount(0)
+})
+
 test('remove a logged item and undo it', async ({ page }) => {
   await page.goto('/#/')
   const breakfast = page.locator('section.meal', { has: page.getByRole('heading', { name: 'Breakfast' }) })
