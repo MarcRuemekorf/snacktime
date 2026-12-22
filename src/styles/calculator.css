@@ -1,0 +1,317 @@
+/* The targets calculator: three steps, from Settings. The page padding comes from .app. */
+.calc {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.calc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.calc-back {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: var(--ring);
+  color: var(--text);
+}
+.calc-step {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.calc-title {
+  margin: 4px 0 6px;
+  font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
+  font-weight: 800;
+  font-size: 40px;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: var(--text);
+}
+.calc-label {
+  padding: 6px 2px 0;
+  color: var(--muted);
+}
+.calc-note {
+  margin: 0;
+  padding: 0 2px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.calc-next {
+  width: 100%;
+  min-height: 58px;
+  margin-top: 6px;
+  border-radius: 14px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+/* Age, height and weight */
+.calc-numbers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.calc-number,
+.calc-macro {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 12px;
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: var(--ring);
+}
+.calc-number-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.calc-number-value {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+.calc-number input {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
+  font-weight: 800;
+  font-size: 26px;
+  letter-spacing: -0.03em;
+  color: var(--text);
+}
+.calc-number input:focus-visible,
+.calc-target input:focus-visible {
+  outline: none;
+  box-shadow: 0 2px 0 var(--accent);
+}
+.calc-number-unit,
+.calc-target-unit {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* A card of choices with a description each: daily life and pace */
+.radio-list {
+  display: flex;
+  flex-direction: column;
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: var(--ring);
+  overflow: hidden;
+}
+.radio-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 10px 16px;
+  text-align: left;
+  color: var(--text);
+}
+.radio-row + .radio-row {
+  border-top: 1px solid var(--line);
+}
+.radio-dot {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px var(--muted);
+  opacity: 0.5;
+}
+.radio-row[aria-checked='true'] .radio-dot {
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: none;
+  opacity: 1;
+}
+.radio-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.radio-title {
+  font-size: 15px;
+  font-weight: 600;
+}
+.radio-description {
+  font-size: 12px;
+  color: var(--muted);
+}
+.radio-aside {
+  flex-shrink: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+/* Maintenance (step 2) and the daily goal (step 3) */
+.calc-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 18px;
+  border-radius: 22px;
+  background: var(--card);
+  box-shadow: var(--ring);
+  color: var(--text);
+}
+.calc-hero-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-text);
+}
+.calc-hero-value {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+.calc-hero-value-56 {
+  font-size: 56px;
+}
+.calc-hero-value-72 {
+  font-size: 72px;
+}
+.calc-hero-unit {
+  font-family: var(--font);
+  font-stretch: normal;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.calc-hero-note,
+.calc-hero-line {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+/* Target weight (step 2) */
+.calc-target {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: var(--ring);
+}
+.calc-target-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.calc-target-label {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}
+.calc-target-line {
+  font-size: 12px;
+  color: var(--muted);
+}
+.calc-target-value {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.calc-target input {
+  width: 3.2ch;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  text-align: right;
+  font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
+  font-weight: 800;
+  font-size: 34px;
+  letter-spacing: -0.03em;
+  color: var(--text);
+}
+
+/* Protein, carbs and fat (step 3) */
+.calc-macros {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.calc-macro-value {
+  font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
+  font-weight: 800;
+  font-size: 26px;
+  letter-spacing: -0.03em;
+  color: var(--text);
+}
+.calc-macro-unit {
+  font-family: var(--font);
+  font-stretch: normal;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+.calc-macro-caption {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* Target weight, pace and date (step 3) */
+.calc-summary {
+  margin: 0;
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: var(--ring);
+}
+.calc-summary-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 16px;
+  font-size: 14px;
+}
+.calc-summary-row + .calc-summary-row {
+  border-top: 1px solid var(--line);
+}
+.calc-summary-row dt {
+  color: var(--muted);
+}
+.calc-summary-row dd {
+  margin: 0;
+  color: var(--text);
+}

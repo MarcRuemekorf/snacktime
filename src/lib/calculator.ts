@@ -1,3 +1,6 @@
+import { dayMonth } from './dates'
+import { fmtInput } from './nutrition'
+
 // The targets calculator: works out daily calories and macros from someone's body,
 // daily life and goal. Pure functions only, so the numbers are easy to check by hand.
 
@@ -112,12 +115,18 @@ export function validTarget(goal: Goal, weightKg: number, targetKg: number): boo
   return goal === 'lose' ? targetKg < weightKg : targetKg > weightKg
 }
 
-/** Formats a kg amount without trailing zeros: 4, 3.5, 0.25. */
+/** A kg amount the way the app writes numbers, without trailing zeros: "4", "3,5", "0,25". */
 export function formatKg(kg: number): string {
-  return String(Math.round(kg * 100) / 100)
+  return fmtInput(Math.round(kg * 100) / 100)
 }
 
 /** Rounds to the nearest 0.5 kg, for the short summary in Settings. */
 export function halfKg(kg: number): number {
   return Math.round(kg * 2) / 2
+}
+
+/** The second line of the Settings card: "22 Dec · lose 4 kg, steady" or "22 Dec · maintain". */
+export function summaryLine(day: string, goal: Goal, weightKg: number, targetKg: number | null, pace: Pace): string {
+  if (goal === 'maintain' || targetKg == null) return `${dayMonth(day)} · maintain`
+  return `${dayMonth(day)} · ${goal} ${formatKg(halfKg(Math.abs(targetKg - weightKg)))} kg, ${pace}`
 }

@@ -539,3 +539,148 @@ test('create a food from My foods, then delete it', async ({ page }) => {
   await expect(page.getByText('34 foods · A–Z')).toBeVisible()
   await expect(page.getByRole('button', { name: /^Aardbeien/ })).toHaveCount(0)
 })
+
+// The calculator's dates, written the way the app writes them.
+function inDays(days: number, options: Intl.DateTimeFormatOptions): string {
+  const date = new Date()
+  date.setDate(date.getDate() + days)
+  return date.toLocaleDateString('en-GB', options)
+}
+
+/** Fills in step 1 of the calculator and goes on to step 2. */
+async function aboutYou(
+  page: import('@playwright/test').Page,
+  answers: { sex?: 'Male' | 'Female'; age: string; height: string; weight: string; workouts?: string },
+) {
+  if (answers.sex) await page.getByRole('radio', { name: answers.sex, exact: true }).click()
+  await page.getByLabel('Age').fill(answers.age)
+  await page.getByLabel('Height').fill(answers.height)
+  await page.getByLabel('Weight').fill(answers.weight)
+  if (answers.workouts) await page.getByRole('radio', { name: answers.workouts, exact: true }).click()
+  await page.getByRole('button', { name: 'Next: your goal' }).click()
+}
+
+test('work out the daily targets with the calculator', async ({ page }) => {
+  await page.goto('/#/settings')
+  await expect(page.getByText('Not sure what to aim for?')).toBeVisible()
+  await page.getByRole('button', { name: 'Calculate' }).click()
+
+  // Step 1: about you, starting from the defaults.
+  await expect(page.getByRole('heading', { name: 'About you' })).toBeVisible()
+  await expect(page.getByText('Step 1 of 3')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Settings' })).toHaveCount(0) // no tab bar
+  await expect(page.getByRole('radio', { name: 'Male', exact: true })).toHaveAttribute('aria-checked', 'true')
+  await expect(page.getByRole('radio', { name: /Mostly sitting/ })).toHaveAttribute('aria-checked', 'true')
+  await expect(page.getByRole('radio', { name: '3–4' })).toHaveAttribute('aria-checked', 'true')
+  const next = page.getByRole('button', { name: 'Next: your goal' })
+  await expect(next).toBeDisabled()
+  await page.getByLabel('Age').fill('14') // too young
+  await page.getByLabel('Height').fill('180')
+  await page.getByLabel('Weight').fill('82')
+  await expect(next).toBeDisabled()
+  await aboutYou(page, { age: '34', height: '180', weight: '82' })
+
+  // Step 2: your goal.
+  await expect(page.getByRole('heading', { name: 'Your goal' })).toBeVisible()
+  await expect(page.getByText('Step 2 of 3')).toBeVisible()
+  await expect(page.getByText('2.450kcal')).toBeVisible()
+  await expect(page.getByRole('radio', { name: 'Lose' })).toHaveAttribute('aria-checked', 'true')
+  await expect(page.getByText('Enter a weight below your 82 kg now')).toBeVisible()
+  const seeTargets = page.getByRole('button', { name: 'See my targets' })
+  await expect(seeTargets).toBeDisabled()
+  await page.getByLabel('Target weight').fill('85') // the wrong side for losing weight
+  await expect(seeTargets).toBeDisabled()
+  await page.getByLabel('Target weight').fill('78')
+  await expect(page.getByText('4 kg below your 82 kg now')).toBeVisible()
+  await expect(page.getByRole('radio', { name: /^Easy/ })).toHaveAccessibleName(
+    'Easy 0,25 kg per week · about 16 weeks 2.175 kcal',
+  )
+  await expect(page.getByRole('radio', { name: /^Steady/ })).toHaveAccessibleName(
+    'Steady 0,4 kg per week · about 10 weeks 2.010 kcal',
+  )
+  await expect(page.getByRole('radio', { name: /^Steady/ })).toHaveAttribute('aria-checked', 'true')
+  await expect(page.getByRole('radio', { name: /^Fast/ })).toHaveAccessibleName(
+    'Fast 0,6 kg per week · about 7 weeks 1.790 kcal',
+  )
+
+  // Gain shows its own paces; Maintain hides the target and the pace.
+  await page.getByRole('radio', { name: 'Gain' }).click()
+  await page.getByLabel('Target weight').fill('85')
+  await expect(page.getByText('3 kg above your 82 kg now')).toBeVisible()
+  await expect(page.getByRole('radio', { name: /^Steady/ })).toHaveAccessibleName(
+    'Steady 0,25 kg per week · about 12 weeks 2.725 kcal',
+  )
+  await page.getByRole('radio', { name: 'Maintain' }).click()
+  await expect(page.getByLabel('Target weight')).toHaveCount(0)
+  await expect(page.getByText('How fast')).toHaveCount(0)
+  await page.getByRole('radio', { name: 'Lose' }).click()
+  await page.getByLabel('Target weight').fill('78')
+
+  // Back keeps the answers.
+  await page.getByRole('button', { name: 'Back' }).click()
+  await expect(page.getByLabel('Age')).toHaveValue('34')
+  await page.getByRole('button', { name: 'Next: your goal' }).click()
+  await expect(page.getByLabel('Target weight')).toHaveValue('78')
+  await seeTargets.click()
+
+  // Step 3: your targets.
+  await expect(page.getByRole('heading', { name: 'Your targets' })).toBeVisible()
+  await expect(page.getByText('Step 3 of 3')).toBeVisible()
+  await expect(page.getByText('2.010kcal')).toBeVisible()
+  await expect(page.getByText('440 under your maintenance of about 2.450')).toBeVisible()
+  await expect(page.getByText('140 g1,8 g per kg')).toBeVisible()
+  await expect(page.getByText('223 gthe rest')).toBeVisible()
+  await expect(page.getByText('62 g0,8 g per kg')).toBeVisible()
+  await expect(page.getByText('Target weight78 kg')).toBeVisible()
+  await expect(page.getByText('Pace0,4 kg per week')).toBeVisible()
+  const arrival = inDays(70, { day: 'numeric', month: 'short', year: 'numeric' })
+  await expect(page.getByText(`You get there around${arrival}`)).toBeVisible()
+  await page.getByRole('button', { name: 'Save as my targets' }).click()
+
+  // Back in Settings with the new targets.
+  await expect(page).toHaveURL(/#\/settings$/)
+  await expect(page.getByRole('status')).toHaveText('Targets saved')
+  await expect(page.getByLabel('Calories')).toHaveValue('2010')
+  await expect(page.getByLabel('Protein')).toHaveValue('140')
+  await expect(page.getByText('Calculated for you')).toBeVisible()
+  await expect(page.getByText(`${inDays(0, { day: 'numeric', month: 'short' })} · lose 4 kg, steady`)).toBeVisible()
+
+  // Recalculate starts from the saved answers.
+  await page.getByRole('button', { name: 'Recalculate' }).click()
+  await expect(page.getByLabel('Age')).toHaveValue('34')
+  await expect(page.getByLabel('Weight')).toHaveValue('82')
+  await page.getByRole('button', { name: 'Next: your goal' }).click()
+  await expect(page.getByLabel('Target weight')).toHaveValue('78')
+})
+
+test('the calculator never goes below the safety floor', async ({ page }) => {
+  await page.goto('/#/settings/calculator/1')
+  await aboutYou(page, { sex: 'Female', age: '30', height: '160', weight: '50', workouts: '0' })
+  await page.getByLabel('Target weight').fill('45')
+  await expect(page.getByRole('radio', { name: /^Fast/ })).toContainText('1.200 kcal')
+  await page.getByRole('radio', { name: /^Fast/ }).click()
+  await page.getByRole('button', { name: 'See my targets' }).click()
+  await expect(page.getByText('1.200kcal')).toBeVisible()
+  await expect(page.getByText('Capped at 1.200 kcal, the lowest we suggest.')).toBeVisible()
+})
+
+test('targets set by hand replace the calculated ones', async ({ page }) => {
+  // A later step opened directly, without answers, starts at step 1.
+  await page.goto('/#/settings/calculator/3')
+  await expect(page.getByRole('heading', { name: 'About you' })).toBeVisible()
+
+  await aboutYou(page, { age: '34', height: '180', weight: '82' })
+  await page.getByRole('radio', { name: 'Maintain' }).click()
+  await page.getByRole('button', { name: 'See my targets' }).click()
+  await expect(page.getByText('Same as your maintenance')).toBeVisible()
+  await expect(page.getByText('GoalMaintain your weight')).toBeVisible()
+  await page.getByRole('button', { name: 'Save as my targets' }).click()
+  await expect(page.getByText(`${inDays(0, { day: 'numeric', month: 'short' })} · maintain`)).toBeVisible()
+
+  await page.getByLabel('Calories').fill('2300')
+  await page.getByRole('button', { name: 'Save targets' }).click()
+  await expect(page.getByText('Not sure what to aim for?')).toBeVisible()
+  // The answers are kept for next time.
+  await page.getByRole('button', { name: 'Calculate' }).click()
+  await expect(page.getByLabel('Age')).toHaveValue('34')
+})

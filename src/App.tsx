@@ -7,6 +7,7 @@ import { ProfileContext } from './lib/profileContext'
 import { isConfigured, supabase } from './lib/supabase'
 import type { Profile } from './lib/types'
 import AddFood from './pages/AddFood'
+import Calculator from './pages/Calculator'
 import Diary from './pages/Diary'
 import Login from './pages/Login'
 import MyFoods from './pages/MyFoods'
@@ -55,11 +56,15 @@ export default function App() {
   )
 }
 
-/** The pages, and the tab bar on all but "Add food" and the food form, which have their own back button. */
+/** The pages, and the tab bar on all but "Add food", the food form and the calculator, which have their own back button. */
 function Screens() {
   const { pathname, search } = useLocation()
   // The food form (?food=) is a page of its own, with a back arrow instead of the tab bar.
-  const withTabbar = !pathname.startsWith('/add') && !new URLSearchParams(search).has('food')
+  // The calculator's steps have their own back button too.
+  const withTabbar =
+    !pathname.startsWith('/add') &&
+    !pathname.startsWith('/settings/calculator') &&
+    !new URLSearchParams(search).has('food')
   return (
     <>
       <main className={withTabbar ? 'app' : 'app app-no-tabbar'}>
@@ -71,6 +76,7 @@ function Screens() {
           <Route path="/foods" element={<MyFoods />} />
           <Route path="/meals" element={<SavedMeals />} />
           <Route path="/settings" element={<Settings />} />
+          <Route path="/settings/calculator/:step" element={<Calculator />} />
         </Routes>
       </main>
       {withTabbar && (
