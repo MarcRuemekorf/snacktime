@@ -1,4 +1,4 @@
-import type { BaseUnit, Macros, NewFood, UnitChoice } from './types'
+import type { BaseUnit, FoodUnit, Macros, NewFood, UnitChoice } from './types'
 
 export const ZERO_MACROS: Macros = { kcal: 0, protein: 0, carbs: 0, fat: 0 }
 
@@ -71,6 +71,14 @@ export function fmtCount(count: number): string {
   const whole = Math.floor(count)
   if (count - whole === 0.5) return `${whole || ''}½`
   return fmt(count)
+}
+
+/**
+ * About the same amount when you switch to a unit, or back to grams (or ml) without one:
+ * a count to the nearest half, at least ½, or whole grams (100 when there's nothing to go on).
+ */
+export function amountIn(grams: number, unit: FoodUnit | undefined): number {
+  return unit ? Math.max(0.5, Math.round((grams / unit.amount) * 2) / 2) || 1 : Math.round(grams) || 100
 }
 
 /**
