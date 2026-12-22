@@ -15,14 +15,23 @@ import {
   deleteEntries,
   deleteEntry,
   getEntries,
+  getFood,
   restoreEntry,
   saveMealFromEntries,
   updateEntry,
 } from '../lib/api'
 import { addDays, dayTitle, today } from '../lib/dates'
-import { fmt, fmtAmount, fmtInput, parseNumber, scaleMacros, sumMacros, unitOf } from '../lib/nutrition'
+import { amountIn, fmt, fmtAmount, fmtInput, parseNumber, scaleMacros, sumMacros, unitOf } from '../lib/nutrition'
 import { useProfile } from '../lib/profileContext'
-import { type DiaryEntry, MEAL_LABELS, MEAL_SHORT_LABELS, MEAL_TYPES, type MealType } from '../lib/types'
+import {
+  type DiaryEntry,
+  type FoodUnit,
+  MEAL_LABELS,
+  MEAL_SHORT_LABELS,
+  MEAL_TYPES,
+  type MealType,
+  type UnitChoice,
+} from '../lib/types'
 
 export default function Diary() {
   const { profile } = useProfile()
@@ -251,21 +260,64 @@ function EditEntrySheet({
   onRemoved: (entry: DiaryEntry) => void
   onError: (message: string) => void
 }) {
+  const logged = unitOf(entry)
   const [meal, setMeal] = useState(entry.meal)
-  const [input, setInput] = useState(fmtInput(entry.grams))
+  const [foodUnits, setFoodUnits] = useState<FoodUnit[]>([])
+  // By name, not the unit itself: the list changes when the food arrives
+  const [unitName, setUnitName] = useState(logged?.name)
+  const [input, setInput] = useState(fmtInput(logged ? logged.count : entry.grams))
   const [busy, setBusy] = useState(false)
-  const grams = parseNumber(input)
+
+  // The food's units, to edit in any of them. The sheet works without: the food may be
+  // deleted or slow, and then you just get fewer options (no toast).
+  useEffect(() => {
+    if (!entry.food_id) return
+    let current = true
+    getFood(entry.food_id).then(
+      (food) => current && food && setFoodUnits(food.units),
+      () => {},
+    )
+    return () => {
+      current = false
+    }
+  }, [entry.food_id])
+
+  // The unit it was logged in is always there, weighing what the entry says, so the
+  // amount reads exactly as logged even if the food's unit changed since.
+  const loggedUnit = logged && { name: logged.name, amount: entry.grams / logged.count }
+  const units = !loggedUnit
+    ? foodUnits
+    : foodUnits.some((u) => u.name === loggedUnit.name)
+      ? foodUnits.map((u) => (u.name === loggedUnit.name ? loggedUnit : u))
+      : [loggedUnit, ...foodUnits]
+  const unit = units.find((u) => u.name === unitName)
+
+  const typed = parseNumber(input)
+  const grams = unit ? typed * unit.amount : typed
   const valid = grams > 0
   const preview = scaleMacros(entry, valid ? grams / entry.grams : 0)
+  const baseName = entry.base_unit === 'ml' ? 'Millilitres' : 'Grams'
+  const choice: UnitChoice = unit ? { name: unit.name, count: typed } : null
   const moved = meal !== entry.meal
-  const resized = grams !== entry.grams
+  // Same unit and count is no change, even if count × weight isn't exactly the logged grams
+  const resized = choice?.name !== logged?.name || choice?.count !== logged?.count || (!choice && grams !== entry.grams)
+
+  /** Switch between grams and a unit, keeping about the same amount. */
+  function switchUnit(next: FoodUnit | undefined) {
+    if (next === unit) return
+    setUnitName(next?.name)
+    setInput(fmtInput(amountIn(valid ? grams : 0, next)))
+  }
 
   async function save() {
     // Only send what changed: a move alone keeps the amount, unit and macros exactly as logged
     if (moved || resized) {
       setBusy(true)
       try {
-        await updateEntry(entry, { meal: moved ? meal : undefined, grams: resized ? grams : undefined })
+        await updateEntry(entry, {
+          meal: moved ? meal : undefined,
+          ...(resized && { grams, unit: choice }),
+        })
       } catch (e) {
         setBusy(false)
         return onError(`Couldn't save: ${e instanceof Error ? e.message : e}`)
@@ -302,8 +354,21 @@ function EditEntrySheet({
           ))}
         </div>
       </div>
+      {units.length > 0 && (
+        <div className="sheet-field">
+          <span className="eyebrow" aria-hidden="true">
+            Amount in
+          </span>
+          <div className="switch" role="radiogroup" aria-label="Amount in">
+            <SwitchOption label={baseName} checked={!unit} onClick={() => switchUnit(undefined)} />
+            {units.map((u) => (
+              <SwitchOption key={u.name} label={u.name} checked={unit === u} onClick={() => switchUnit(u)} />
+            ))}
+          </div>
+        </div>
+      )}
       <label className="amount-input">
-        <span className="visually-hidden">Amount in {entry.base_unit === 'ml' ? 'millilitres' : 'grams'}</span>
+        <span className="visually-hidden">Amount in {unit ? unit.name.toLowerCase() : baseName.toLowerCase()}</span>
         <input
           type="text"
           inputMode="decimal"
@@ -311,7 +376,12 @@ function EditEntrySheet({
           onChange={(e) => setInput(e.target.value)}
           onFocus={(e) => e.target.select()}
         />
-        <span aria-hidden="true">{entry.base_unit}</span>
+        <span aria-hidden="true">{unit ? unit.name.toLowerCase() : entry.base_unit}</span>
+        {unit && valid && (
+          <span className="amount-input-equals">
+            = {fmt(grams)} {entry.base_unit}
+          </span>
+        )}
       </label>
       <MacroPreview macros={preview} />
       <button type="button" className="primary full" disabled={!valid || busy} onClick={save}>
