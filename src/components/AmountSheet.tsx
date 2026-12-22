@@ -1,6 +1,6 @@
 import { Check } from 'lucide-react'
 import { useState } from 'react'
-import { fmt, fmtAmount, fmtCount, fmtInput, macrosFor, parseNumber } from '../lib/nutrition'
+import { amountIn, fmt, fmtAmount, fmtCount, fmtInput, macrosFor, parseNumber } from '../lib/nutrition'
 import type { FoodUnit, Macros, NewFood, UnitChoice } from '../lib/types'
 import Sheet from './Sheet'
 
@@ -61,9 +61,7 @@ export default function AmountSheet({
   function switchUnit(next: FoodUnit | undefined) {
     if (next === unit) return
     setUnit(next)
-    const amount = valid ? grams : 0
-    if (next) setInput(fmtInput(Math.max(0.5, Math.round((amount / next.amount) * 2) / 2) || 1))
-    else setInput(fmtInput(Math.round(amount) || 100))
+    setInput(fmtInput(amountIn(valid ? grams : 0, next)))
   }
 
   // One-tap amounts: ½ to 2 of a unit, or last time, each unit and 100 in grams.
