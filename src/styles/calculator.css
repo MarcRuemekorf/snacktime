@@ -5,6 +5,11 @@
   gap: 12px;
 }
 
+/* The design's switches on this page: a card-coloured track with the ring */
+.calc .switch {
+  box-shadow: var(--ring);
+}
+
 .calc-header {
   display: flex;
   align-items: center;
@@ -86,8 +91,13 @@
   gap: 4px;
 }
 .calc-number input {
-  width: 100%;
-  min-width: 0;
+  /* As wide as the number, so the unit follows it (a fixed width where that isn't supported, below) */
+  width: auto;
+  field-sizing: content;
+  min-width: 1ch;
+  max-width: 100%;
+  height: auto;
+  margin: 0;
   padding: 0;
   border: 0;
   border-radius: 0;
@@ -103,6 +113,14 @@
 .calc-target input:focus-visible {
   outline: none;
   box-shadow: 0 2px 0 var(--accent);
+}
+@supports not (field-sizing: content) {
+  .calc-number input {
+    width: 3.2ch;
+  }
+  .calc-target input {
+    width: 3.2ch;
+  }
 }
 .calc-number-unit,
 .calc-target-unit {
@@ -248,7 +266,11 @@
   flex-shrink: 0;
 }
 .calc-target input {
-  width: 3.2ch;
+  width: auto;
+  field-sizing: content;
+  min-width: 1ch;
+  height: auto;
+  margin: 0;
   padding: 0;
   border: 0;
   border-radius: 0;

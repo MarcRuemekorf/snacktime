@@ -213,7 +213,7 @@ function AboutYou({
 }) {
   return (
     <Page step={1} title="About you" onBack={onBack}>
-      <div className="switch" role="radiogroup" aria-label="Sex">
+      <div className="switch switch-on-page" role="radiogroup" aria-label="Sex">
         <SwitchOption label="Male" checked={answers.sex === 'male'} onClick={() => update({ sex: 'male' })} />
         <SwitchOption label="Female" checked={answers.sex === 'female'} onClick={() => update({ sex: 'female' })} />
       </div>
@@ -232,7 +232,7 @@ function AboutYou({
       />
 
       <SectionLabel>Workouts per week</SectionLabel>
-      <div className="switch" role="radiogroup" aria-label="Workouts per week">
+      <div className="switch switch-on-page" role="radiogroup" aria-label="Workouts per week">
         {WORKOUTS.map((option) => (
           <SwitchOption
             key={option.value}
@@ -293,7 +293,7 @@ function YourGoal({
         </p>
       </section>
 
-      <div className="switch" role="radiogroup" aria-label="Goal">
+      <div className="switch switch-on-page" role="radiogroup" aria-label="Goal">
         {GOALS.map((option) => (
           <SwitchOption
             key={option.value}
