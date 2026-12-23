@@ -92,10 +92,6 @@ p {
   font-weight: 700;
   white-space: nowrap;
 }
-.pill-ink {
-  background: var(--ink);
-  color: var(--paper);
-}
 .pill-upper {
   height: 28px;
   padding: 0 12px;
