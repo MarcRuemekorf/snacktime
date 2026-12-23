@@ -26,7 +26,7 @@ export default function MacroSummary({
       >
         <span className="hero-top">
           <span className="hero-label">{over ? 'Calories over' : left === 0 ? 'Goal reached' : 'Calories left'}</span>
-          <span className="pill pill-ink">{fmtThousands(totals.kcal)} eaten</span>
+          <span className="pill">{fmtThousands(totals.kcal)} eaten</span>
         </span>
         <span className="display hero-number">{fmtThousands(Math.abs(left))}</span>
         <span className="hero-sub">of {fmtThousands(profile.target_kcal)} kcal daily goal</span>
