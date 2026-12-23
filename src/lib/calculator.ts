@@ -51,11 +51,6 @@ export function maintenance(body: Body): number {
   return Math.round((bmr(body) * factor) / 10_000) * 10
 }
 
-/** Pace in kg per week, e.g. 0.4. */
-export function paceKg(goal: 'lose' | 'gain', pace: Pace): number {
-  return PACE_GRAMS[goal][pace] / 1000
-}
-
 export interface GoalKcal {
   kcal: number
   /** True when the goal was raised to the safety floor. */
@@ -72,10 +67,31 @@ export function goalKcal(maintenanceKcal: number, sex: Sex, goal: Goal, pace: Pa
   return kcal < floor ? { kcal: floor, capped: true } : { kcal, capped: false }
 }
 
-/** Whole weeks to go from one weight to the other at a pace. */
-export function weeksTo(weightKg: number, targetKg: number, goal: 'lose' | 'gain', pace: Pace): number {
+/**
+ * The kg per week a daily goal really gives, e.g. 0.4. It's the chosen pace, unless the floor
+ * changed the goal: then it's slower when losing and faster when gaining.
+ */
+export function effectivePaceKg(maintenanceKcal: number, kcal: number): number {
+  return Math.abs(kcal - maintenanceKcal) / KCAL_PER_KG_PER_WEEK
+}
+
+/** Whole weeks to go from one weight to the other on a daily goal. */
+export function weeksTo(weightKg: number, targetKg: number, maintenanceKcal: number, kcal: number): number {
+  // Whole grams and kcal, so floating point can't add a week.
   const grams = Math.round(Math.abs(targetKg - weightKg) * 1000)
-  return Math.ceil(grams / PACE_GRAMS[goal][pace])
+  const kcalPerDay = Math.abs(kcal - maintenanceKcal)
+  return Math.ceil((grams * KCAL_PER_KG_PER_WEEK) / (kcalPerDay * 1000))
+}
+
+/** Up to this many weeks a plan shows its arrival date; longer ones only say how long. */
+export const DATE_MAX_WEEKS = 51
+
+/** How long a plan takes, in words: "about 16 weeks", "about a year", "more than 2 years". */
+export function durationText(weeks: number): string {
+  if (weeks <= DATE_MAX_WEEKS) return `about ${weeks} weeks`
+  if (weeks < 78) return 'about a year'
+  if (weeks < 130) return 'about 2 years'
+  return 'more than 2 years'
 }
 
 export interface Macros {
@@ -113,6 +129,20 @@ export function validTarget(goal: Goal, weightKg: number, targetKg: number): boo
   if (goal === 'maintain') return true
   if (!validWeight(targetKg)) return false
   return goal === 'lose' ? targetKg < weightKg : targetKg > weightKg
+}
+
+/**
+ * Losing weight needs room under maintenance. When maintenance is at or under the floor, every
+ * lose goal would be raised to the floor, which means eating as much as you burn or more.
+ */
+export function canLose(body: Body): boolean {
+  return maintenance(body) > FLOOR_KCAL[body.sex]
+}
+
+/** Step 2's answers make a plan: a valid target, and room to lose if that's the goal. */
+export function validGoal(body: Body, goal: Goal, targetKg: number): boolean {
+  if (goal === 'lose' && !canLose(body)) return false
+  return validTarget(goal, body.weightKg, targetKg)
 }
 
 /** A kg amount the way the app writes numbers, without trailing zeros: "4", "3,5", "0,25". */
