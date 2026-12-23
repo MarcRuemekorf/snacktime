@@ -1,4 +1,3 @@
-import { Check } from 'lucide-react'
 import { useState } from 'react'
 import { amountIn, fmt, fmtAmount, fmtCount, fmtInput, macrosFor, parseNumber } from '../lib/nutrition'
 import type { FoodUnit, Macros, NewFood, UnitChoice } from '../lib/types'
@@ -19,7 +18,7 @@ export default function AmountSheet({
   lastUnit,
   confirmLabel = 'Log',
   confirmDisabled = false,
-  justSaved = false,
+  newFood = false,
   onConfirm,
   onClose,
   onEditFood,
@@ -35,8 +34,8 @@ export default function AmountSheet({
   lastUnit?: UnitChoice
   confirmLabel?: string
   confirmDisabled?: boolean
-  /** The food was saved to your foods just now: say so at the top. */
-  justSaved?: boolean
+  /** Not in your foods yet (from Open Food Facts): its units show under the amounts, as on the pack. */
+  newFood?: boolean
   onConfirm: (grams: number, unit: UnitChoice) => void
   onClose: () => void
   onEditFood?: () => void
@@ -72,24 +71,16 @@ export default function AmountSheet({
         .sort((a, b) => a - b)
         .slice(0, 4)
 
-  const unitsText = units.map((u) => ` · 1 ${u.name.toLowerCase()} = ${fmt(u.amount)} ${base}`).join('')
+  const unitTexts = units.map((u) => `1 ${u.name.toLowerCase()} = ${fmt(u.amount)} ${base}`)
+  const perHundred = `${fmt(food.kcal_100g, 'kcal')} kcal per 100 ${base}`
 
   return (
     <Sheet
       title={food.name}
       badge={food.brand}
-      subtitle={`${fmt(food.kcal_100g, 'kcal')} kcal per 100 ${base}${unitsText}`}
+      subtitle={newFood ? perHundred : [perHundred, ...unitTexts].join(' · ')}
       onClose={onClose}
     >
-      {justSaved && (
-        <p className="saved-note" role="status">
-          <span className="saved-note-check" aria-hidden="true">
-            <Check size="0.875rem" />
-          </span>
-          Saved to your foods
-        </p>
-      )}
-
       {units.length > 0 && (
         <div className="switch" role="radiogroup" aria-label="Unit">
           <SwitchOption label={baseName} checked={!unit} onClick={() => switchUnit(undefined)} />
@@ -132,6 +123,7 @@ export default function AmountSheet({
             </button>
           ))}
         </div>
+        {newFood && unitTexts.length > 0 && <span className="small muted">{unitTexts.join(' · ')}</span>}
         {lastGrams === null && <span className="small muted">First time logging this. Pick any amount.</span>}
         {typeof lastGrams === 'number' && (
           <span className="small muted">Last time: {fmtAmount(lastGrams, base, lastUnit)}</span>

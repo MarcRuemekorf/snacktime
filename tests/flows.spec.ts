@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, type Page, test } from '@playwright/test'
 
 // High-level flows, the way someone uses the app. Each test starts from a
 // fresh page, so the in-memory fake backend starts from the sample data again.
@@ -84,8 +84,8 @@ test('log a food in its own unit, which it remembers for next time', async ({ pa
   await expect(breakfast.getByText('· 1½ × piece')).toBeVisible()
 })
 
-test('create a food with a unit on its own page, and leave it with Back', async ({ page }) => {
-  await page.goto('/#/add/breakfast')
+test('create a food with a unit on its own page, leave it with Back, then save and log it', async ({ page }) => {
+  await page.goto('/#/add/lunch')
   await page.getByRole('button', { name: /Create a new food/ }).click()
   await expect(page.getByRole('heading', { name: 'New food' })).toBeVisible()
 
@@ -105,13 +105,20 @@ test('create a food with a unit on its own page, and leave it with Back', async 
   await expect(page.getByText(/^Optional\. Lets you log in pieces/)).toBeVisible()
   await page.getByLabel('Unit', { exact: true }).fill('Glas')
   await page.getByLabel('Weight').fill('250')
-  await page.getByRole('button', { name: 'Save and log to breakfast' }).click()
+  // One way to save: no "only save" link, and no line telling you to type the values
+  await expect(page.getByRole('button', { name: 'Only save the food' })).toHaveCount(0)
+  await expect(page.getByText('or enter them yourself')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Save to my foods' }).click()
 
   // Straight on to the amount, which knows the new unit
   const sheet = page.getByRole('dialog', { name: 'Halfvolle melk' })
   await expect(sheet.getByText('46 kcal per 100 ml · 1 glas = 250 ml')).toBeVisible()
+  await expect(sheet.getByText('Saved to your foods')).toHaveCount(0)
   await sheet.getByRole('radio', { name: 'Glas' }).click()
   await expect(sheet.getByText('= 250 ml', { exact: true })).toBeVisible()
+  await sheet.getByRole('button', { name: 'Log to lunch' }).click()
+  await expect(page.getByRole('status')).toContainText('Logged to lunch')
+  await expect(page.getByRole('status')).toContainText('Halfvolle melk · 1 glas · 115 kcal')
 })
 
 test('fill in a new food by scanning its nutrition label', async ({ page }) => {
@@ -415,43 +422,92 @@ const pudding = {
   nutriments: { 'energy-kcal_100g': 98, proteins_100g: 11, carbohydrates_100g: 3.4, fat_100g: 4.3 },
 }
 
-test('save a new product from Open Food Facts to your foods, then log it', async ({ page }) => {
+/** Search Open Food Facts on Add food, answered with the pudding. */
+async function searchPudding(page: Page) {
+  await page.getByPlaceholder('Search your foods').fill('')
+  await page.getByPlaceholder('Search your foods').fill('pudding')
+  await expect(page.getByText('New foods', { exact: true })).toBeVisible()
+}
+
+test('a new product from Open Food Facts is saved to your foods when you log it', async ({ page }) => {
   await page.route('https://search.openfoodfacts.org/search?**', (route) =>
     route.fulfill({ json: { hits: [pudding], count: 1, page: 1, page_count: 1, facets: {} } }),
   )
   await page.goto('/#/add/breakfast')
-  await page.getByPlaceholder('Search your foods').fill('pudding')
-  await expect(page.getByText('New foods')).toBeVisible()
+  await searchPudding(page)
+  // A + like your own foods have, no "Save" pill
+  const row = page.getByRole('button', { name: /^Proteïnepudding/ })
+  await expect(row.getByText('Save', { exact: true })).toHaveCount(0)
+  await row.click()
+
+  // The usual amount sheet, for a food that isn't saved yet
+  const sheet = page.getByRole('dialog', { name: 'Proteïnepudding' })
+  await expect(sheet.getByText('98 kcal per 100 g', { exact: true })).toBeVisible()
+  await expect(sheet.getByText('1 portion = 150 g')).toBeVisible()
+  await expect(sheet.getByText('Saved to your foods')).toHaveCount(0)
+  await expect(sheet.getByText('First time logging this', { exact: false })).toHaveCount(0)
+  await expect(sheet.getByRole('button', { name: 'Save and log to breakfast' })).toBeVisible()
+
+  // Closing it saves nothing: the product is still a new food
+  await sheet.getByRole('button', { name: 'Close' }).click()
+  await searchPudding(page)
+  await expect(page.getByText('Your foods', { exact: true })).toHaveCount(0)
+
+  // Save and log: logged, and one of your foods from now on
   await page.getByRole('button', { name: /^Proteïnepudding/ }).click()
-
-  const product = page.getByRole('dialog', { name: 'Proteïnepudding' })
-  await expect(product.getByText('New product')).toBeVisible()
-  await expect(product.getByText('Not in your foods yet.', { exact: false })).toBeVisible()
-  await expect(product.getByText('1 portion = 150 g')).toBeVisible()
-  await product.getByRole('button', { name: 'Save to my foods' }).click()
-
-  // On to the amount, which says the food was saved
-  const amount = page.getByRole('dialog', { name: 'Proteïnepudding' })
-  await expect(amount.getByRole('status')).toHaveText('Saved to your foods')
-  await expect(amount.getByText('First time logging this. Pick any amount.')).toBeVisible()
-  await amount.getByRole('button', { name: 'Log to breakfast' }).click()
+  await sheet.getByRole('button', { name: 'Save and log to breakfast' }).click()
   await expect(page.getByRole('status')).toContainText('Logged to breakfast')
   await expect(page.getByRole('status')).toContainText('Proteïnepudding · 1 portion · 147 kcal')
+  await expect(page.getByText('Your foods', { exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: '1 portion Proteïnepudding logged. Log another' })).toBeVisible()
 
-  // Searching again: it's one of your foods now, so the result goes straight to the amount
-  await page.getByPlaceholder('Search your foods').fill('')
-  await page.getByPlaceholder('Search your foods').fill('pudding')
-  await expect(page.getByText('Your foods')).toBeVisible()
+  // Searching again lists it under your foods, which go straight to the usual "Log"
+  await searchPudding(page)
+  await expect(page.getByText('Your foods', { exact: true })).toBeVisible()
   await page
     .getByRole('button', { name: /^Proteïnepudding/ })
-    .last()
+    .first()
     .click()
-  const again = page.getByRole('dialog', { name: 'Proteïnepudding' })
-  await expect(again.getByRole('button', { name: 'Log to breakfast' })).toBeVisible()
-  await expect(again.getByText('New product')).toHaveCount(0)
+  await expect(sheet.getByRole('button', { name: 'Log to breakfast' })).toBeVisible()
 })
 
-test('a scanned barcode of a product with all its values opens the new product sheet', async ({ page }) => {
+test('check a new product’s values before logging it, without saving them yet', async ({ page }) => {
+  await page.route('https://search.openfoodfacts.org/search?**', (route) =>
+    route.fulfill({ json: { hits: [pudding], count: 1, page: 1, page_count: 1, facets: {} } }),
+  )
+  await page.goto('/#/add/breakfast')
+  await searchPudding(page)
+  await page.getByRole('button', { name: /^Proteïnepudding/ }).click()
+  const sheet = page.getByRole('dialog', { name: 'Proteïnepudding' })
+
+  // The back arrow returns to the sheet as it was
+  await sheet.getByRole('button', { name: /Edit this food/ }).click()
+  await expect(page.getByRole('heading', { name: 'Edit food' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Delete food' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Back' }).click()
+  await expect(sheet.getByText('98 kcal per 100 g', { exact: true })).toBeVisible()
+
+  // "Use these values" takes the new calories back to the sheet
+  await sheet.getByRole('button', { name: /Edit this food/ }).click()
+  await page.getByLabel('Calories').fill('120')
+  await page.getByRole('button', { name: 'Use these values' }).click()
+  await expect(sheet.getByText('120 kcal per 100 g', { exact: true })).toBeVisible()
+
+  // …but nothing is saved yet
+  await sheet.getByRole('button', { name: 'Close' }).click()
+  await searchPudding(page)
+  await expect(page.getByText('Your foods', { exact: true })).toHaveCount(0)
+
+  // Until it's logged: then with the checked values
+  await page.getByRole('button', { name: /^Proteïnepudding/ }).click()
+  await sheet.getByRole('button', { name: /Edit this food/ }).click()
+  await page.getByLabel('Calories').fill('120')
+  await page.getByRole('button', { name: 'Use these values' }).click()
+  await sheet.getByRole('button', { name: 'Save and log to breakfast' }).click()
+  await expect(page.getByRole('status')).toContainText('Proteïnepudding · 1 portion · 180 kcal')
+})
+
+test('a scanned barcode of a product with all its values opens the amount sheet, unsaved', async ({ page }) => {
   await page.route('https://world.openfoodfacts.org/api/v2/product/**', (route) =>
     route.fulfill({ json: { status: 1, product: pudding } }),
   )
@@ -460,9 +516,9 @@ test('a scanned barcode of a product with all its values opens the new product s
   await page.getByPlaceholder('Or type the barcode').fill(pudding.code)
   await page.getByRole('button', { name: 'Go' }).click()
 
-  const product = page.getByRole('dialog', { name: 'Proteïnepudding' })
-  await expect(product.getByText('New product')).toBeVisible()
-  await expect(product.getByRole('button', { name: 'Save to my foods' })).toBeVisible()
+  const sheet = page.getByRole('dialog', { name: 'Proteïnepudding' })
+  await expect(sheet.getByRole('button', { name: 'Save and log to breakfast' })).toBeVisible()
+  await expect(sheet.getByText('1 portion = 150 g')).toBeVisible()
 })
 
 test('find one of your foods, rename it and see it in the list', async ({ page }) => {
@@ -546,7 +602,7 @@ test('create a food from My foods, then delete it', async ({ page }) => {
   await page.getByLabel('Protein').fill('0,7')
   await page.getByLabel('Carbs').fill('7,7')
   await page.getByLabel('Fat').fill('0,3')
-  await page.getByRole('button', { name: 'Save food' }).click()
+  await page.getByRole('button', { name: 'Save to my foods' }).click()
 
   await expect(page.getByRole('status')).toHaveText('Saved Aardbeien')
   await expect(page.getByText('35 foods · A–Z')).toBeVisible()

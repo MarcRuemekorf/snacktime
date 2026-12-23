@@ -301,19 +301,6 @@
   color: var(--text-muted);
   flex-shrink: 0;
 }
-/* "Save" on an Open Food Facts result: it isn't in your foods yet. */
-.row-save {
-  display: inline-flex;
-  align-items: center;
-  height: 32px;
-  padding: 0 12px;
-  border-radius: 10px;
-  font-size: 13px;
-  font-weight: 700;
-  background: var(--button);
-  color: var(--text);
-  flex-shrink: 0;
-}
 .row-empty {
   color: var(--text-muted);
   font-size: 14px;

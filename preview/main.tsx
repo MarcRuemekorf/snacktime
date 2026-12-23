@@ -45,7 +45,7 @@ const screens: Record<string, () => ReactNode> = {
       <AiResult
         text="Bowl of oats with a banana and a spoon of peanut butter"
         items={sampleAiItems}
-        addLabel="Add 3 items to breakfast"
+        addLabel="Log 3 items to breakfast"
         canAdd
         busy={false}
         onChangeAmount={noop}
