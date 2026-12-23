@@ -4,9 +4,12 @@
    dark full-screen backdrop; the panel inside is the sheet or confirm card. */
 .dialog {
   position: fixed;
-  inset: 0;
+  /* Dialog.tsx sets these to the visible area, so with a phone keyboard open the
+     dialog ends at the top of the keyboard. Without them: the full screen. */
+  top: var(--vv-top, 0);
+  left: 0;
   width: 100%;
-  height: 100%;
+  height: var(--vv-height, 100%);
   max-width: none;
   max-height: none;
   margin: 0;
@@ -33,14 +36,15 @@ html:has(.dialog[open]) {
   background: var(--sheet);
   width: 100%;
   max-width: 560px;
-  max-height: 88dvh;
+  /* Of the dialog, not the screen, so the sheet shrinks above a keyboard */
+  max-height: 88%;
   border-radius: 28px 28px 0 0;
   display: flex;
   flex-direction: column;
   animation: slide-up 0.2s ease;
 }
 .sheet-tall {
-  height: 88dvh;
+  height: 88%;
 }
 .sheet-grabber {
   width: 40px;
