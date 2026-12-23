@@ -231,6 +231,7 @@ export type Database = {
         Row: {
           created_at: string
           id: string
+          last_logged_at: string | null
           meal: Database['public']['Enums']['meal_type'] | null
           name: string
           user_id: string
@@ -239,6 +240,7 @@ export type Database = {
         Insert: {
           created_at?: string
           id?: string
+          last_logged_at?: string | null
           meal?: Database['public']['Enums']['meal_type'] | null
           name: string
           user_id?: string
@@ -246,6 +248,7 @@ export type Database = {
         Update: {
           created_at?: string
           id?: string
+          last_logged_at?: string | null
           meal?: Database['public']['Enums']['meal_type'] | null
           name?: string
           user_id?: string
