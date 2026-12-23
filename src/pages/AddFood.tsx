@@ -9,7 +9,7 @@ import FoodForm from '../components/FoodForm'
 import { FoodRow, SavedMealRow } from '../components/FoodRows'
 import MealSelect from '../components/MealSelect'
 import SearchField from '../components/SearchField'
-import { useAddedToast } from '../components/useAddedToast'
+import { loggedFoodDetail, loggedSavedMealDetail, useAddedToast } from '../components/useAddedToast'
 import { type AiStart, useAiLog } from '../components/useAiLog'
 import { useFormPage } from '../components/useFormPage'
 import { useToast } from '../components/useToast'
@@ -25,7 +25,7 @@ import {
   searchMyFoods,
 } from '../lib/api'
 import { today } from '../lib/dates'
-import { fmt, fmtAmount, fmtThousands, macrosFor, sumMacros } from '../lib/nutrition'
+import { fmt, fmtThousands } from '../lib/nutrition'
 import { type BrandFilter, brandKey, lookupBarcode, type ProductSearch, searchProducts } from '../lib/openFoodFacts'
 import {
   type Food,
@@ -198,10 +198,9 @@ export default function AddFood() {
     setSelected(null)
     const key = `food:${food.id}`
     countAdded(key, 1)
-    const kcal = fmt(macrosFor(food, grams).kcal, 'kcal')
     showAdded({
       title: `Logged to ${mealLabel}`,
-      detail: `${food.name} · ${fmtAmount(grams, food.base_unit, unit)} · ${kcal} kcal`,
+      detail: loggedFoodDetail(food, grams, unit),
       undo: () => undo(ids, key, food.name),
     })
     loadRecents()
@@ -217,11 +216,9 @@ export default function AddFood() {
     }
     const key = `saved:${saved.id}`
     countAdded(key, 1)
-    const kcal = fmt(sumMacros(saved.items.map((i) => macrosFor(i.food, i.grams))).kcal, 'kcal')
-    const items = `${saved.items.length} item${saved.items.length === 1 ? '' : 's'}`
     showAdded({
       title: `Logged to ${mealLabel}`,
-      detail: `${saved.name} · ${items} · ${kcal} kcal`,
+      detail: loggedSavedMealDetail(saved),
       undo: () => undo(ids, key, saved.name),
     })
     loadRecents()

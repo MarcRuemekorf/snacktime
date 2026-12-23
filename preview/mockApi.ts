@@ -3,6 +3,7 @@
 import type { NewEntry } from '../src/lib/api'
 import { addDays, today } from '../src/lib/dates'
 import { macrosFor, scaleMacros } from '../src/lib/nutrition'
+import { buildMealSuggestions, SUGGESTION_DAYS } from '../src/lib/suggestions'
 import type { DiaryEntry, Food, FoodUnit, MealType, NewFood, Profile, SavedMeal, UnitChoice } from '../src/lib/types'
 
 // Type-only guard: compiling fails when this file stops matching src/lib/api.ts
@@ -38,6 +39,7 @@ export const skyr = food('f2', 'Skyr naturel', 'Arla', 63, 11, 4, 0.2)
 export const banana = food('f3', 'Banaan', null, 89, 1.1, 22.8, 0.3, [{ name: 'Piece', amount: 120 }])
 const bread = food('f4', 'Volkoren brood', 'Jumbo', 240, 10, 40, 3, [{ name: 'Slice', amount: 35 }])
 const chicken = food('f5', 'Kipfilet', 'AH', 110, 23, 0, 1.5)
+const rice = food('f8', 'Zilvervliesrijst', 'Lassie', 350, 8, 74, 2.5)
 
 // Every user's foods; like the database, the app only gets yours (created_by 'u1'):
 // the board's foods, plus enough plain ones to need "Show more", plus one of someone else's.
@@ -49,7 +51,7 @@ let foods: Food[] = [
   chicken,
   food('f6', 'Havermout fijn', 'Jumbo', 370, 13, 59, 7, [{ name: 'Portion', amount: 40 }]),
   food('f7', 'Pindakaas', 'Calvé', 640, 22, 13, 52, [{ name: 'Tbsp', amount: 15 }]),
-  food('f8', 'Zilvervliesrijst', 'Lassie', 350, 8, 74, 2.5),
+  rice,
   ...[
     'Appel',
     'Avocado',
@@ -107,31 +109,70 @@ let entries: DiaryEntry[] = [
   ...history(),
 ]
 
-/** The 12 days before today, for Stats: a mix of under, on and over 2,000 kcal, and one empty day. */
+/**
+ * The 12 days before today, for Stats: a mix of under, on and over 2,000 kcal, and one empty day.
+ * Oldest first, as they were logged. Skyr as a snack now and then, so today's empty Snacks
+ * suggests it (with the amount from last time).
+ */
 function history(): DiaryEntry[] {
-  return [1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12].flatMap((ago) => {
+  return [12, 11, 10, 9, 8, 7, 6, 5, 3, 2, 1].flatMap((ago) => {
     const day = addDays(today(), -ago)
     return [
       entry({ day, meal: 'breakfast', food: oats, grams: 60, unit: { name: 'Bowl', count: 1 } }),
       entry({ day, meal: 'lunch', food: bread, grams: 380 + ((ago * 37) % 160) }),
       entry({ day, meal: 'dinner', food: chicken, grams: 450 + ((ago * 53) % 300) }),
+      ...(ago % 3 === 0 ? [entry({ day, meal: 'snack', food: skyr, grams: 100 + ago * 10 })] : []),
     ]
   })
 }
 
+// Today's empty Dinner suggests the two dinner meals (the recently logged one first);
+// Snacks has none, so it suggests a food instead.
 let savedMeals: SavedMeal[] = [
   {
     id: 's1',
     name: 'Usual breakfast',
     meal: 'breakfast',
+    last_logged_at: null,
     items: [
       { id: 'i1', food_id: 'f1', grams: 60, food: oats },
       { id: 'i2', food_id: 'f2', grams: 250, food: skyr },
     ],
   },
-  { id: 's2', name: 'Broodje kaas', meal: 'lunch', items: [{ id: 'i3', food_id: 'f4', grams: 70, food: bread }] },
-  { id: 's3', name: 'Kip met rijst', meal: 'dinner', items: [{ id: 'i4', food_id: 'f5', grams: 150, food: chicken }] },
-  { id: 's4', name: 'Kwark bowl', meal: 'snack', items: [{ id: 'i5', food_id: 'f3', grams: 120, food: banana }] },
+  {
+    id: 's2',
+    name: 'Broodje kaas',
+    meal: 'lunch',
+    last_logged_at: null,
+    items: [{ id: 'i3', food_id: 'f4', grams: 70, food: bread }],
+  },
+  {
+    id: 's3',
+    name: 'Kip met rijst',
+    meal: 'dinner',
+    last_logged_at: null,
+    items: [
+      { id: 'i4', food_id: 'f5', grams: 150, food: chicken },
+      { id: 'i6', food_id: 'f8', grams: 75, food: rice },
+    ],
+  },
+  {
+    id: 's4',
+    name: 'Kwark bowl',
+    meal: 'breakfast',
+    last_logged_at: null,
+    items: [{ id: 'i5', food_id: 'f3', grams: 120, food: banana }],
+  },
+  {
+    id: 's5',
+    name: 'Brood met kip',
+    meal: 'dinner',
+    last_logged_at: new Date(Date.now() - 2 * 86_400_000).toISOString(),
+    items: [
+      { id: 'i7', food_id: 'f4', grams: 105, food: bread },
+      { id: 'i8', food_id: 'f5', grams: 100, food: chicken },
+    ],
+  },
 ]
 
 const profile: Profile = {
@@ -259,10 +300,22 @@ export const saveMealFromEntries = async (name: string, meal: MealType, from: Di
     const f = foods.find((x) => x.id === e.food_id)
     return f ? [{ id: `${name}-${i}`, food_id: f.id, grams: e.grams, food: f }] : []
   })
-  savedMeals = [...savedMeals, { id: crypto.randomUUID(), name, meal, items }]
+  savedMeals = [...savedMeals, { id: crypto.randomUUID(), name, meal, last_logged_at: null, items }]
 }
 export const deleteSavedMeal = async (id: string) => {
   savedMeals = savedMeals.filter((m) => m.id !== id)
 }
-export const addSavedMealToDiary = async (saved: SavedMeal, day: string, meal: MealType) =>
-  addEntries(saved.items.map((item) => ({ day, meal, food: item.food, grams: item.grams })))
+export const addSavedMealToDiary = async (saved: SavedMeal, day: string, meal: MealType) => {
+  const ids = await addEntries(saved.items.map((item) => ({ day, meal, food: item.food, grams: item.grams })))
+  const loggedAt = new Date().toISOString()
+  savedMeals = savedMeals.map((m) => (m.id === saved.id ? { ...m, last_logged_at: loggedAt } : m))
+  return ids
+}
+// The same rules as the real one, over the last weeks of entries (deleted foods left out)
+export const getMealSuggestions = async () => {
+  const from = addDays(today(), -(SUGGESTION_DAYS - 1))
+  const logged = entries
+    .filter((e) => e.day >= from)
+    .map((e) => ({ ...e, food: foods.find((f) => f.id === e.food_id && f.created_by === profile.id) ?? null }))
+  return buildMealSuggestions(savedMeals, logged)
+}
