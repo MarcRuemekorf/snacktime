@@ -653,15 +653,110 @@ test('work out the daily targets with the calculator', async ({ page }) => {
   await expect(page.getByLabel('Target weight')).toHaveValue('78')
 })
 
-test('the calculator never goes below the safety floor', async ({ page }) => {
+test('the calculator never goes below the safety floor, and plans with the pace you really get', async ({ page }) => {
   await page.goto('/#/settings/calculator/1')
+  // Maintenance 1.430 kcal: every pace is capped at 1.200, a deficit of 230 kcal a day.
   await aboutYou(page, { sex: 'Female', age: '30', height: '160', weight: '50', workouts: '0' })
   await page.getByLabel('Target weight').fill('45')
-  await expect(page.getByRole('radio', { name: /^Fast/ })).toContainText('1.200 kcal')
+  for (const pace of ['Easy', 'Steady', 'Fast']) {
+    await expect(page.getByRole('radio', { name: new RegExp(`^${pace}`) })).toHaveAccessibleName(
+      `${pace} 0,21 kg per week · about 24 weeks 1.200 kcal`,
+    )
+  }
+  const paceNote = page.getByText('Faster means fewer calories per day.')
+  const cappedNote = page.getByText('Capped at 1.200 kcal, the lowest we suggest.')
+  await expect(cappedNote).toBeVisible()
+  // The pace note stays above the capped note.
+  const [paceBox, cappedBox] = [await paceNote.boundingBox(), await cappedNote.boundingBox()]
+  expect(paceBox && cappedBox && paceBox.y < cappedBox.y).toBe(true)
+
   await page.getByRole('radio', { name: /^Fast/ }).click()
   await page.getByRole('button', { name: 'See my targets' }).click()
   await expect(page.getByText('1.200kcal')).toBeVisible()
+  await expect(page.getByText('230 under your maintenance of about 1.430')).toBeVisible()
+  await expect(cappedNote).toBeVisible()
+  await expect(page.getByText('Pace0,21 kg per week')).toBeVisible()
+  const arrival = inDays(24 * 7, { day: 'numeric', month: 'short', year: 'numeric' })
+  await expect(page.getByText(`You get there around${arrival}`)).toBeVisible()
+
+  // A longer plan shows how long instead of a date: 15 kg at 0,21 kg a week is 72 weeks.
+  await page.getByRole('button', { name: 'Back' }).click()
+  await page.getByLabel('Target weight').fill('35')
+  await expect(page.getByRole('radio', { name: /^Easy/ })).toHaveAccessibleName(
+    'Easy 0,21 kg per week · about a year 1.200 kcal',
+  )
+  await page.getByRole('button', { name: 'See my targets' }).click()
+  await expect(page.getByText('You get there inabout a year')).toBeVisible()
+  await expect(page.getByText('You get there around')).toHaveCount(0)
+})
+
+test('the calculator offers no weight loss when maintenance is under the floor', async ({ page }) => {
+  await page.goto('/#/settings/calculator/1')
+  // Maintenance 1.110 kcal, under the 1.200 floor.
+  await aboutYou(page, { sex: 'Female', age: '60', height: '150', weight: '45', workouts: '0' })
+  await expect(page.getByText('1.110kcal')).toBeVisible()
+  await expect(
+    page.getByText(
+      "Your maintenance is under 1.200 kcal, the lowest we suggest, so we can't plan weight loss. Try Maintain.",
+    ),
+  ).toBeVisible()
+  await page.getByLabel('Target weight').fill('40')
+  await expect(page.getByText('How fast')).toHaveCount(0)
+  await expect(page.getByText('Faster means fewer calories per day.')).toHaveCount(0)
+  await expect(page.getByText('Capped at')).toHaveCount(0)
+  const seeTargets = page.getByRole('button', { name: 'See my targets' })
+  await expect(seeTargets).toBeDisabled()
+
+  // Opening step 3 anyway goes back to the goal.
+  await page.goto('/#/settings/calculator/3')
+  await expect(page.getByRole('heading', { name: 'Your goal' })).toBeVisible()
+
+  await page.getByRole('radio', { name: 'Maintain' }).click()
+  await expect(seeTargets).toBeEnabled()
+  await page.getByRole('radio', { name: 'Gain' }).click()
+  await page.getByLabel('Target weight').fill('50')
+  await expect(page.getByText('How fast')).toBeVisible()
+  await expect(seeTargets).toBeEnabled()
+})
+
+test('a gain goal lifted by the floor plans with the faster pace it gives', async ({ page }) => {
+  await page.goto('/#/settings/calculator/1')
+  // Maintenance 870 kcal: Easy would be 980, lifted to 1.200, so 330 over maintenance.
+  await aboutYou(page, { sex: 'Female', age: '80', height: '150', weight: '35', workouts: '0' })
+  await page.getByRole('radio', { name: 'Gain' }).click()
+  await page.getByLabel('Target weight').fill('40')
+  await expect(page.getByRole('radio', { name: /^Easy/ })).toHaveAccessibleName(
+    'Easy 0,3 kg per week · about 17 weeks 1.200 kcal',
+  )
+  await page.getByRole('radio', { name: /^Easy/ }).click()
+  await page.getByRole('button', { name: 'See my targets' }).click()
+  await expect(page.getByText('330 over your maintenance of about 870')).toBeVisible()
   await expect(page.getByText('Capped at 1.200 kcal, the lowest we suggest.')).toBeVisible()
+  await expect(page.getByText('Pace0,3 kg per week')).toBeVisible()
+  const arrival = inDays(17 * 7, { day: 'numeric', month: 'short', year: 'numeric' })
+  await expect(page.getByText(`You get there around${arrival}`)).toBeVisible()
+})
+
+test('long plans read in years', async ({ page }) => {
+  await page.goto('/#/settings/calculator/1')
+  // Maintenance 2.450 kcal; Easy loses 0,25 kg a week, uncapped, so each 0,25 kg is a week.
+  await aboutYou(page, { age: '34', height: '180', weight: '82' })
+  const easy = page.getByRole('radio', { name: /^Easy/ })
+  const cases: [string, string][] = [
+    ['69,25', 'about 51 weeks'],
+    ['69', 'about a year'], // 52 weeks
+    ['62,75', 'about a year'], // 77
+    ['62,5', 'about 2 years'], // 78
+    ['49,75', 'about 2 years'], // 129
+    ['49,5', 'more than 2 years'], // 130
+  ]
+  for (const [target, duration] of cases) {
+    await page.getByLabel('Target weight').fill(target)
+    await expect(easy).toHaveAccessibleName(`Easy 0,25 kg per week · ${duration} 2.175 kcal`)
+  }
+  await easy.click()
+  await page.getByRole('button', { name: 'See my targets' }).click()
+  await expect(page.getByText('You get there inmore than 2 years')).toBeVisible()
 })
 
 test('targets set by hand replace the calculated ones', async ({ page }) => {
