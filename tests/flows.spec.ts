@@ -1,4 +1,4 @@
-import { expect, type Page, test } from '@playwright/test'
+import { expect, type Locator, type Page, test } from '@playwright/test'
 
 // High-level flows, the way someone uses the app. Each test starts from a
 // fresh page, so the in-memory fake backend starts from the sample data again.
@@ -272,6 +272,63 @@ test('remove a logged item and undo it', async ({ page }) => {
   // Back as it was: in a unit, and in its old place
   await expect(rows).toHaveCount(3)
   await expect(rows.nth(2)).toHaveAccessibleName(/^Edit Banaan, 1 piece/)
+})
+
+/** Slides a row left by `dx` px with the mouse, in steps the way a finger would. */
+async function slideLeft(page: Page, row: Locator, dx: number) {
+  const box = await row.boundingBox()
+  if (!box) throw new Error('row not visible')
+  const y = box.y + box.height / 2
+  const x = box.x + box.width - 40
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  await page.mouse.move(x - dx, y, { steps: 10 })
+  await page.mouse.up()
+}
+
+test('slide a logged item left to remove it, and undo it', async ({ page }) => {
+  await page.goto('/#/')
+  const breakfast = page.locator('section.meal', { has: page.getByRole('heading', { name: 'Breakfast' }) })
+  const rows = breakfast.getByRole('button', { name: /^Edit / })
+  const banaan = breakfast.getByRole('button', { name: /^Edit Banaan/ })
+  const remove = page.getByRole('button', { name: 'Remove Banaan from log' })
+  await expect(rows).toHaveCount(3)
+  // Closed rows have no Remove button
+  await expect(remove).toHaveCount(0)
+
+  // A short slide snaps back closed
+  await slideLeft(page, banaan, 30)
+  await expect(remove).toHaveCount(0)
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+
+  // Further, and it stays open; tapping the open row closes it without opening the edit sheet
+  await slideLeft(page, banaan, 70)
+  await expect(remove).toBeVisible()
+  await banaan.click()
+  await expect(remove).toHaveCount(0)
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+
+  await slideLeft(page, banaan, 70)
+  await remove.click()
+  const bar = page.getByRole('status')
+  await expect(bar).toContainText('Removed from breakfast')
+  await expect(bar).toContainText('Banaan · 1 piece')
+  await expect(rows).toHaveCount(2)
+
+  await bar.getByRole('button', { name: 'Undo' }).click()
+  await expect(rows).toHaveCount(3)
+  await expect(rows.nth(2)).toHaveAccessibleName(/^Edit Banaan, 1 piece/)
+})
+
+test('a long slide removes a logged item without tapping Remove', async ({ page }) => {
+  await page.goto('/#/')
+  const breakfast = page.locator('section.meal', { has: page.getByRole('heading', { name: 'Breakfast' }) })
+  const rows = breakfast.getByRole('button', { name: /^Edit / })
+  await expect(rows).toHaveCount(3)
+
+  await slideLeft(page, breakfast.getByRole('button', { name: /^Edit Banaan/ }), 260)
+  await expect(page.getByRole('status')).toContainText('Removed from breakfast')
+  await expect(rows).toHaveCount(2)
 })
 
 test('log a suggestion in an empty meal with one tap, and undo it', async ({ page }) => {
