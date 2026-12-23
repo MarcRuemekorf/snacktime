@@ -4,7 +4,17 @@ import type { NewEntry } from '../src/lib/api'
 import { addDays, today } from '../src/lib/dates'
 import { macrosFor, scaleMacros } from '../src/lib/nutrition'
 import { buildMealSuggestions, SUGGESTION_DAYS } from '../src/lib/suggestions'
-import type { DiaryEntry, Food, FoodUnit, MealType, NewFood, Profile, SavedMeal, UnitChoice } from '../src/lib/types'
+import type {
+  DiaryEntry,
+  Food,
+  FoodUnit,
+  MealType,
+  NewFood,
+  Profile,
+  SavedMeal,
+  UnitChoice,
+  Weight,
+} from '../src/lib/types'
 
 // Type-only guard: compiling fails when this file stops matching src/lib/api.ts
 // (a function added, removed or changed there), so the preview can't silently fall behind.
@@ -189,6 +199,19 @@ const profile: Profile = {
   calc_target_kg: null,
   calc_pace: null,
   calc_at: null,
+  // ?plan: a plan to lose weight from 82 to 78 kg, started 33 days ago (as in the design).
+  ...(location.search.includes('plan') && {
+    calc_sex: 'male',
+    calc_birth_year: 1990,
+    calc_height_cm: 180,
+    calc_weight_kg: 82,
+    calc_daily_life: 'sitting',
+    calc_workouts: '3-4',
+    calc_goal: 'lose',
+    calc_target_kg: 78,
+    calc_pace: 'steady',
+    calc_at: addDays(today(), -33),
+  }),
   target_kcal: 2000,
   target_protein: 140,
   target_carbs: 220,
@@ -318,4 +341,19 @@ export const getMealSuggestions = async () => {
     .filter((e) => e.day >= from)
     .map((e) => ({ ...e, food: foods.find((f) => f.id === e.food_id && f.created_by === profile.id) ?? null }))
   return buildMealSuggestions(savedMeals, logged)
+}
+
+// Weekly weigh-ins over the past month, ending at 80.6 kg two days ago (as in the design).
+let weights: Weight[] = [
+  { day: addDays(today(), -30), kg: 81.9 },
+  { day: addDays(today(), -23), kg: 81.5 },
+  { day: addDays(today(), -16), kg: 81.2 },
+  { day: addDays(today(), -9), kg: 81 },
+  { day: addDays(today(), -2), kg: 80.6 },
+]
+
+export const getWeights = async (from?: string) => weights.filter((w) => !from || w.day >= from)
+export const getLatestWeight = async () => weights.at(-1) ?? null
+export const saveWeight = async (day: string, kg: number) => {
+  weights = [...weights.filter((w) => w.day !== day), { day, kg }].sort((a, b) => a.day.localeCompare(b.day))
 }

@@ -39,7 +39,8 @@ export function dayTitle(day: string): string {
   return label === date ? date : `${label} · ${date}`
 }
 
-function shortDate(day: string): string {
+/** "Fri 11 Dec" */
+export function shortDate(day: string): string {
   return fromISODay(day).toLocaleDateString('en-GB', {
     weekday: 'short',
     day: 'numeric',

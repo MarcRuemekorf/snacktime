@@ -72,6 +72,9 @@ export type DiaryEntry = Omit<Row<'diary_entries'>, 'user_id' | 'meal' | 'base_u
 
 export type Profile = Row<'profiles'>
 
+/** One weigh-in: at most one per day. */
+export type Weight = Pick<Row<'weights'>, 'day' | 'kg'>
+
 export interface SavedMealItem {
   id: string
   food_id: string
