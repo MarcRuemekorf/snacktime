@@ -43,6 +43,36 @@ export default function Dialog({
     }
   }, [opener])
 
+  // A phone keyboard only shrinks the visual viewport: the layout viewport (and so
+  // this full-screen dialog) keeps its height, and the bottom of the sheet ends up
+  // behind the keyboard. Fit the dialog to the visible area instead. Written straight
+  // to the element, not React state, so viewport events don't re-render the popup.
+  // Without visualViewport (old browsers) the CSS falls back to the full screen.
+  useLayoutEffect(() => {
+    const dialog = ref.current
+    const viewport = window.visualViewport
+    if (!dialog || !viewport) return
+
+    const fit = () => {
+      dialog.style.setProperty('--vv-top', `${viewport.offsetTop}px`)
+      dialog.style.setProperty('--vv-height', `${viewport.height}px`)
+    }
+    // When the keyboard opens the sheet shrinks: keep the field being typed in visible.
+    const fitAndKeepFocusInView = () => {
+      fit()
+      const focused = document.activeElement
+      if (focused instanceof HTMLElement && dialog.contains(focused)) scrollIntoBox(focused, dialog)
+    }
+
+    fit()
+    viewport.addEventListener('resize', fitAndKeepFocusInView)
+    viewport.addEventListener('scroll', fit)
+    return () => {
+      viewport.removeEventListener('resize', fitAndKeepFocusInView)
+      viewport.removeEventListener('scroll', fit)
+    }
+  }, [])
+
   function handleCancel(event: SyntheticEvent) {
     event.preventDefault() // Escape: don't let the browser close it behind React's back
     onClose()
@@ -69,4 +99,19 @@ export default function Dialog({
       {children}
     </dialog>
   )
+}
+
+/**
+ * Scroll the nearest scrolling box inside the dialog (such as .sheet-body) just far
+ * enough to show `element`. Not element.scrollIntoView(): that also scrolls the page
+ * behind the popup, which would have moved when the popup closes.
+ */
+function scrollIntoBox(element: HTMLElement, dialog: HTMLElement) {
+  let box = element.parentElement
+  while (box && box !== dialog && box.scrollHeight <= box.clientHeight) box = box.parentElement
+  if (!box || box === dialog) return
+  const boxRect = box.getBoundingClientRect()
+  const rect = element.getBoundingClientRect()
+  if (rect.top < boxRect.top) box.scrollTop -= boxRect.top - rect.top
+  else if (rect.bottom > boxRect.bottom) box.scrollTop += rect.bottom - boxRect.bottom
 }
