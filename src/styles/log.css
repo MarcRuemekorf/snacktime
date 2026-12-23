@@ -363,10 +363,6 @@
   font-size: 12px;
   color: var(--text-muted);
 }
-.suggestion .quick-add {
-  background: var(--button);
-}
-
 /* The meal's "…" */
 .meal-icon-button {
   width: 44px;
