@@ -256,7 +256,8 @@ export async function deleteSavedMeal(id: string): Promise<void> {
 /** Log every item of a saved meal, and remember when (Undo leaves that as it is). */
 export async function addSavedMealToDiary(saved: SavedMeal, day: string, meal: MealType): Promise<string[]> {
   const ids = await addEntries(saved.items.map((item) => ({ day, meal, food: item.food, grams: item.grams })))
-  unwrap(await supabase.from('saved_meals').update({ last_logged_at: new Date().toISOString() }).eq('id', saved.id))
+  // Only for the order of suggestions: if this fails, the meal is still logged, so don't report an error.
+  await supabase.from('saved_meals').update({ last_logged_at: new Date().toISOString() }).eq('id', saved.id)
   return ids
 }
 
