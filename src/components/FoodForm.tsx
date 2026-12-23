@@ -36,8 +36,8 @@ export default function FoodForm({
   initial,
   title,
   fill,
-  addLabel,
   onSaved,
+  onUse,
   onDeleted,
   onClose,
 }: {
@@ -45,10 +45,12 @@ export default function FoodForm({
   title: string
   /** Typical values on their way, for a product without any (see matchNevo). Fills the empty fields. */
   fill?: Promise<NevoMatch | null>
-  /** For a new food: "Save and log to breakfast". Without it, the button just saves. */
-  addLabel?: string | null
-  /** `add`: go on to choose an amount. `done`: only saved. */
-  onSaved: (food: Food, then: 'add' | 'done') => void
+  onSaved: (food: Food) => void
+  /**
+   * Check a food before it's saved ("Use these values"): hands back the values
+   * instead of saving them. The food is saved later, when it's logged.
+   */
+  onUse?: (food: NewFood) => void
   onDeleted?: () => void
   onClose: () => void
 }) {
@@ -156,9 +158,6 @@ export default function FoodForm({
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    // Which button: "Only save the food" says done; Enter and the main button follow addLabel.
-    const submitter = (event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null
-    const then = submitter?.value === 'done' || !addLabel ? 'done' : 'add'
     const values = [kcal, protein, carbs, fat].map(parseNumber)
     if (values.some((v) => !(v >= 0))) return setError('Fill in all four values (use 0 if none).')
 
@@ -184,10 +183,11 @@ export default function FoodForm({
       units: parsedUnits,
     }
 
+    if (onUse) return onUse(food)
     setBusy(true)
     setError(null)
     try {
-      onSaved(await saveFood(food, existing?.id), then)
+      onSaved(await saveFood(food, existing?.id))
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Saving failed')
       setBusy(false)
@@ -230,7 +230,6 @@ export default function FoodForm({
         <ScanText size="1.375rem" />
         {label === 'read' ? 'Scan again' : 'Scan nutrition label'}
       </button>
-      {!existing && !fill && !label && <p className="scan-label-or">or enter them yourself</p>}
 
       <form className="food-form" onSubmit={handleSubmit}>
         <label>
@@ -334,13 +333,8 @@ export default function FoodForm({
 
         <div className="food-form-actions">
           <button type="submit" className="primary" disabled={busy}>
-            {busy ? 'Saving…' : existing ? 'Save changes' : (addLabel ?? 'Save food')}
+            {busy ? 'Saving…' : existing ? 'Save changes' : onUse ? 'Use these values' : 'Save to my foods'}
           </button>
-          {!existing && addLabel && (
-            <button type="submit" value="done" className="link-button" disabled={busy}>
-              Only save the food
-            </button>
-          )}
           {canDelete && (
             <button type="button" className="link-button link-danger" disabled={busy} onClick={handleDelete}>
               Delete food
@@ -398,7 +392,7 @@ function Notice({
       <NoticeBox
         icon={<Info />}
         title={title}
-        text="Scan the label or fill them in once, and it’s saved for next time."
+        text="Scan the label or fill them in once, and it’s in your foods from then on."
       />
     )
   }

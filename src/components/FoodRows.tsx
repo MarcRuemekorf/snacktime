@@ -3,8 +3,8 @@ import { fmt, fmtAmount, macrosFor, sumMacros } from '../lib/nutrition'
 import type { Food, SavedMeal, UnitChoice } from '../lib/types'
 
 /**
- * A food in a list: tap the row to choose an amount, tap + to add instantly.
- * Once added, it says so, and its green check adds another.
+ * A food in a list: tap the row to choose an amount, tap + to log it instantly.
+ * Once logged, it says so, and its green check logs another.
  */
 export function FoodRow({
   food,
@@ -22,7 +22,7 @@ export function FoodRow({
   unit?: UnitChoice
   /** Say the amount is the one you used last time (in search results). */
   lastTime?: boolean
-  /** Added to the meal while on this page. */
+  /** Logged to the meal while on this page. */
   added?: boolean
   onOpen: () => void
   onQuickAdd?: () => void
@@ -34,7 +34,7 @@ export function FoodRow({
       <button type="button" className="row-main" onClick={onOpen}>
         <span className="row-name">{food.name}</span>
         <span className="row-sub">
-          {added ? <span className="row-tag">Added</span> : food.brand}
+          {added ? <span className="row-tag">Logged</span> : food.brand}
           {added || food.brand ? ' · ' : ''}
           {lastTime && !added ? 'last time ' : ''}
           {amount} · {fmt(kcal, 'kcal')} kcal
@@ -45,7 +45,7 @@ export function FoodRow({
           type="button"
           className={added ? 'quick-add quick-add-accent' : 'quick-add'}
           onClick={onQuickAdd}
-          aria-label={added ? `${amount} ${food.name} added. Add another` : `Add ${amount} ${food.name}`}
+          aria-label={added ? `${amount} ${food.name} logged. Log another` : `Log ${amount} ${food.name}`}
         >
           {added ? <Check /> : <Plus />}
         </button>
@@ -54,14 +54,14 @@ export function FoodRow({
   )
 }
 
-/** A saved meal: one tap on + adds the whole combination. */
+/** A saved meal: one tap on + logs the whole combination. */
 export function SavedMealRow({
   saved,
   added = false,
   onAdd,
 }: {
   saved: SavedMeal
-  /** Added to the meal while on this page. */
+  /** Logged to the meal while on this page. */
   added?: boolean
   onAdd: () => void
 }) {
@@ -73,7 +73,7 @@ export function SavedMealRow({
         <span className="row-sub">
           <span className="row-tag">
             {added ? (
-              'Added'
+              'Logged'
             ) : (
               <>
                 <Bookmark size="0.625rem" fill="currentColor" />
@@ -88,7 +88,7 @@ export function SavedMealRow({
         type="button"
         className="quick-add quick-add-accent"
         onClick={onAdd}
-        aria-label={added ? `${saved.name} added. Add another` : `Add ${saved.name}`}
+        aria-label={added ? `${saved.name} logged. Log another` : `Log ${saved.name}`}
       >
         {added ? <Check /> : <Plus />}
       </button>

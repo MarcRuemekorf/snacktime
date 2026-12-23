@@ -82,7 +82,6 @@ export default function MyFoods() {
         <FoodForm
           initial={form.initial}
           title={form.title}
-          addLabel={null}
           onClose={closeForm}
           onSaved={handleSaved}
           onDeleted={editing ? () => handleDeleted(editing) : undefined}

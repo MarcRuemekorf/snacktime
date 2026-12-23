@@ -1,4 +1,4 @@
-import { ChevronLeft, ScanBarcode, Sparkles } from 'lucide-react'
+import { ChevronLeft, Plus, ScanBarcode, Sparkles } from 'lucide-react'
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import AiLogCard from '../components/AiLogCard'
@@ -8,7 +8,6 @@ import BrandChips, { type BrandChip } from '../components/BrandChips'
 import FoodForm from '../components/FoodForm'
 import { FoodRow, SavedMealRow } from '../components/FoodRows'
 import MealSelect from '../components/MealSelect'
-import NewProductSheet from '../components/NewProductSheet'
 import SearchField from '../components/SearchField'
 import { useAddedToast } from '../components/useAddedToast'
 import { type AiStart, useAiLog } from '../components/useAiLog'
@@ -22,6 +21,7 @@ import {
   findFoodByBarcode,
   getRecentFoods,
   getSavedMeals,
+  saveFood,
   searchMyFoods,
 } from '../lib/api'
 import { today } from '../lib/dates'
@@ -73,18 +73,14 @@ export default function AddFood() {
   const [busyText, setBusyText] = useState<string | null>(null)
 
   // Which overlay is open (at most one at a time).
-  const [selected, setSelected] = useState<{
-    food: Food
-    grams?: number
-    unit?: UnitChoice
-    justSaved?: boolean // saved to your foods right before picking the amount
-  } | null>(null)
-  // An Open Food Facts product that isn't in your foods yet, to check and save.
-  const [newProduct, setNewProduct] = useState<NewFood | null>(null)
+  // The food whose amount you're picking. An Open Food Facts product that isn't
+  // in your foods yet has no id: it's saved when you log it.
+  const [selected, setSelected] = useState<{ food: NewFood | Food; grams?: number; unit?: UnitChoice } | null>(null)
+  const saving = useRef(false)
   const [scanning, setScanning] = useState(false)
   const [toast, showToast] = useToast()
   const [addedToast, showAdded] = useAddedToast()
-  // What you added on this visit ("food:<id>" or "saved:<id>" → how often), for the rows' "Added".
+  // What you added on this visit ("food:<id>" or "saved:<id>" → how often), for the rows' "Logged".
   const [added, setAdded] = useState<Map<string, number>>(new Map())
 
   // Sent from the diary's "What did you eat?": ask the AI right away.
@@ -193,13 +189,18 @@ export default function AddFood() {
 
   async function add(food: Food, grams: number, unit: UnitChoice = null) {
     if (!meal) return
-    const ids = await addEntry({ day, meal, food, grams, unit })
+    let ids: string[]
+    try {
+      ids = await addEntry({ day, meal, food, grams, unit })
+    } catch (e) {
+      return showToast(`Couldn’t log: ${e instanceof Error ? e.message : e}`)
+    }
     setSelected(null)
     const key = `food:${food.id}`
     countAdded(key, 1)
     const kcal = fmt(macrosFor(food, grams).kcal, 'kcal')
     showAdded({
-      title: `Added to ${mealLabel}`,
+      title: `Logged to ${mealLabel}`,
       detail: `${food.name} · ${fmtAmount(grams, food.base_unit, unit)} · ${kcal} kcal`,
       undo: () => undo(ids, key, food.name),
     })
@@ -208,20 +209,25 @@ export default function AddFood() {
 
   async function addSavedMeal(saved: SavedMeal) {
     if (!meal) return
-    const ids = await addSavedMealToDiary(saved, day, meal)
+    let ids: string[]
+    try {
+      ids = await addSavedMealToDiary(saved, day, meal)
+    } catch (e) {
+      return showToast(`Couldn’t log: ${e instanceof Error ? e.message : e}`)
+    }
     const key = `saved:${saved.id}`
     countAdded(key, 1)
     const kcal = fmt(sumMacros(saved.items.map((i) => macrosFor(i.food, i.grams))).kcal, 'kcal')
     const items = `${saved.items.length} item${saved.items.length === 1 ? '' : 's'}`
     showAdded({
-      title: `Added to ${mealLabel}`,
+      title: `Logged to ${mealLabel}`,
       detail: `${saved.name} · ${items} · ${kcal} kcal`,
       undo: () => undo(ids, key, saved.name),
     })
     loadRecents()
   }
 
-  /** Undo on the "Added" toast: remove exactly the entries that add created. */
+  /** Undo on the "Logged" toast: remove exactly the entries that add created. */
   async function undo(ids: string[], key: string, name: string) {
     try {
       await deleteEntries(ids)
@@ -233,6 +239,31 @@ export default function AddFood() {
     }
   }
 
+  /**
+   * "Log" / "Save and log" in the amount sheet. A food that isn't in your foods
+   * yet is saved first. It stays saved if the log then fails, and the sheet
+   * holds the saved food from then on, so trying again doesn't save it twice.
+   */
+  async function logSelected(grams: number, unit: UnitChoice) {
+    if (!selected || !meal) return
+    if ('id' in selected.food) return add(selected.food, grams, unit)
+    // A second tap while saving would save it twice.
+    if (saving.current) return
+    saving.current = true
+    let food: Food
+    try {
+      food = await saveFood(selected.food)
+    } catch (e) {
+      return showToast(`Couldn’t save: ${e instanceof Error ? e.message : e}`)
+    } finally {
+      saving.current = false
+    }
+    setSelected((now) => now && { ...now, food })
+    // Your foods in the search results now include it.
+    if (query.trim()) searchMyFoods(query).then(setLibraryResults).catch(console.error)
+    await add(food, grams, unit)
+  }
+
   function countAdded(key: string, change: number) {
     setAdded((current) => new Map(current).set(key, Math.max(0, (current.get(key) ?? 0) + change)))
   }
@@ -241,12 +272,10 @@ export default function AddFood() {
 
   const { form, openForm, closeForm } = useFormPage<FormState>()
 
-  function handleSaved(food: Food, then: 'add' | 'done') {
-    const wasEditing = Boolean(form?.initial && 'id' in form.initial)
+  /** Created or edited a food: on to (or back to) its amount, with the new values. */
+  function handleSaved(food: Food) {
     closeForm()
-    // Edited from the amount sheet: back to it, with the new values.
-    if (wasEditing || then === 'add') setSelected({ food, justSaved: !wasEditing })
-    else showToast(`Saved ${food.name}`)
+    setSelected({ food })
     setLibraryResults((list) => list.map((f) => (f.id === food.id ? food : f)))
     loadRecents()
   }
@@ -269,7 +298,7 @@ export default function AddFood() {
       if (known) return setSelected({ food: known })
 
       const fromOff = await lookupBarcode(barcode)
-      if (fromOff?.complete) return setNewProduct(fromOff.food)
+      if (fromOff?.complete) return setSelected({ food: fromOff.food })
       if (fromOff) {
         // Known, but without values: the closest food in NEVO fills them in while you look.
         const { name, brand } = fromOff.food
@@ -292,32 +321,34 @@ export default function AddFood() {
     setTimeout(() => ai.textareaRef.current?.focus())
   }
 
-  /** Picked a product from Open Food Facts: reuse it if we already saved it. */
+  /** Picked a product from Open Food Facts: reuse it if we already saved it, else log it unsaved. */
   async function pickOffProduct(product: NewFood) {
     const known = product.barcode ? await findFoodByBarcode(product.barcode) : null
-    if (known) setSelected({ food: known })
-    else setNewProduct(product)
+    setSelected({ food: known ?? product })
   }
 
-  /** Saved from the new product sheet: on to the amount. */
-  function handleProductSaved(food: Food) {
-    setNewProduct(null)
-    setSelected({ food, justSaved: true })
-    loadRecents()
+  /**
+   * "Edit this food" in the amount sheet. A saved food is edited and saved as
+   * usual. An unsaved one gets its values checked only: they go back to the
+   * sheet and are saved when you log it. Either way the sheet waits underneath.
+   */
+  function editSelected() {
+    if (!selected) return
+    const { food } = selected
+    openForm({ initial: food, title: 'Edit food', checkOnly: !('id' in food) })
   }
 
-  /** "Edit before saving": the full food form, as tapping a result opened before. */
-  function editNewProduct(product: NewFood) {
-    setNewProduct(null)
-    openForm({ initial: product, title: 'Check and save' })
+  /** "Use these values" for an unsaved food: back to its sheet, with them. */
+  function handleUse(values: NewFood) {
+    closeForm()
+    setSelected({ food: values })
   }
 
   // ------------------------------------------------------------ render
 
   const searching = query.trim().length > 0
   const mealLabel = meal && MEAL_LABELS[meal].toLowerCase()
-  const lastOf = (food: Food) => recents.find((r) => r.food.id === food.id)
-  const addLabel = mealLabel ? `Log to ${mealLabel}` : 'Select a meal first'
+  const lastOf = (food: NewFood | Food) => ('id' in food ? recents.find((r) => r.food.id === food.id) : undefined)
   // Saved meals for this meal type sit on top of the recents; the rest get their own list.
   const mealsForThisMeal = savedMeals.filter((saved) => saved.meal === meal)
   const otherSavedMeals = savedMeals.filter((saved) => saved.meal !== meal)
@@ -353,9 +384,9 @@ export default function AddFood() {
           initial={form.initial}
           title={form.title}
           fill={form.fill}
-          addLabel={meal ? `Save and log to ${mealLabel}` : null}
           onClose={closeForm}
           onSaved={handleSaved}
+          onUse={form.checkOnly ? handleUse : undefined}
           onDeleted={editing ? () => handleDeleted(editing) : undefined}
         />
         {toast}
@@ -373,8 +404,8 @@ export default function AddFood() {
           items={ai.items}
           addLabel={
             mealLabel
-              ? `Add ${ai.items.length === 1 ? 'it' : `${ai.items.length} items`} to ${mealLabel}`
-              : 'Select a meal first'
+              ? `Log ${ai.items.length === 1 ? 'it' : `${ai.items.length} items`} to ${mealLabel}`
+              : 'Choose a meal first'
           }
           canAdd={meal !== null}
           busy={ai.busy}
@@ -490,8 +521,8 @@ export default function AddFood() {
                       {fmt(product.kcal_100g, 'kcal')}
                       <small>kcal</small>
                     </span>
-                    <span aria-hidden="true" className="row-save">
-                      Save
+                    <span aria-hidden="true" className="quick-add">
+                      <Plus />
                     </span>
                   </button>
                 ))}
@@ -503,7 +534,7 @@ export default function AddFood() {
           )}
         </>
       ) : !meal ? (
-        <p className="row-empty">Select a meal to see your recent foods and saved meals.</p>
+        <p className="row-empty">Choose a meal to see your recent foods and saved meals.</p>
       ) : (
         <>
           <span className="eyebrow section-label">Recent for {mealLabel}</span>
@@ -517,7 +548,7 @@ export default function AddFood() {
               />
             ))}
             {recents.length === 0 && mealsForThisMeal.length === 0 && (
-              <p className="row-empty">Foods you add to this meal show up here.</p>
+              <p className="row-empty">Foods you log to this meal show up here.</p>
             )}
             {recents.map(({ food, lastGrams, lastUnit }) => (
               <FoodRow
@@ -571,31 +602,26 @@ export default function AddFood() {
         </Suspense>
       )}
 
-      {newProduct && (
-        <NewProductSheet
-          product={newProduct}
-          onSaved={handleProductSaved}
-          onError={showToast}
-          onEdit={() => editNewProduct(newProduct)}
-          onClose={() => setNewProduct(null)}
-        />
-      )}
       {selected && (
         <AmountSheet
           food={selected.food}
           initialGrams={selected.grams}
           initialUnit={selected.unit}
-          lastGrams={lastOf(selected.food)?.lastGrams ?? null}
+          // Unsaved: no history, so no "First time logging this" either.
+          lastGrams={'id' in selected.food ? (lastOf(selected.food)?.lastGrams ?? null) : undefined}
           lastUnit={lastOf(selected.food)?.lastUnit}
-          confirmLabel={addLabel}
+          newFood={!('id' in selected.food)}
+          confirmLabel={
+            !mealLabel
+              ? 'Choose a meal first'
+              : 'id' in selected.food
+                ? `Log to ${mealLabel}`
+                : `Save and log to ${mealLabel}`
+          }
           confirmDisabled={!meal}
-          justSaved={selected.justSaved}
-          onConfirm={(grams, unit) => add(selected.food, grams, unit)}
+          onConfirm={logSelected}
           onClose={() => setSelected(null)}
-          onEditFood={() => {
-            openForm({ initial: selected.food, title: 'Edit food' })
-            setSelected(null)
-          }}
+          onEditFood={editSelected}
         />
       )}
       {toast}
@@ -678,4 +704,6 @@ interface FormState {
   initial?: NewFood | Food
   title: string
   fill?: Promise<NevoMatch | null>
+  /** An unsaved food's values, to check: "Use these values" takes them back to its sheet unsaved. */
+  checkOnly?: boolean
 }

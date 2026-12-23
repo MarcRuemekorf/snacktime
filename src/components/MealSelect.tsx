@@ -15,11 +15,11 @@ export default function MealSelect({
 }) {
   return (
     <span className="meal-select">
-      <span aria-hidden="true">{value ? MEAL_LABELS[value] : 'Select meal'}</span>
+      <span aria-hidden="true">{value ? MEAL_LABELS[value] : 'Choose meal'}</span>
       <ChevronDown size="0.75rem" aria-hidden="true" />
       <select aria-label="Meal" value={value ?? ''} onChange={(e) => onChange(e.target.value as MealType)}>
         <option value="" disabled>
-          Select meal
+          Choose meal
         </option>
         {MEAL_TYPES.map((meal) => (
           <option key={meal} value={meal}>
