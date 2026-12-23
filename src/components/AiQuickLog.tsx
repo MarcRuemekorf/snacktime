@@ -2,7 +2,7 @@ import { ArrowUp, Camera, Sparkles } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { today } from '../lib/dates'
-import { PhotoInput } from './AiLogCard'
+import { MealCamera } from './AiLogCard'
 import type { AiStart } from './useAiLog'
 
 /**
@@ -12,7 +12,7 @@ import type { AiStart } from './useAiLog'
 export default function AiQuickLog({ day }: { day: string }) {
   const navigate = useNavigate()
   const [text, setText] = useState('')
-  const cameraInput = useRef<HTMLInputElement>(null)
+  const [camera, setCamera] = useState(false)
   const textInput = useRef<HTMLInputElement>(null)
 
   function send(photo: File | null) {
@@ -48,7 +48,7 @@ export default function AiQuickLog({ day }: { day: string }) {
         className="ai-quick-camera"
         aria-label="Take a photo"
         title="Take a photo"
-        onClick={() => cameraInput.current?.click()}
+        onClick={() => setCamera(true)}
       >
         <Camera size="1.25rem" />
       </button>
@@ -56,7 +56,7 @@ export default function AiQuickLog({ day }: { day: string }) {
         <ArrowUp size="1.125rem" />
       </button>
       {/* A photo goes straight to the AI, with whatever you typed. */}
-      <PhotoInput ref={cameraInput} capture="environment" onPick={(photo) => photo && send(photo)} />
+      {camera && <MealCamera onCapture={send} onClose={() => setCamera(false)} />}
     </form>
   )
 }
