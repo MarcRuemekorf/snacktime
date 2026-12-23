@@ -83,6 +83,8 @@ export interface SavedMeal {
   id: string
   name: string
   meal: MealType | null
+  /** When it was last logged, or null if never: the Log page suggests the latest first. */
+  last_logged_at: string | null
   items: SavedMealItem[]
 }
 

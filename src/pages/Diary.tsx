@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Plus } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import AiQuickLog from '../components/AiQuickLog'
@@ -8,21 +8,36 @@ import MacroSources, { type Nutrient } from '../components/MacroSources'
 import MacroSummary from '../components/MacroSummary'
 import MealMenu from '../components/MealMenu'
 import Sheet from '../components/Sheet'
-import { useAddedToast } from '../components/useAddedToast'
+import { loggedFoodDetail, loggedSavedMealDetail, useAddedToast } from '../components/useAddedToast'
 import { useToast } from '../components/useToast'
 import {
+  addEntry,
+  addSavedMealToDiary,
   copyMeal,
   deleteEntries,
   deleteEntry,
   getEntries,
   getFood,
+  getMealSuggestions,
   restoreEntry,
   saveMealFromEntries,
   updateEntry,
 } from '../lib/api'
 import { addDays, dayTitle, today } from '../lib/dates'
-import { amountIn, fmt, fmtAmount, fmtInput, parseNumber, scaleMacros, sumMacros, unitOf } from '../lib/nutrition'
+import {
+  amountIn,
+  fmt,
+  fmtAmount,
+  fmtInput,
+  fmtLarge,
+  macrosFor,
+  parseNumber,
+  scaleMacros,
+  sumMacros,
+  unitOf,
+} from '../lib/nutrition'
 import { useProfile } from '../lib/profileContext'
+import type { Suggestion } from '../lib/suggestions'
 import {
   type DiaryEntry,
   type FoodUnit,
@@ -39,16 +54,24 @@ export default function Diary() {
   const day = params.get('day') ?? today()
 
   const [entries, setEntries] = useState<DiaryEntry[]>([])
+  const [suggestions, setSuggestions] = useState<Record<MealType, Suggestion[]> | null>(null)
   const [loading, setLoading] = useState(true)
   const [editing, setEditing] = useState<DiaryEntry | null>(null)
   const [savingMeal, setSavingMeal] = useState<MealType | null>(null)
   const [sources, setSources] = useState<Nutrient | null>(null)
   const [toast, showToast] = useToast()
-  const [removedToast, showRemoved] = useAddedToast()
+  // "Logged to …" and "Removed from …" with Undo: one bar, the latest replaces the last
+  const [addedToast, showAdded] = useAddedToast()
   const [confirmDialog, confirm] = useConfirm()
 
   const load = useCallback(async () => {
-    setEntries(await getEntries(day))
+    const list = await getEntries(day)
+    // Suggestions only show in today's empty meals, so other days don't fetch them.
+    // Without them the diary still works, so a failure just leaves them out.
+    const someEmpty = day === today() && MEAL_TYPES.some((meal) => !list.some((e) => e.meal === meal))
+    const usual = someEmpty ? await getMealSuggestions().catch(() => null) : null
+    setEntries(list)
+    setSuggestions(usual)
     setLoading(false)
   }, [day])
 
@@ -67,6 +90,31 @@ export default function Diary() {
         ? `Copied ${count} item${count > 1 ? 's' : ''} from yesterday`
         : `Nothing logged for ${MEAL_LABELS[meal].toLowerCase()} yesterday`,
     )
+    await load()
+  }
+
+  /** + on a suggestion: log it with the usual amount, as + does on /add. */
+  async function handleLogSuggestion(meal: MealType, suggestion: Suggestion) {
+    let ids: string[]
+    try {
+      ids =
+        suggestion.kind === 'food'
+          ? await addEntry({ day, meal, food: suggestion.food, grams: suggestion.grams, unit: suggestion.unit })
+          : await addSavedMealToDiary(suggestion.saved, day, meal)
+    } catch (e) {
+      return showToast(`Couldn’t log: ${e instanceof Error ? e.message : e}`)
+    }
+    showAdded({
+      title: `Logged to ${MEAL_LABELS[meal].toLowerCase()}`,
+      detail:
+        suggestion.kind === 'food'
+          ? loggedFoodDetail(suggestion.food, suggestion.grams, suggestion.unit)
+          : loggedSavedMealDetail(suggestion.saved),
+      undo: () =>
+        deleteEntries(ids)
+          .then(load)
+          .catch((e) => showToast(`Couldn't undo: ${e.message}`)),
+    })
     await load()
   }
 
@@ -119,6 +167,8 @@ export default function Diary() {
             meal={meal}
             day={day}
             entries={entries.filter((e) => e.meal === meal)}
+            suggestions={suggestions?.[meal] ?? []}
+            onLogSuggestion={(suggestion) => handleLogSuggestion(meal, suggestion)}
             onEdit={setEditing}
             onCopyYesterday={() => handleCopyYesterday(meal)}
             onSaveAsMeal={() => setSavingMeal(meal)}
@@ -147,7 +197,7 @@ export default function Diary() {
           }}
           onRemoved={async (removed) => {
             setEditing(null)
-            showRemoved({
+            showAdded({
               title: `Removed from ${MEAL_LABELS[removed.meal].toLowerCase()}`,
               detail: `${removed.food_name} · ${fmtAmount(removed.grams, removed.base_unit, unitOf(removed))} · ${fmt(removed.kcal, 'kcal')} kcal`,
               undo: () =>
@@ -173,7 +223,7 @@ export default function Diary() {
         />
       )}
       {toast}
-      {removedToast}
+      {addedToast}
       {confirmDialog}
     </>
   )
@@ -183,6 +233,8 @@ function MealSection({
   meal,
   day,
   entries,
+  suggestions,
+  onLogSuggestion,
   onEdit,
   onCopyYesterday,
   onSaveAsMeal,
@@ -191,6 +243,9 @@ function MealSection({
   meal: MealType
   day: string
   entries: DiaryEntry[]
+  /** What you usually eat then; only shown while the meal is empty. */
+  suggestions: Suggestion[]
+  onLogSuggestion: (suggestion: Suggestion) => void
   onEdit: (entry: DiaryEntry) => void
   onCopyYesterday: () => void
   onSaveAsMeal: () => void
@@ -241,7 +296,44 @@ function MealSection({
           ]}
         />
       </div>
+
+      {empty &&
+        suggestions.map((suggestion) => (
+          <SuggestionRow
+            key={suggestion.kind === 'food' ? `food:${suggestion.food.id}` : `saved:${suggestion.saved.id}`}
+            suggestion={suggestion}
+            onLog={() => onLogSuggestion(suggestion)}
+          />
+        ))}
     </section>
+  )
+}
+
+/** Something you usually eat for this meal. Only the + logs it; the row itself does nothing. */
+function SuggestionRow({ suggestion, onLog }: { suggestion: Suggestion; onLog: () => void }) {
+  const name = suggestion.kind === 'food' ? suggestion.food.name : suggestion.saved.name
+  const macros =
+    suggestion.kind === 'food'
+      ? macrosFor(suggestion.food, suggestion.grams)
+      : sumMacros(suggestion.saved.items.map((i) => macrosFor(i.food, i.grams)))
+  const nutrition = `${fmt(macros.kcal, 'kcal')} kcal · ${fmtLarge(macros.protein)} g protein`
+  return (
+    <div className="suggestion">
+      <div className="suggestion-text">
+        <span className="suggestion-name">
+          <span>{name}</span>
+          <span className="suggestion-pill">Suggested</span>
+        </span>
+        <span className="suggestion-sub">
+          {suggestion.kind === 'food'
+            ? `${fmtAmount(suggestion.grams, suggestion.food.base_unit, suggestion.unit)} · ${nutrition}`
+            : nutrition}
+        </span>
+      </div>
+      <button type="button" className="quick-add" onClick={onLog} aria-label={`Log ${name}`}>
+        <Plus />
+      </button>
+    </div>
   )
 }
 

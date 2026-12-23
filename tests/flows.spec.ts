@@ -274,6 +274,51 @@ test('remove a logged item and undo it', async ({ page }) => {
   await expect(rows.nth(2)).toHaveAccessibleName(/^Edit Banaan, 1 piece/)
 })
 
+test('log a suggestion in an empty meal with one tap, and undo it', async ({ page }) => {
+  await page.goto('/#/')
+  const section = (name: string) => page.locator('section.meal', { has: page.getByRole('heading', { name }) })
+  const logButtons = (name: string) => section(name).getByRole('button', { name: /^Log / })
+
+  // Meals with entries suggest nothing; empty ones suggest saved meals first, then foods
+  await expect(section('Breakfast').getByText('Suggested')).toHaveCount(0)
+  await expect(logButtons('Dinner')).toHaveCount(3)
+  await expect(logButtons('Dinner').nth(0)).toHaveAccessibleName('Log Brood met kip')
+  await expect(logButtons('Dinner').nth(1)).toHaveAccessibleName('Log Kip met rijst')
+  await expect(logButtons('Dinner').nth(2)).toHaveAccessibleName('Log Kipfilet')
+  await expect(section('Dinner')).toContainText('362 kcal · 34 g protein')
+  // A food comes with the amount you used last time
+  await expect(section('Snacks')).toContainText('Skyr naturel')
+  await expect(section('Snacks')).toContainText('130 g · 82 kcal · 14 g protein')
+
+  // Only the + logs: the row itself does nothing
+  await section('Snacks').getByText('Skyr naturel').click()
+  await expect(page.getByRole('status')).toHaveCount(0)
+  await expect(page).toHaveURL(/#\/$/)
+
+  await section('Snacks').getByRole('button', { name: 'Log Skyr naturel' }).click()
+  const toast = page.getByRole('status')
+  await expect(toast).toContainText('Logged to snacks')
+  await expect(toast).toContainText('Skyr naturel · 130 g · 82 kcal')
+  await expect(section('Snacks').getByRole('button', { name: /^Edit Skyr naturel/ })).toBeVisible()
+  await expect(section('Snacks').getByText('Suggested')).toHaveCount(0)
+
+  // Undo empties the meal again, and its suggestions come back
+  await toast.getByRole('button', { name: 'Undo' }).click()
+  await expect(section('Snacks').getByRole('button', { name: /^Edit / })).toHaveCount(0)
+  await expect(section('Snacks').getByRole('button', { name: 'Log Skyr naturel' })).toBeVisible()
+
+  // A saved meal logs all its items; once undone, it's the most recently logged one, so first
+  await section('Dinner').getByRole('button', { name: 'Log Kip met rijst' }).click()
+  await expect(toast).toContainText('Kip met rijst · 2 items · 428 kcal')
+  await expect(section('Dinner').getByRole('button', { name: /^Edit / })).toHaveCount(2)
+  await toast.getByRole('button', { name: 'Undo' }).click()
+  await expect(logButtons('Dinner').nth(0)).toHaveAccessibleName('Log Kip met rijst')
+
+  // Other days suggest nothing
+  await page.getByRole('button', { name: 'Previous day' }).click()
+  await expect(page.getByText('Suggested')).toHaveCount(0)
+})
+
 test('clear a meal from its menu, which works by keyboard too', async ({ page }) => {
   await page.goto('/#/')
   const section = (name: string) =>

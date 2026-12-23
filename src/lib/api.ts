@@ -2,8 +2,9 @@
 // never talk to Supabase directly. Row Level Security (see schema.sql)
 // makes sure every query only sees the signed-in user's own diary.
 
-import { today } from './dates'
+import { addDays, today } from './dates'
 import { macrosFor, scaleMacros, unitOf } from './nutrition'
+import { buildMealSuggestions, type LoggedFood, SUGGESTION_DAYS, type Suggestion } from './suggestions'
 import { supabase } from './supabase'
 import type { DiaryEntry, Food, MealType, NewFood, Profile, RecentFood, SavedMeal, UnitChoice } from './types'
 
@@ -233,7 +234,7 @@ export async function getSavedMeals(): Promise<SavedMeal[]> {
   return unwrap(
     await supabase
       .from('saved_meals')
-      .select('id, name, meal, items:saved_meal_items(id, food_id, grams, food:foods(*))')
+      .select('id, name, meal, last_logged_at, items:saved_meal_items(id, food_id, grams, food:foods(*))')
       .order('name'),
   )
 }
@@ -252,8 +253,30 @@ export async function deleteSavedMeal(id: string): Promise<void> {
   unwrap(await supabase.from('saved_meals').delete().eq('id', id))
 }
 
+/** Log every item of a saved meal, and remember when (Undo leaves that as it is). */
 export async function addSavedMealToDiary(saved: SavedMeal, day: string, meal: MealType): Promise<string[]> {
-  return addEntries(saved.items.map((item) => ({ day, meal, food: item.food, grams: item.grams })))
+  const ids = await addEntries(saved.items.map((item) => ({ day, meal, food: item.food, grams: item.grams })))
+  // Only for the order of suggestions: if this fails, the meal is still logged, so don't report an error.
+  await supabase.from('saved_meals').update({ last_logged_at: new Date().toISOString() }).eq('id', saved.id)
+  return ids
+}
+
+/**
+ * What you usually eat per meal type, for today's empty meals on the Log page: your
+ * saved meals, then the foods you logged most for it lately (rules in suggestions.ts).
+ * Only the last few weeks of entries, so a long history doesn't make this slow.
+ */
+export async function getMealSuggestions(): Promise<Record<MealType, Suggestion[]>> {
+  const [saved, logged] = await Promise.all([
+    getSavedMeals(),
+    supabase
+      .from('diary_entries')
+      .select('meal, grams, unit_name, unit_count, created_at, food:foods(*)')
+      .gte('day', addDays(today(), -(SUGGESTION_DAYS - 1)))
+      .not('food_id', 'is', null)
+      .then((result) => unwrap<LoggedFood[]>(result)),
+  ])
+  return buildMealSuggestions(saved, logged)
 }
 
 // ---------------------------------------------------------------- stats
