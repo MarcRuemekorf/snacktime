@@ -58,6 +58,8 @@ export default function SwipeRow({
   // Remove only exists while it can be seen, so closed rows keep it out of the tab order
   const [revealed, setRevealed] = useState(false)
   const [removing, setRemoving] = useState(false)
+  // Also a ref: a quick second tap on Remove comes before the re-render
+  const removingNow = useRef(false)
 
   const snap = useCallback((toOpen: boolean) => {
     const to = toOpen ? OPEN_AT : 0
@@ -78,6 +80,8 @@ export default function SwipeRow({
   useEffect(() => () => window.clearTimeout(hideTimer.current), [])
 
   async function remove() {
+    if (removingNow.current) return
+    removingNow.current = true
     setRemoving(true)
     press.current = null
     window.clearTimeout(hideTimer.current)
@@ -86,6 +90,7 @@ export default function SwipeRow({
     await new Promise((done) => window.setTimeout(done, reducedMotion() ? 0 : MOTION_MS))
     if (await onRemove()) return
     // It failed: put it back, closed
+    removingNow.current = false
     setRemoving(false)
     snap(false)
     onOpenChange(false)
