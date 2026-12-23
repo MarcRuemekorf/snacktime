@@ -1,5 +1,6 @@
 import { ArrowUp, Camera, Plus, Sparkles } from 'lucide-react'
 import { type Ref, useEffect, useRef, useState } from 'react'
+import PhotoCamera from './PhotoCamera'
 
 /**
  * "Log with AI": describe a meal (and/or add a photo) and get foods with grams
@@ -26,7 +27,7 @@ export default function AiLogCard({
   textareaRef?: Ref<HTMLTextAreaElement>
 }) {
   const fileInput = useRef<HTMLInputElement>(null)
-  const cameraInput = useRef<HTMLInputElement>(null)
+  const [camera, setCamera] = useState(false)
   const thumbnail = usePreviewUrl(photo)
   const canSend = !busy && (text.trim().length > 0 || photo !== null)
 
@@ -76,7 +77,7 @@ export default function AiLogCard({
               type="button"
               className="ai-attach"
               aria-label="Take a photo"
-              onClick={() => cameraInput.current?.click()}
+              onClick={() => setCamera(true)}
               disabled={busy}
             >
               <Camera size="1.375rem" />
@@ -88,29 +89,46 @@ export default function AiLogCard({
           <ArrowUp size="1.25rem" />
         </button>
       </div>
-      {/* No `capture` on +: the phone then offers both camera and photo library.
-          The camera button opens the camera straight away (a file picker on a computer). */}
+      {/* No `capture` on +: the phone then offers both camera and photo library. */}
       <PhotoInput ref={fileInput} onPick={onPhotoChange} />
-      <PhotoInput ref={cameraInput} capture="environment" onPick={onPhotoChange} />
+      {camera && (
+        <MealCamera
+          onCapture={(photo) => {
+            setCamera(false)
+            onPhotoChange(photo)
+          }}
+          onClose={() => setCamera(false)}
+        />
+      )}
     </form>
   )
 }
 
-export function PhotoInput({
-  ref,
-  capture,
-  onPick,
-}: {
-  ref: Ref<HTMLInputElement>
-  capture?: 'environment'
-  onPick: (photo: File | null) => void
-}) {
+/**
+ * The camera button's camera. Our own rather than a file input with `capture`:
+ * some phones ignore `capture` and show the chooser (camera, files, more) instead.
+ */
+export function MealCamera({ onCapture, onClose }: { onCapture: (photo: File) => void; onClose: () => void }) {
+  return (
+    <PhotoCamera
+      title={['Snap your', 'meal']}
+      hint="Get the whole plate in view"
+      note="The AI estimates what's on it. You check it before anything is logged."
+      // A shutter photo is a Blob; the AI log works with Files, like a picked photo.
+      onCapture={(photo) =>
+        onCapture(photo instanceof File ? photo : new File([photo], 'meal.jpg', { type: 'image/jpeg' }))
+      }
+      onClose={onClose}
+    />
+  )
+}
+
+function PhotoInput({ ref, onPick }: { ref: Ref<HTMLInputElement>; onPick: (photo: File | null) => void }) {
   return (
     <input
       ref={ref}
       type="file"
       accept="image/*"
-      capture={capture}
       hidden
       onChange={(e) => {
         onPick(e.target.files?.[0] ?? null)
