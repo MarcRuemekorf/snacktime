@@ -435,6 +435,103 @@ test('look back at a week and a month in Stats', async ({ page }) => {
   await expect(weeks.getByText('this week')).toBeVisible()
 })
 
+test('set your weight on Stats and follow it towards the target', async ({ page }) => {
+  // ?plan: the mock's plan to go from 82 to 78 kg, started 33 days ago; the last weigh-in is 80.6.
+  await page.goto('/?plan#/stats')
+  const card = page.getByRole('region', { name: 'Weight' })
+  const chart = card.getByRole('img')
+  await expect(card.getByText('80.6', { exact: true })).toBeVisible()
+  await expect(card.getByText(`−1.4 kg since ${inDays(-33, { day: 'numeric', month: 'short' })}`)).toBeVisible()
+  await expect(card.getByText('2.6 kg to go')).toBeVisible()
+  await expect(card.getByText('1.4 of 4 kg lost')).toBeVisible()
+  await expect(card.getByText('Target 78 kg')).toBeVisible()
+  await expect(chart).toHaveAccessibleName(
+    `Weight going down from 82.0 to 80.6 kg since ${inDays(-33, { day: 'numeric', month: 'long' })}, with 2.6 kg to go to the 78 kg target`,
+  )
+  const points = chart.locator('circle')
+  await expect(points).toHaveCount(6) // the plan's start and five weigh-ins
+
+  // The period doesn't change it
+  await page.getByRole('button', { name: 'Previous week' }).click()
+  await expect(card.getByText('80.6', { exact: true })).toBeVisible()
+  await page.getByRole('radio', { name: 'Month' }).click()
+  await expect(card.getByText('2.6 kg to go')).toBeVisible()
+
+  // Today's weigh-in, starting from the latest one
+  await card.getByRole('button', { name: 'Set weight' }).click()
+  let sheet = page.getByRole('dialog', { name: 'Set weight' })
+  await expect(
+    sheet.getByText(`Today · ${inDays(0, { weekday: 'short', day: 'numeric', month: 'short' })}`),
+  ).toBeVisible()
+  await expect(sheet.getByLabel('Day')).toHaveValue(isoDay(0))
+  await expect(sheet.getByLabel('Day')).toHaveAttribute('max', isoDay(0))
+  const weight = sheet.getByLabel('Weight in kilograms')
+  await expect(weight).toHaveValue('80,6')
+  await weight.fill('29')
+  await expect(sheet.getByRole('button', { name: 'Save weight' })).toBeDisabled()
+  await weight.fill('301')
+  await expect(sheet.getByRole('button', { name: 'Save weight' })).toBeDisabled()
+  await weight.fill('80,2')
+  await sheet.getByRole('button', { name: 'Save weight' }).click()
+  await expect(sheet).toBeHidden()
+  await expect(page.getByRole('status')).toHaveText('Weight saved')
+  await expect(card.getByText('80.2', { exact: true })).toBeVisible()
+  await expect(card.getByText('1.8 of 4 kg lost')).toBeVisible()
+  await expect(card.getByText('2.2 kg to go')).toBeVisible()
+  await expect(points).toHaveCount(7)
+
+  // Saving today again replaces it
+  await card.getByRole('button', { name: 'Set weight' }).click()
+  await expect(weight).toHaveValue('80,2')
+  await weight.fill('80,4')
+  await sheet.getByRole('button', { name: 'Save weight' }).click()
+  await expect(card.getByText('80.4', { exact: true })).toBeVisible()
+  await expect(points).toHaveCount(7)
+
+  // An earlier day adds a point there, and the latest stays the latest
+  await card.getByRole('button', { name: 'Set weight' }).click()
+  sheet = page.getByRole('dialog', { name: 'Set weight' })
+  await sheet.getByLabel('Day').fill(isoDay(-5))
+  await expect(sheet.getByText(inDays(-5, { weekday: 'short', day: 'numeric', month: 'short' }))).toBeVisible()
+  await expect(
+    sheet.getByText(`Last time: 81.0 kg on ${inDays(-9, { weekday: 'short', day: 'numeric', month: 'short' })}.`),
+  ).toBeVisible()
+  await weight.fill('80,9')
+  await sheet.getByRole('button', { name: 'Save weight' }).click()
+  await expect(page.getByRole('status')).toHaveText('Weight saved')
+  await expect(points).toHaveCount(8)
+  await expect(card.getByText('80.4', { exact: true })).toBeVisible()
+})
+
+test('without a target the weight card has no progress; the calculator starts from your latest weigh-in', async ({
+  page,
+}) => {
+  // No plan: the last 12 weeks, counted from the first weigh-in in them
+  await page.goto('/#/stats')
+  const card = page.getByRole('region', { name: 'Weight' })
+  await expect(card.getByText('80.6', { exact: true })).toBeVisible()
+  await expect(card.getByText(`−1.3 kg since ${inDays(-30, { day: 'numeric', month: 'short' })}`)).toBeVisible()
+  await expect(card.getByText(/kg to go/)).toHaveCount(0)
+  await expect(card.getByText(/^Target/)).toHaveCount(0)
+
+  // The calculator's weight starts at the latest weigh-in; plan to gain from it
+  await page.goto('/#/settings/calculator/1')
+  await expect(page.getByLabel('Weight')).toHaveValue('80,6')
+  await page.getByLabel('Age').fill('34')
+  await page.getByLabel('Height').fill('180')
+  await page.getByRole('button', { name: 'Next: your goal' }).click()
+  await page.getByRole('radio', { name: 'Gain' }).click()
+  await page.getByLabel('Target weight').fill('84')
+  await page.getByRole('button', { name: 'See my targets' }).click()
+  await page.getByRole('button', { name: 'Save as my targets' }).click()
+
+  // The plan starts today at 80.6 kg
+  await page.getByRole('link', { name: 'Stats' }).click()
+  await expect(card.getByText('0 of 3.4 kg gained')).toBeVisible()
+  await expect(card.getByText('Target 84 kg')).toBeVisible()
+  await expect(card.getByRole('img').locator('circle')).toHaveCount(1)
+})
+
 test('page through Open Food Facts results with Show more', async ({ page }) => {
   // A fake Open Food Facts: 30 matches, of which 28 have nutrition values, on two pages
   await page.route('https://search.openfoodfacts.org/search?**', (route) => {
@@ -659,6 +756,13 @@ test('create a food from My foods, then delete it', async ({ page }) => {
   await expect(page.getByText('34 foods · A–Z')).toBeVisible()
   await expect(page.getByRole('button', { name: /^Aardbeien/ })).toHaveCount(0)
 })
+
+// A day as the date field holds it: local YYYY-MM-DD.
+function isoDay(days: number): string {
+  const date = new Date()
+  date.setDate(date.getDate() + days)
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+}
 
 // The calculator's dates, written the way the app writes them.
 function inDays(days: number, options: Intl.DateTimeFormatOptions): string {

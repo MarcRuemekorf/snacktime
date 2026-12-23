@@ -1,9 +1,10 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { SwitchOption } from '../components/AmountSheet'
 import { MacroCard } from '../components/MacroSummary'
-import { getEntriesBetween, getLoggingStreak } from '../lib/api'
+import WeightCard from '../components/WeightCard'
+import { getEntriesBetween, getLoggingStreak, getWeights } from '../lib/api'
 import { fromISODay, today } from '../lib/dates'
 import { fmtThousands, ZERO_MACROS } from '../lib/nutrition'
 import { useProfile } from '../lib/profileContext'
@@ -16,11 +17,12 @@ import {
   periodStats,
   shiftPeriod,
 } from '../lib/stats'
-import type { DiaryEntry } from '../lib/types'
+import type { DiaryEntry, Weight } from '../lib/types'
+import { weightsFrom } from '../lib/weight'
 
 /**
  * How a week or month went: the average per day against your goal, a bar per
- * day, the average macros, your logging streak and what you logged most.
+ * day, your weight, the average macros, your logging streak and what you logged most.
  * The period is in the URL (?view=month&at=2026-11-01), like the diary's day.
  */
 export default function Stats() {
@@ -48,6 +50,14 @@ export default function Stats() {
   useEffect(() => {
     getLoggingStreak().then(setStreak).catch(console.error)
   }, [])
+
+  // Weigh-ins load once per visit, not per period: the weight card is the same on every page.
+  const [weights, setWeights] = useState<Weight[] | null>(null)
+  const weightsStart = weightsFrom(profile, today())
+  const loadWeights = useCallback(() => {
+    getWeights(weightsStart).then(setWeights).catch(console.error)
+  }, [weightsStart])
+  useEffect(loadWeights, [loadWeights])
 
   function show(nextKind: PeriodKind, day: string) {
     const next = periodOf(nextKind, day)
@@ -94,6 +104,7 @@ export default function Stats() {
           <Average period={period} stats={stats} goal={profile.target_kcal} />
           <Chart period={period} days={stats.days} goal={profile.target_kcal} />
           {kind === 'month' && <Weeks stats={stats} />}
+          <WeightCard profile={profile} weights={weights} onSaved={loadWeights} />
 
           <span className="eyebrow section-label">Average macros per day</span>
           <section className="macro-grid stats-macros">

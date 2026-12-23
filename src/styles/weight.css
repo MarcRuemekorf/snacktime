@@ -1,0 +1,110 @@
+/* The Weight card on Stats and its Set weight sheet */
+.weight-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: var(--shadow-card);
+}
+
+.weight-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.weight-head .macro-label {
+  font-size: 13px;
+}
+.weight-set {
+  height: 36px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 10px;
+  background: var(--button);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.weight-now {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.weight-value {
+  font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
+  font-size: 44px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+.weight-unit {
+  font-size: 14px;
+  font-weight: 600;
+}
+.weight-change {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.weight-empty {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.weight-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 172px;
+  overflow: visible;
+}
+.weight-grid {
+  stroke: var(--button);
+  stroke-width: 1;
+}
+.weight-axis {
+  fill: var(--text-muted);
+  font-size: 11px;
+}
+.weight-area {
+  fill: var(--accent-track);
+}
+.weight-line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.weight-target {
+  stroke: var(--text-muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+.weight-target-label {
+  font-weight: 600;
+}
+.weight-point {
+  fill: var(--surface);
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+.weight-point-latest {
+  fill: var(--accent);
+}
+
+.weight-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.weight-progress-text {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--text-muted);
+}

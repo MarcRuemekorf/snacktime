@@ -4,7 +4,7 @@ import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { SwitchOption } from '../components/AmountSheet'
 import { RadioList } from '../components/RadioList'
 import { useToast } from '../components/useToast'
-import { updateProfile } from '../lib/api'
+import { getLatestWeight, updateProfile } from '../lib/api'
 import {
   type Body,
   canLose,
@@ -117,6 +117,22 @@ export default function Calculator() {
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [step])
+
+  // Your latest weigh-in beats the weight the last plan started from, unless you've typed one already.
+  const planWeight = profile.calc_weight_kg
+  useEffect(() => {
+    let current = true
+    getLatestWeight()
+      .then((latest) => {
+        if (!current || !latest) return
+        const untouched = planWeight == null ? '' : fmtInput(planWeight)
+        setAnswers((a) => (a.weight === untouched ? { ...a, weight: fmtInput(Number(latest.kg)) } : a))
+      })
+      .catch(console.error)
+    return () => {
+      current = false
+    }
+  }, [planWeight])
 
   const update = (patch: Partial<Answers>) => setAnswers((current) => ({ ...current, ...patch }))
   const body = bodyOf(answers)
