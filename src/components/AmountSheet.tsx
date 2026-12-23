@@ -17,7 +17,7 @@ export default function AmountSheet({
   initialUnit,
   lastGrams,
   lastUnit,
-  confirmLabel = 'Add',
+  confirmLabel = 'Log',
   confirmDisabled = false,
   justSaved = false,
   onConfirm,

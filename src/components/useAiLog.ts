@@ -66,7 +66,7 @@ export function useAiLog({
       await addEntries(entries)
       onAdded()
     } catch (e) {
-      showToast(`Couldn't add: ${e instanceof Error ? e.message : e}`)
+      showToast(`Couldn’t log: ${e instanceof Error ? e.message : e}`)
       setBusy(false)
     }
   }

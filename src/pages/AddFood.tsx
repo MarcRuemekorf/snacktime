@@ -84,7 +84,7 @@ export default function AddFood() {
   const [scanning, setScanning] = useState(false)
   const [toast, showToast] = useToast()
   const [addedToast, showAdded] = useAddedToast()
-  // What you added on this visit ("food:<id>" or "saved:<id>" → how often), for the rows' "Added".
+  // What you added on this visit ("food:<id>" or "saved:<id>" → how often), for the rows' "Logged".
   const [added, setAdded] = useState<Map<string, number>>(new Map())
 
   // Sent from the diary's "What did you eat?": ask the AI right away.
@@ -199,7 +199,7 @@ export default function AddFood() {
     countAdded(key, 1)
     const kcal = fmt(macrosFor(food, grams).kcal, 'kcal')
     showAdded({
-      title: `Added to ${mealLabel}`,
+      title: `Logged to ${mealLabel}`,
       detail: `${food.name} · ${fmtAmount(grams, food.base_unit, unit)} · ${kcal} kcal`,
       undo: () => undo(ids, key, food.name),
     })
@@ -214,14 +214,14 @@ export default function AddFood() {
     const kcal = fmt(sumMacros(saved.items.map((i) => macrosFor(i.food, i.grams))).kcal, 'kcal')
     const items = `${saved.items.length} item${saved.items.length === 1 ? '' : 's'}`
     showAdded({
-      title: `Added to ${mealLabel}`,
+      title: `Logged to ${mealLabel}`,
       detail: `${saved.name} · ${items} · ${kcal} kcal`,
       undo: () => undo(ids, key, saved.name),
     })
     loadRecents()
   }
 
-  /** Undo on the "Added" toast: remove exactly the entries that add created. */
+  /** Undo on the "Logged" toast: remove exactly the entries that add created. */
   async function undo(ids: string[], key: string, name: string) {
     try {
       await deleteEntries(ids)
@@ -317,7 +317,7 @@ export default function AddFood() {
   const searching = query.trim().length > 0
   const mealLabel = meal && MEAL_LABELS[meal].toLowerCase()
   const lastOf = (food: Food) => recents.find((r) => r.food.id === food.id)
-  const addLabel = mealLabel ? `Log to ${mealLabel}` : 'Select a meal first'
+  const addLabel = mealLabel ? `Log to ${mealLabel}` : 'Choose a meal first'
   // Saved meals for this meal type sit on top of the recents; the rest get their own list.
   const mealsForThisMeal = savedMeals.filter((saved) => saved.meal === meal)
   const otherSavedMeals = savedMeals.filter((saved) => saved.meal !== meal)
@@ -373,8 +373,8 @@ export default function AddFood() {
           items={ai.items}
           addLabel={
             mealLabel
-              ? `Add ${ai.items.length === 1 ? 'it' : `${ai.items.length} items`} to ${mealLabel}`
-              : 'Select a meal first'
+              ? `Log ${ai.items.length === 1 ? 'it' : `${ai.items.length} items`} to ${mealLabel}`
+              : 'Choose a meal first'
           }
           canAdd={meal !== null}
           busy={ai.busy}
@@ -503,7 +503,7 @@ export default function AddFood() {
           )}
         </>
       ) : !meal ? (
-        <p className="row-empty">Select a meal to see your recent foods and saved meals.</p>
+        <p className="row-empty">Choose a meal to see your recent foods and saved meals.</p>
       ) : (
         <>
           <span className="eyebrow section-label">Recent for {mealLabel}</span>
@@ -517,7 +517,7 @@ export default function AddFood() {
               />
             ))}
             {recents.length === 0 && mealsForThisMeal.length === 0 && (
-              <p className="row-empty">Foods you add to this meal show up here.</p>
+              <p className="row-empty">Foods you log to this meal show up here.</p>
             )}
             {recents.map(({ food, lastGrams, lastUnit }) => (
               <FoodRow

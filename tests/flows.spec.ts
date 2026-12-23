@@ -16,32 +16,50 @@ test('log a recent food with a custom amount', async ({ page }) => {
   await expect(grams).toBeFocused()
   await grams.fill('100')
   await sheet.getByRole('button', { name: 'Log to breakfast' }).click()
-  await expect(page.getByRole('status')).toContainText('Added to breakfast')
+  await expect(page.getByRole('status')).toContainText('Logged to breakfast')
   await expect(page.getByRole('status')).toContainText('Havermout · 100 g · 372 kcal')
 
   await page.getByRole('link', { name: 'Back to diary' }).click()
   await expect(breakfast.getByText('· 100 g')).toBeVisible()
 })
 
-test('quick-add a recent food, see it marked as added, and undo it', async ({ page }) => {
+test('quick-add a recent food, see it marked as logged, and undo it', async ({ page }) => {
   await page.goto('/#/add/breakfast')
-  await page.getByRole('button', { name: 'Add 250 g Skyr naturel' }).click()
+  await page.getByRole('button', { name: 'Log 250 g Skyr naturel' }).click()
 
   const toast = page.getByRole('status')
-  await expect(toast).toContainText('Added to breakfast')
+  await expect(toast).toContainText('Logged to breakfast')
   await expect(toast).toContainText('Skyr naturel · 250 g · 158 kcal')
-  // The row says so, and its check adds another
-  const again = page.getByRole('button', { name: '250 g Skyr naturel added. Add another' })
+  // The row says so, and its check logs another
+  await expect(page.getByText('Logged · 250 g · 158 kcal')).toBeVisible()
+  const again = page.getByRole('button', { name: '250 g Skyr naturel logged. Log another' })
   await expect(again).toBeVisible()
 
   await toast.getByRole('button', { name: 'Undo' }).click()
   await expect(page.getByRole('status')).toHaveText('Removed Skyr naturel')
-  await expect(page.getByRole('button', { name: 'Add 250 g Skyr naturel' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Log 250 g Skyr naturel' })).toBeVisible()
 
   // Only the original entry is left in the diary
   await page.getByRole('link', { name: 'Back to diary' }).click()
   const breakfast = page.locator('section.meal', { has: page.getByRole('heading', { name: 'Breakfast' }) })
   await expect(breakfast.getByText(/^Skyr naturel/)).toHaveCount(1)
+})
+
+test('log a saved meal in one tap, and its check logs it again', async ({ page }) => {
+  await page.goto('/#/add/breakfast')
+  await page.getByRole('button', { name: 'Log Usual breakfast' }).click()
+  await expect(page.getByRole('status')).toContainText('Logged to breakfast')
+
+  // The row is marked as logged, and its check logs the meal once more
+  await expect(page.getByText(/^Logged · 2 items · /)).toBeVisible()
+  const again = page.getByRole('button', { name: 'Usual breakfast logged. Log another' })
+  await expect(again).toBeVisible()
+  await again.click()
+  await expect(page.getByRole('status')).toContainText('Logged to breakfast')
+
+  await page.getByRole('link', { name: 'Back to diary' }).click()
+  const breakfast = page.locator('section.meal', { has: page.getByRole('heading', { name: 'Breakfast' }) })
+  await expect(breakfast.getByText(/^Skyr naturel/)).toHaveCount(3)
 })
 
 test('log a food in its own unit, which it remembers for next time', async ({ page }) => {
@@ -132,8 +150,9 @@ test('log a meal with AI, picking the meal and fixing a guessed amount', async (
   // Result screen: nothing can be added until a meal is picked
   await expect(page.getByText('AI estimate · 3 items')).toBeVisible()
   const meal = page.getByRole('combobox', { name: 'Meal' })
-  await expect(meal).toHaveValue('') // "Select meal"
-  await expect(page.getByRole('button', { name: 'Select a meal first' })).toBeDisabled()
+  await expect(meal).toHaveValue('')
+  await expect(meal.locator('option:checked')).toHaveText('Choose meal')
+  await expect(page.getByRole('button', { name: 'Choose a meal first' })).toBeDisabled()
   await meal.selectOption('breakfast')
 
   // Correct the guessed amount
@@ -143,7 +162,7 @@ test('log a meal with AI, picking the meal and fixing a guessed amount', async (
   await page.getByRole('button', { name: 'Use this amount' }).click()
   await expect(page.getByText('Guessed')).toHaveCount(0)
 
-  await page.getByRole('button', { name: 'Add 3 items to breakfast' }).click()
+  await page.getByRole('button', { name: 'Log 3 items to breakfast' }).click()
   await expect(page).toHaveURL(/#\/$/)
   await expect(page.getByText('Pindakaas')).toBeVisible()
   await expect(page.getByText('· 20 g')).toBeVisible()
@@ -416,7 +435,7 @@ test('save a new product from Open Food Facts to your foods, then log it', async
   await expect(amount.getByRole('status')).toHaveText('Saved to your foods')
   await expect(amount.getByText('First time logging this. Pick any amount.')).toBeVisible()
   await amount.getByRole('button', { name: 'Log to breakfast' }).click()
-  await expect(page.getByRole('status')).toContainText('Added to breakfast')
+  await expect(page.getByRole('status')).toContainText('Logged to breakfast')
   await expect(page.getByRole('status')).toContainText('Proteïnepudding · 1 portion · 147 kcal')
 
   // Searching again: it's one of your foods now, so the result goes straight to the amount
