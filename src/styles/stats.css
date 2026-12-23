@@ -1,10 +1,5 @@
 /* ------------------------------------------------------------------ stats */
 
-/* "3 of 4 days on target": solid, unlike the softer pill on the diary's card */
-.hero .stats-pill {
-  background: var(--hero-badge);
-  color: var(--hero-badge-text);
-}
 /* Tighter than the diary's card: no gap between its lines */
 .stats-hero {
   gap: 0;
@@ -37,7 +32,7 @@
   align-items: center;
   gap: 6px;
   font-size: 11px;
-  color: var(--muted);
+  color: var(--text-muted);
 }
 .stats-goal::before {
   content: '';
@@ -59,7 +54,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  border-top: 2px dashed var(--muted);
+  border-top: 2px dashed var(--text-muted);
   opacity: 0.6;
 }
 .stats-column {
@@ -76,7 +71,7 @@
   font-weight: 600;
   padding: 0 3px;
   border-radius: 4px;
-  background: var(--card); /* readable where it crosses the goal line */
+  background: var(--surface); /* readable where it crosses the goal line */
 }
 .stats-bar {
   width: 100%;
@@ -86,20 +81,38 @@
 .stats-plot-month .stats-bar {
   border-radius: 3px;
 }
-.stats-bar-on {
-  background: var(--bar-on);
+.stats-bar-on,
+.stats-bar-goal {
+  background: linear-gradient(180deg, var(--accent-from), var(--accent-to));
 }
-.stats-bar-over {
-  background: var(--bar-over);
+.stats-bar-over,
+.stats-bar-end {
+  background: repeating-linear-gradient(45deg, var(--accent) 0 4px, var(--accent-stripe) 4px 8px);
+}
+/* A day over target: the goal part as the gradient, the extra striped on top, a small gap between */
+.stats-bar.stats-bar-over {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: none;
+}
+.stats-bar-end {
+  flex: 1;
+  min-height: 2px;
+  border-radius: inherit;
+}
+.stats-bar-goal {
+  flex: none;
+  border-radius: inherit;
 }
 .stats-bar-under {
-  background: var(--bar-under);
+  background: var(--under);
 }
 .stats-bar-today {
-  background: var(--bar-today);
+  background: var(--accent-soft);
 }
 .stats-bar-empty {
-  background: var(--bar-empty);
+  background: var(--accent-track);
 }
 .stats-days {
   display: grid;
@@ -107,7 +120,7 @@
   margin-top: 8px;
   font-size: 11px;
   font-weight: 500;
-  color: var(--muted);
+  color: var(--text-muted);
   text-align: center;
 }
 .stats-plot-month + .stats-days {
@@ -124,7 +137,7 @@
   gap: 6px 14px;
   margin-top: 12px;
   font-size: 11px;
-  color: var(--muted);
+  color: var(--text-muted);
 }
 .stats-key {
   display: flex;
@@ -188,5 +201,5 @@
 }
 .stats-facts span:last-child {
   font-size: 12px;
-  color: var(--muted);
+  color: var(--text-muted);
 }

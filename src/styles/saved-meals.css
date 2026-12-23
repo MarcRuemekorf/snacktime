@@ -12,7 +12,7 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  background: var(--card);
+  background: var(--surface);
   color: var(--text);
 }
 .saved-meal header {
@@ -35,7 +35,7 @@
 }
 .saved-meal-items {
   font-size: 13px;
-  color: var(--muted);
+  color: var(--text-muted);
 }
 .saved-meal-total {
   display: flex;
@@ -50,10 +50,10 @@
   line-height: 0.9;
 }
 .saved-meal-total .unit {
-  color: var(--muted);
+  color: var(--text-muted);
 }
 .saved-meal .pill {
-  background: var(--button-soft);
+  background: var(--button);
   color: var(--text);
   height: 26px;
   font-weight: 600;
@@ -62,7 +62,7 @@
   height: 32px;
   padding: 0 12px;
   border-radius: 999px;
-  background: var(--button-soft);
+  background: var(--button);
   color: var(--text);
   font-size: 12px;
   font-weight: 600;

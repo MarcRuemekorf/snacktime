@@ -4,8 +4,9 @@
 .ai-card {
   min-height: 264px;
   border-radius: 24px;
-  background: var(--hero);
-  color: var(--hero-text);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  color: var(--text);
   padding: 18px 16px 16px 20px;
   display: flex;
   flex-direction: column;
@@ -31,7 +32,7 @@
   outline: none;
   background: transparent;
   padding: 0;
-  color: var(--hero-text);
+  color: var(--text);
   font-family: var(--font-display);
   font-stretch: var(--display-stretch);
   font-weight: 700;
@@ -40,7 +41,7 @@
   line-height: 1.1;
 }
 .ai-card textarea::placeholder {
-  color: var(--hero-placeholder);
+  color: var(--placeholder);
   opacity: 1;
 }
 .ai-card-actions {
@@ -62,19 +63,19 @@
   place-items: center;
 }
 .ai-attach {
-  background: var(--hero-chip);
-  color: var(--hero-text);
+  background: var(--button);
+  color: var(--text);
   background-size: cover;
   background-position: center;
 }
 .ai-send {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--accent);
+  color: var(--on-accent);
 }
 .ai-status {
   flex: 1;
   font-size: 13px;
-  color: var(--hero-muted);
+  color: var(--text-muted);
   text-align: center;
 }
 
@@ -94,7 +95,7 @@
 
 /* AI result: what you wrote, the estimate, and each food to check */
 .ai-said {
-  background: var(--card);
+  background: var(--surface);
   border-radius: 18px;
   padding: 14px 16px;
   display: flex;
@@ -114,8 +115,9 @@
   overflow-wrap: anywhere;
 }
 .ai-total {
-  background: var(--hero);
-  color: var(--hero-text);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  color: var(--text);
   border-radius: 22px;
   padding: 16px 18px;
   display: flex;
@@ -127,6 +129,7 @@
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+  color: var(--accent-text);
 }
 .ai-total-numbers {
   display: flex;
@@ -141,8 +144,6 @@
   line-height: 0.9;
 }
 .ai-total .pill {
-  background: var(--hero-chip);
-  color: var(--hero-text);
   height: 26px;
   font-weight: 600;
 }
@@ -152,7 +153,7 @@
   flex-shrink: 0;
   border-radius: 12px;
   background: var(--pill);
-  color: var(--pill-text);
+  color: var(--text);
   font-weight: 700;
   font-size: 14px;
 }
@@ -207,7 +208,7 @@
   position: absolute;
   inset: 0 0 0 auto;
   width: 32px;
-  background: linear-gradient(90deg, transparent, var(--bg));
+  background: linear-gradient(90deg, transparent, var(--page));
   pointer-events: none;
 }
 .brand-chip {
@@ -215,7 +216,7 @@
   height: 36px;
   padding: 0 14px;
   border-radius: 999px;
-  background: var(--card);
+  background: var(--surface);
   color: var(--text);
   font-size: 13px;
   font-weight: 600;
@@ -225,13 +226,13 @@
   gap: 6px;
 }
 .brand-chip[aria-pressed='true'] {
-  background: var(--button-soft);
-  color: var(--tab-active);
+  background: var(--button);
+  color: var(--accent-text);
 }
 .brand-chip small {
   font-size: 11px;
   font-weight: 600;
-  color: var(--muted);
+  color: var(--text-muted);
 }
 .brand-chip[aria-pressed='true'] small {
   color: inherit;
@@ -251,7 +252,7 @@
   min-height: 62px;
   padding: 8px 10px 8px 16px;
   border-radius: 16px;
-  background: var(--card);
+  background: var(--surface);
   color: var(--text);
   text-align: left;
 }
@@ -272,7 +273,7 @@
 }
 .row-sub {
   font-size: 12px;
-  color: var(--muted);
+  color: var(--text-muted);
 }
 .row-tag {
   display: inline-flex;
@@ -293,11 +294,11 @@
   font-stretch: 100%;
   font-weight: 500;
   font-size: 11px;
-  color: var(--muted);
+  color: var(--text-muted);
   margin-left: 4px;
 }
 .row-chevron {
-  color: var(--muted);
+  color: var(--text-muted);
   flex-shrink: 0;
 }
 /* "Save" on an Open Food Facts result: it isn't in your foods yet. */
@@ -309,12 +310,12 @@
   border-radius: 10px;
   font-size: 13px;
   font-weight: 700;
-  background: var(--button-soft);
+  background: var(--button);
   color: var(--text);
   flex-shrink: 0;
 }
 .row-empty {
-  color: var(--muted);
+  color: var(--text-muted);
   font-size: 14px;
   padding: 4px 2px;
   margin: 0;
@@ -326,7 +327,7 @@
   flex-shrink: 0;
   border-radius: 12px;
   background: var(--pill);
-  color: var(--pill-text);
+  color: var(--text);
   display: grid;
   place-items: center;
 }

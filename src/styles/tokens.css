@@ -1,155 +1,76 @@
 /* ------------------------------------------------------------------
    Design tokens. Change colours here and the whole app follows.
-   Light mode = "Blue light", dark mode = "Blue dark" (both pages are mint now)
-   (both from the Snacktime canvas in Claude Design).
+   The app is dark only. Names and values match the design's dark tokens
+   (`.snack-dark` in the Snacktime canvas's tokens.css, Claude Design).
    ------------------------------------------------------------------ */
 :root {
-  /* Mint surfaces: the same gradient in both modes, always with dark text on top */
-  --hero: linear-gradient(140deg, #9be15d 0%, #00e3ae 100%); /* calories card, AI card, kcal target */
-  --hero-text: #111111;
-  --hero-chip: rgb(17 17 17 / 0.1); /* fields and buttons on --hero */
-  /* Over the calorie goal the whole calories card changes, never only one colour on mint.
-     The bar shows the part up to the goal (fill) and the part over it (end). */
-  --hero-over: #111111; /* the Stats chart's "over" colour */
-  --hero-over-text: #ffffff;
-  --hero-over-muted: #a3a3a3;
-  --hero-over-pill: rgb(255 255 255 / 0.16);
-  --hero-over-pill-text: #ffffff;
-  --hero-over-bar: #ffffff; /* one full bar: fill and end are see-through */
-  --hero-over-fill: transparent;
-  --hero-over-end: transparent;
-  --hero-over-gap: 0px;
-  /* A macro over its target, built the same way */
-  --macro-over-bar: #111111;
-  --macro-over-fill: transparent;
-  --macro-over-end: transparent;
-  --macro-over-gap: 0px;
-  --accent: #5be28a; /* primary actions, focus ring */
-  --on-accent: #111111; /* text on --accent */
-  --accent-bar: linear-gradient(90deg, #9be15d 0%, #00e3ae 100%); /* macro bars */
-  --accent-track: rgb(91 226 138 / 0.22); /* empty part of a macro bar */
+  /* Accent: primary actions, focus ring, bars */
+  --accent: #79d785;
+  --on-accent: #111111; /* text on --accent, and on --danger */
+  --accent-text: var(--accent); /* green labels, the active tab, the AI sparkle */
+  /* The two ends of the accent gradient on bars (relative colours: Safari 18+, Chrome 119+) */
+  --accent-from: oklch(from var(--accent) calc(l + 0.04) c calc(h - 6));
+  --accent-to: oklch(from var(--accent) calc(l - 0.04) c calc(h + 6));
+  --accent-track: color-mix(in srgb, var(--accent) 22%, transparent); /* empty part of a bar */
+  --accent-soft: color-mix(in srgb, var(--accent) 35%, transparent); /* today's bar on Stats */
+  --accent-stripe: color-mix(in srgb, var(--accent) 70%, var(--surface)); /* the second stripe "over goal" */
   --ink: #111111; /* text on white surfaces */
   --paper: #ffffff;
-  --tab: #e4e4e4; /* secondary button */
-  /* A thin ring that lifts a card off the page (a shadow, so it may be a raw colour) */
-  --ring: 0 0 0 1px rgba(17, 17, 17, 0.07), 0 1px 3px rgba(17, 17, 17, 0.06);
 
-  /* Blue light */
-  --bg: #ececec;
-  --card: #ffffff;
-  --card-2: #f1f1f1; /* tiles and buttons inside a card or sheet */
-  --note: #ececec; /* a status line in a sheet ("Saved to your foods") */
-  --sheet: #ffffff;
-  --text: #111111;
-  --muted: #6b6b6b;
-  --line: #ececec;
-  --hero-muted: rgb(17 17 17 / 0.7); /* secondary text on --hero */
-  --hero-placeholder: rgb(17 17 17 / 0.5); /* "What did you have…" on --hero, the same in both modes */
-  --hero-placeholder-faint: rgb(17 17 17 / 0.35); /* the big kcal "0" */
-  --hero-pill: rgb(17 17 17 / 0.1); /* "594 eaten" on the calories card */
-  --hero-pill-text: #111111;
-  --hero-badge: #111111; /* "3 of 4 days on target" on the stats card, the same in both modes */
-  --hero-badge-text: #ffffff;
-  --hero-track: rgb(17 17 17 / 0.1); /* empty part of the calories bar */
-  --hero-fill: #111111; /* filled part of the calories bar, the same in both modes */
-  --accent-text: #1f9d63; /* green text, dark enough for a light card */
-  --tab-active: #111111; /* label and icon of the current tab */
-  --tabbar-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 8px 28px rgb(0 0 0 / 0.12), 0 2px 6px rgb(0 0 0 / 0.06);
-  --sparkle: #5be28a; /* AI icon in the dark "What did you eat?" field on the diary */
-  --ai-send: var(--accent); /* its send button */
-  --ai-quick-button: #2a2a2a; /* its camera button */
-  --ai-quick-placeholder: #a3a3a3;
-  --menu: #ffffff; /* a meal's "…" menu */
-  --menu-line: #e4e4e4;
-  --menu-shadow: 0 0 0 1px rgb(0 0 0 / 0.05), 0 16px 40px rgb(0 0 0 / 0.18);
-  --button-soft-open: #d4d4d4; /* the "…" button while its menu is open */
-  --button-soft: #e4e4e4; /* "+ Add", Delete */
-  --pill: #111111; /* small badges, quick-add buttons, AI shortcut */
-  --pill-text: #ffffff;
-  --toast-button: #e4e4e4; /* Undo on the "Added" toast, the same in both modes */
-  --toast-button-text: #111111;
-  /* Stats: a bar per day */
-  --bar-on: linear-gradient(180deg, #9be15d 0%, #00e3ae 100%);
-  --bar-over: var(--pill);
-  --bar-under: #a3a3a3;
-  --bar-today: rgb(91 226 138 / 0.35);
-  --bar-empty: var(--button-soft);
-  --switch-track: #ececec; /* "Grams | Bowl", "100 g | 100 ml", the quick amounts */
-  --switch-on: #ffffff;
-  --switch-tabs-track: #e4e4e4; /* "Foods | Meals" on the page background */
-  --grabber: #e6e6e6;
-  --backdrop: rgb(17 17 17 / 0.45);
-  --danger: #c0392b;
-  --on-danger: #ffffff;
-  --success: #15803d; /* green "Saved" toast; white text stays readable in both modes */
+  /* The always-dark camera area of the scanner */
+  --camera: #161616;
+  --on-camera: #ffffff;
+  --on-camera-muted: #c9c9c9;
+  --camera-button: rgba(255, 255, 255, 0.12);
+
+  /* Surfaces */
+  --page: #050505;
+  --surface: #1f1f1f; /* cards, the tab bar, switch tracks */
+  --sheet: #121212;
+  --tile: #242424; /* tiles inside a card or sheet, menus, notes */
+  --selected: #2a2a2a; /* the "on" side of a switch, the current tab, an open "…" button */
+  --pill: #303030; /* small badges ("594 eaten", meal kcal) */
+  --button: #383838; /* secondary buttons ("+ Add", Delete) */
+  --field: #2e2e2e; /* the "What did you eat?" field */
+  --field-button: #404040; /* its camera button */
+  --handle: #333333; /* a sheet's grabber, menu dividers */
+  --line: #2a2a2a;
+
+  /* Text */
+  --text: #ffffff;
+  --text-muted: #a3a3a3;
+  --placeholder: #b8b8b8;
+  --placeholder-quiet: #6b6b6b;
+
+  /* States */
+  --danger: #ff7a7a;
+  --under: #6b6b6b; /* Stats: a day under target */
+  --success: #15803d; /* green "Saved" toast (no design token yet, see #48) */
   --on-success: #ffffff;
-  --warning-bg: #fff4dc;
+  --warning-bg: #3a2f17;
+
+  /* Inverse: the toast */
+  --inverse: #ffffff;
+  --on-inverse: #111111;
+  --inverse-button: #e4e4e4;
+
+  --scrim: rgba(0, 0, 0, 0.6);
+
+  /* Shadows (may use raw colours) */
+  --shadow-card: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --shadow-field: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  --shadow-nav: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 -6px 24px rgba(0, 0, 0, 0.55), 0 10px 30px rgba(0, 0, 0, 0.6);
+  --shadow-menu: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 16px 40px rgba(0, 0, 0, 0.7);
 
   --font: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-display: 'Archivo Variable', Archivo, var(--font);
   --display-stretch: 112%; /* the design's slightly wide Archivo */
 
-  color-scheme: light dark;
+  color-scheme: dark;
   font-family: var(--font);
   font-stretch: 100%;
   color: var(--text);
-  background: var(--bg);
+  background: var(--page);
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
-}
-
-@media (prefers-color-scheme: dark) {
-  /* Blue dark */
-  :root {
-    --bg: #050505;
-    --card: #1a1a1a;
-    --card-2: #242424;
-    --note: #242424;
-    --sheet: #121212;
-    --text: #ffffff;
-    --muted: #a3a3a3;
-    --line: #2a2a2a;
-    --hero-muted: #1e4a33;
-    --hero-pill: #111111;
-    --hero-pill-text: #ffffff;
-    --hero-track: rgb(17 17 17 / 0.14);
-    --hero-over: linear-gradient(140deg, #ff9a8b 0%, #ff5e62 100%);
-    --hero-over-text: #111111;
-    --hero-over-muted: #5a1a14;
-    --hero-over-pill: #111111;
-    --hero-over-pill-text: #ffffff;
-    --hero-over-bar: transparent; /* no track: the fill and a deeper red end, split by a gap */
-    --hero-over-fill: #111111;
-    --hero-over-end: #c8323a;
-    --hero-over-gap: 3px;
-    --macro-over-bar: transparent;
-    --macro-over-fill: var(--accent-bar);
-    --macro-over-end: #ffffff;
-    --macro-over-gap: 2px;
-    --accent-text: #5be28a;
-    --tab-active: #5be28a;
-    --tab: #383838;
-    --ring: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
-    --tabbar-shadow: 0 0 0 1px rgb(255 255 255 / 0.06), 0 -6px 24px rgb(0 0 0 / 0.55), 0 10px 30px rgb(0 0 0 / 0.6);
-    --sparkle: #2fc98a; /* darker green, visible on the white field */
-    --ai-send: var(--hero);
-    --ai-quick-button: #ececec;
-    --ai-quick-placeholder: #6b6b6b;
-    --menu: #242424;
-    --menu-line: #333333;
-    --menu-shadow: 0 0 0 1px rgb(255 255 255 / 0.08), 0 16px 40px rgb(0 0 0 / 0.7);
-    --button-soft-open: #3a3a3a;
-    --button-soft: #2a2a2a;
-    --pill: #ffffff;
-    --pill-text: #111111;
-    --bar-under: #6b6b6b;
-    --switch-track: #1a1a1a;
-    --switch-on: #2a2a2a;
-    --switch-tabs-track: #1a1a1a;
-    --grabber: #333333;
-    --backdrop: rgb(0 0 0 / 0.6);
-    --danger: #ff8a7a;
-    --on-danger: #111111; /* the light red needs dark text */
-    --warning-bg: #3a2f17;
-  }
 }
