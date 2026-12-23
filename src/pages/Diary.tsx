@@ -8,6 +8,7 @@ import MacroSources, { type Nutrient } from '../components/MacroSources'
 import MacroSummary from '../components/MacroSummary'
 import MealMenu from '../components/MealMenu'
 import Sheet from '../components/Sheet'
+import SwipeRow from '../components/SwipeRow'
 import { loggedFoodDetail, loggedSavedMealDetail, useAddedToast } from '../components/useAddedToast'
 import { useToast } from '../components/useToast'
 import {
@@ -57,6 +58,8 @@ export default function Diary() {
   const [suggestions, setSuggestions] = useState<Record<MealType, Suggestion[]> | null>(null)
   const [loading, setLoading] = useState(true)
   const [editing, setEditing] = useState<DiaryEntry | null>(null)
+  // The entry slid open to show Remove; only one at a time
+  const [openId, setOpenId] = useState<string | null>(null)
   const [savingMeal, setSavingMeal] = useState<MealType | null>(null)
   const [sources, setSources] = useState<Nutrient | null>(null)
   const [toast, showToast] = useToast()
@@ -80,7 +83,33 @@ export default function Diary() {
   }, [load, showToast])
 
   function goToDay(newDay: string) {
+    setOpenId(null)
     setParams(newDay === today() ? {} : { day: newDay })
+  }
+
+  // Removed through the edit sheet or by sliding the row: both say the same, with Undo
+  async function handleRemoved(removed: DiaryEntry) {
+    showAdded({
+      title: `Removed from ${MEAL_LABELS[removed.meal].toLowerCase()}`,
+      detail: `${removed.food_name} · ${fmtAmount(removed.grams, removed.base_unit, unitOf(removed))} · ${fmt(removed.kcal, 'kcal')} kcal`,
+      undo: () =>
+        restoreEntry(removed)
+          .then(load)
+          .catch((e) => showToast(`Couldn't undo: ${e.message}`)),
+    })
+    await load()
+  }
+
+  async function handleSwipeRemove(entry: DiaryEntry) {
+    try {
+      await deleteEntry(entry.id)
+    } catch (e) {
+      showToast(`Couldn't remove: ${e instanceof Error ? e.message : e}`)
+      return false
+    }
+    setOpenId(null)
+    await handleRemoved(entry)
+    return true
   }
 
   async function handleCopyYesterday(meal: MealType) {
@@ -169,7 +198,13 @@ export default function Diary() {
             entries={entries.filter((e) => e.meal === meal)}
             suggestions={suggestions?.[meal] ?? []}
             onLogSuggestion={(suggestion) => handleLogSuggestion(meal, suggestion)}
-            onEdit={setEditing}
+            openId={openId}
+            onOpenChange={setOpenId}
+            onEdit={(entry) => {
+              setOpenId(null)
+              setEditing(entry)
+            }}
+            onRemove={handleSwipeRemove}
             onCopyYesterday={() => handleCopyYesterday(meal)}
             onSaveAsMeal={() => setSavingMeal(meal)}
             onClear={() => handleClear(meal)}
@@ -197,15 +232,7 @@ export default function Diary() {
           }}
           onRemoved={async (removed) => {
             setEditing(null)
-            showAdded({
-              title: `Removed from ${MEAL_LABELS[removed.meal].toLowerCase()}`,
-              detail: `${removed.food_name} · ${fmtAmount(removed.grams, removed.base_unit, unitOf(removed))} · ${fmt(removed.kcal, 'kcal')} kcal`,
-              undo: () =>
-                restoreEntry(removed)
-                  .then(load)
-                  .catch((e) => showToast(`Couldn't undo: ${e.message}`)),
-            })
-            await load()
+            await handleRemoved(removed)
           }}
           onError={showToast}
         />
@@ -235,7 +262,10 @@ function MealSection({
   entries,
   suggestions,
   onLogSuggestion,
+  openId,
+  onOpenChange,
   onEdit,
+  onRemove,
   onCopyYesterday,
   onSaveAsMeal,
   onClear,
@@ -246,7 +276,12 @@ function MealSection({
   /** What you usually eat then; only shown while the meal is empty. */
   suggestions: Suggestion[]
   onLogSuggestion: (suggestion: Suggestion) => void
+  /** The entry slid open to show Remove, in any meal. */
+  openId: string | null
+  onOpenChange: (id: string | null) => void
   onEdit: (entry: DiaryEntry) => void
+  /** Removes a slid-away entry; false if it failed. */
+  onRemove: (entry: DiaryEntry) => Promise<boolean>
   onCopyYesterday: () => void
   onSaveAsMeal: () => void
   onClear: () => void
@@ -268,18 +303,24 @@ function MealSection({
       </header>
 
       {entries.map((entry) => (
-        <button
-          type="button"
+        <SwipeRow
           key={entry.id}
-          className="entry"
-          aria-label={`Edit ${entry.food_name}, ${fmtAmount(entry.grams, entry.base_unit, unitOf(entry))}, ${fmt(entry.kcal, 'kcal')} kcal`}
+          label={`Edit ${entry.food_name}, ${fmtAmount(entry.grams, entry.base_unit, unitOf(entry))}, ${fmt(entry.kcal, 'kcal')} kcal`}
+          removeLabel={`Remove ${entry.food_name} from log`}
+          open={openId === entry.id}
+          // Touching a row closes any other open one
+          onTouch={() => onOpenChange(openId === entry.id ? openId : null)}
+          onOpenChange={(open) => onOpenChange(open ? entry.id : null)}
           onClick={() => onEdit(entry)}
+          onRemove={() => onRemove(entry)}
         >
-          <span className="entry-name">
-            {entry.food_name} <span>· {fmtAmount(entry.grams, entry.base_unit, unitOf(entry))}</span>
+          <span className="entry">
+            <span className="entry-name">
+              {entry.food_name} <span>· {fmtAmount(entry.grams, entry.base_unit, unitOf(entry))}</span>
+            </span>
+            <strong>{fmt(entry.kcal, 'kcal')}</strong>
           </span>
-          <strong>{fmt(entry.kcal, 'kcal')}</strong>
-        </button>
+        </SwipeRow>
       ))}
 
       <div className="meal-actions">
