@@ -7,7 +7,7 @@ import { useProfile } from '../lib/profileContext'
 import type { BaseUnit, Food, NewFood } from '../lib/types'
 import { SwitchOption } from './AmountSheet'
 import { useConfirm } from './ConfirmDialog'
-import LabelCamera from './LabelCamera'
+import PhotoCamera from './PhotoCamera'
 
 const EMPTY: NewFood = {
   name: '',
@@ -343,7 +343,16 @@ export default function FoodForm({
         </div>
       </form>
       {confirmDialog}
-      {camera && <LabelCamera onCapture={scanLabel} onClose={() => setCamera(false)} />}
+      {camera && (
+        <PhotoCamera
+          title={['Scan the', 'label']}
+          hint="Fit the nutrition table in the frame"
+          note="The values fill in the form. You check them before anything is saved."
+          frame
+          onCapture={scanLabel}
+          onClose={() => setCamera(false)}
+        />
+      )}
     </div>
   )
 }

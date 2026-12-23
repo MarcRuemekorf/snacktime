@@ -1,12 +1,32 @@
 import { ChevronLeft, Image, Zap, ZapOff } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 
 /**
- * "Scan nutrition label": a full-screen camera with a frame for the table.
- * The shutter takes a still from the live camera; "Choose a photo" uses one
- * you already took. Either way the photo goes to onCapture.
+ * A full-screen camera, for "Scan nutrition label" (with a frame for the table)
+ * and for photos of a meal. The shutter takes a still from the live camera;
+ * "Choose a photo" uses one you already took. Either way the photo goes to onCapture.
+ * Render it only while open: the camera starts on mount and stops on unmount.
  */
-export default function LabelCamera({ onCapture, onClose }: { onCapture: (photo: Blob) => void; onClose: () => void }) {
+export default function PhotoCamera({
+  title,
+  hint,
+  note,
+  frame = false,
+  onCapture,
+  onClose,
+}: {
+  /** Two lines, such as ['Scan the', 'label'] */
+  title: [string, string]
+  /** Under the title; the error replaces it when there's no camera */
+  hint: string
+  /** The small print under the shutter */
+  note: string
+  /** The tall frame for a nutrition table */
+  frame?: boolean
+  onCapture: (photo: Blob) => void
+  onClose: () => void
+}) {
+  const titleId = useId()
   const videoRef = useRef<HTMLVideoElement>(null)
   const fileInput = useRef<HTMLInputElement>(null)
   const [track, setTrack] = useState<MediaStreamTrack | null>(null)
@@ -70,7 +90,7 @@ export default function LabelCamera({ onCapture, onClose }: { onCapture: (photo:
   }
 
   return (
-    <div className="scanner label-camera">
+    <div className="scanner label-camera" role="dialog" aria-modal="true" aria-labelledby={titleId}>
       {/* playsInline + muted are required for the camera to show on iPhone */}
       <video ref={videoRef} playsInline muted />
 
@@ -91,20 +111,22 @@ export default function LabelCamera({ onCapture, onClose }: { onCapture: (photo:
             </button>
           )}
         </header>
-        <h1>
-          Scan the
+        <h1 id={titleId}>
+          {title[0]}
           <br />
-          label
+          {title[1]}
         </h1>
       </div>
 
-      <div className="label-frame corner-frame" aria-hidden="true">
-        <span />
-        <span />
-        <span />
-        <span />
-      </div>
-      <p className="scanner-hint">{error ?? 'Fit the nutrition table in the frame'}</p>
+      {frame && (
+        <div className="label-frame corner-frame" aria-hidden="true">
+          <span />
+          <span />
+          <span />
+          <span />
+        </div>
+      )}
+      <p className="scanner-hint">{error ?? hint}</p>
 
       <section className="scanner-bottom">
         <div className="label-camera-controls">
@@ -121,7 +143,7 @@ export default function LabelCamera({ onCapture, onClose }: { onCapture: (photo:
             <span />
           </button>
         </div>
-        <p>The values fill in the form. You check them before anything is saved.</p>
+        <p>{note}</p>
         <input
           ref={fileInput}
           type="file"
