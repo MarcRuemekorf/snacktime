@@ -6,7 +6,7 @@ import { addDays, today } from './dates'
 import { macrosFor, scaleMacros, unitOf } from './nutrition'
 import { buildMealSuggestions, type LoggedFood, SUGGESTION_DAYS, type Suggestion } from './suggestions'
 import { supabase } from './supabase'
-import type { DiaryEntry, Food, MealType, NewFood, Profile, RecentFood, SavedMeal, UnitChoice } from './types'
+import type { DiaryEntry, Food, MealType, NewFood, Profile, RecentFood, SavedMeal, UnitChoice, Weight } from './types'
 
 /**
  * Throw Supabase errors so screens can use plain try/catch, and give the data
@@ -292,4 +292,25 @@ export async function getLoggingStreak(): Promise<{ current: number; best: numbe
     await supabase.rpc('logging_streak', { p_today: today() }),
   )
   return { current: rows[0]?.current_days ?? 0, best: rows[0]?.best_days ?? 0 }
+}
+
+// ---------------------------------------------------------------- weight
+
+/** Your weigh-ins, oldest first; from a day on (inclusive) when given. */
+export async function getWeights(from?: string): Promise<Weight[]> {
+  let query = supabase.from('weights').select('day, kg')
+  if (from) query = query.gte('day', from)
+  return unwrap(await query.order('day'))
+}
+
+/** Your most recent weigh-in, or null without one. */
+export async function getLatestWeight(): Promise<Weight | null> {
+  return unwrap(
+    await supabase.from('weights').select('day, kg').order('day', { ascending: false }).limit(1).maybeSingle(),
+  )
+}
+
+/** Saves a weigh-in; saving the same day again replaces it. */
+export async function saveWeight(day: string, kg: number): Promise<void> {
+  unwrap(await supabase.from('weights').upsert({ day, kg }, { onConflict: 'user_id,day' }))
 }

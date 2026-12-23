@@ -255,6 +255,31 @@ export type Database = {
         }
         Relationships: []
       }
+      weights: {
+        Row: {
+          created_at: string
+          day: string
+          id: string
+          kg: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          day: string
+          id?: string
+          kg: number
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          day?: string
+          id?: string
+          kg?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
