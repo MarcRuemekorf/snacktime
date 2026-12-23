@@ -121,6 +121,15 @@ test('create a food with a unit on its own page, leave it with Back, then save a
   await expect(page.getByRole('status')).toContainText('Halfvolle melk · 1 glas · 115 kcal')
 })
 
+// A 1×1 pixel PNG: the app shrinks it like a real photo, the pretend functions read it.
+const tinyPng = {
+  mimeType: 'image/png',
+  buffer: Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+    'base64',
+  ),
+}
+
 test('fill in a new food by scanning its nutrition label', async ({ page }) => {
   await page.goto('/#/add/breakfast')
   await page.getByRole('button', { name: /Create a new food/ }).click()
@@ -129,15 +138,7 @@ test('fill in a new food by scanning its nutrition label', async ({ page }) => {
 
   // No camera in the test browser: choose a photo instead
   await expect(page.getByRole('heading', { name: 'Scan the label' })).toBeVisible()
-  await page.locator('.label-camera input[type=file]').setInputFiles({
-    name: 'label.png',
-    mimeType: 'image/png',
-    // A 1×1 pixel PNG: the app shrinks it like a real photo, the pretend function reads it.
-    buffer: Buffer.from(
-      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
-      'base64',
-    ),
-  })
+  await page.locator('.label-camera input[type=file]').setInputFiles({ ...tinyPng, name: 'label.png' })
 
   await expect(page.getByText('Read from the label.')).toBeVisible()
   await expect(page.getByLabel('Calories')).toHaveValue('63')
@@ -173,6 +174,39 @@ test('log a meal with AI, picking the meal and fixing a guessed amount', async (
   await expect(page).toHaveURL(/#\/$/)
   await expect(page.getByText('Pindakaas')).toBeVisible()
   await expect(page.getByText('· 20 g')).toBeVisible()
+})
+
+test('the AI card’s camera button opens the meal camera; Close leaves no photo, a chosen one shows', async ({
+  page,
+}) => {
+  await page.goto('/#/add/breakfast')
+  await page.getByRole('button', { name: 'Take a photo' }).click()
+
+  // No camera in the test browser: the error replaces the hint, choosing a photo still works
+  const camera = page.getByRole('dialog', { name: 'Snap your meal' })
+  await expect(camera).toBeVisible()
+  await expect(camera.getByText('Camera not available')).toBeVisible()
+  await expect(camera.getByRole('button', { name: 'Take photo' })).toBeDisabled()
+  await expect(camera.getByRole('button', { name: 'Choose a photo' })).toBeVisible()
+  await expect(camera.getByText("The AI estimates what's on it.", { exact: false })).toBeVisible()
+  await expect(page.locator('.label-frame')).toHaveCount(0)
+
+  await camera.getByRole('button', { name: 'Close camera' }).click()
+  await expect(camera).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Remove photo' })).toHaveCount(0)
+
+  await page.getByRole('button', { name: 'Take a photo' }).click()
+  await camera.locator('input[type=file]').setInputFiles({ ...tinyPng, name: 'meal.png' })
+  await expect(camera).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Remove photo' })).toBeVisible()
+})
+
+test('a photo from the diary’s quick log goes straight to the AI', async ({ page }) => {
+  await page.goto('/#/')
+  await page.getByRole('form', { name: 'Log with AI' }).getByRole('button', { name: 'Take a photo' }).click()
+  const camera = page.getByRole('dialog', { name: 'Snap your meal' })
+  await camera.locator('input[type=file]').setInputFiles({ ...tinyPng, name: 'meal.png' })
+  await expect(page.getByText('AI estimate · 3 items')).toBeVisible()
 })
 
 test('move a logged item to another meal', async ({ page }) => {
