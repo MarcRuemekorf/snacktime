@@ -7,16 +7,21 @@ import { useToast } from '../components/useToast'
 import { updateProfile } from '../lib/api'
 import {
   type Body,
+  canLose,
+  DATE_MAX_WEEKS,
   type DailyLife,
+  durationText,
+  effectivePaceKg,
+  FLOOR_KCAL,
   formatKg,
   type Goal,
   goalKcal,
   macros,
   maintenance,
   type Pace,
-  paceKg,
   type Sex,
   validAge,
+  validGoal,
   validHeight,
   validTarget,
   validWeight,
@@ -116,7 +121,7 @@ export default function Calculator() {
   const update = (patch: Partial<Answers>) => setAnswers((current) => ({ ...current, ...patch }))
   const body = bodyOf(answers)
   const target = parseNumber(answers.target)
-  const goalReady = body != null && validTarget(answers.goal, body.weightKg, target)
+  const goalReady = body != null && validGoal(body, answers.goal, target)
 
   // Going forward adds a history entry, so the phone's Back goes back a step.
   const forward = (to: number) => navigate(`/settings/calculator/${to}`, { state: FROM_APP })
@@ -141,6 +146,8 @@ export default function Calculator() {
       />
     )
   if (step === '3' && body && goalReady) return <YourTargets answers={answers} body={body} onBack={back} />
+  // Step 3 without a goal that makes a plan goes back to the goal.
+  if (step === '3' && body) return <Navigate to="/settings/calculator/2" replace />
   // A later step without the answers it needs (or an unknown step) starts at the beginning.
   return <Navigate to="/settings/calculator/1" replace />
 }
@@ -271,14 +278,20 @@ function YourGoal({
   const target = parseNumber(answers.target)
   const { goal } = answers
   const hasTarget = goal !== 'maintain' && validTarget(goal, body.weightKg, target)
+  const floor = FLOOR_KCAL[body.sex]
+  const noPlan = goal === 'lose' && !canLose(body)
 
   let targetLine = ''
-  if (goal !== 'maintain') {
+  if (noPlan) {
+    targetLine = `Your maintenance is under ${fmtThousands(floor)} kcal, the lowest we suggest, so we can't plan weight loss. Try Maintain.`
+  } else if (goal !== 'maintain') {
     const side = goal === 'lose' ? 'below' : 'above'
     targetLine = hasTarget
       ? `${formatKg(Math.abs(target - body.weightKg))} kg ${side} your ${weight} kg now`
       : `Enter a weight ${side} your ${weight} kg now`
   }
+  // Each pace's daily goal, after the floor.
+  const paceRows = PACES.map((pace) => ({ ...pace, ...goalKcal(kcal, body.sex, goal, pace.value) }))
 
   return (
     <Page step={2} title="Your goal" onBack={onBack}>
@@ -317,23 +330,30 @@ function YourGoal({
             </span>
           </label>
 
-          <SectionLabel>How fast</SectionLabel>
-          <RadioList
-            label="How fast"
-            options={PACES.map((pace) => {
-              const perWeek = `${formatKg(paceKg(goal, pace.value))} kg per week`
-              const weeks = hasTarget ? ` · about ${weeksTo(body.weightKg, target, goal, pace.value)} weeks` : ''
-              return {
-                value: pace.value,
-                title: pace.title,
-                description: perWeek + weeks,
-                aside: `${fmtThousands(goalKcal(kcal, body.sex, goal, pace.value).kcal)} kcal`,
-              }
-            })}
-            value={answers.pace}
-            onChange={(pace) => update({ pace })}
-          />
-          <p className="calc-note">Faster means fewer calories per day. Steady is the easiest to keep up.</p>
+          {!noPlan && (
+            <>
+              <SectionLabel>How fast</SectionLabel>
+              <RadioList
+                label="How fast"
+                options={paceRows.map((row) => {
+                  const perWeek = `${formatKg(effectivePaceKg(kcal, row.kcal))} kg per week`
+                  const weeks = hasTarget ? ` · ${durationText(weeksTo(body.weightKg, target, kcal, row.kcal))}` : ''
+                  return {
+                    value: row.value,
+                    title: row.title,
+                    description: perWeek + weeks,
+                    aside: `${fmtThousands(row.kcal)} kcal`,
+                  }
+                })}
+                value={answers.pace}
+                onChange={(pace) => update({ pace })}
+              />
+              <p className="calc-note">Faster means fewer calories per day. Steady is the easiest to keep up.</p>
+              {paceRows.some((row) => row.capped) && (
+                <p className="calc-note">Capped at {fmtThousands(floor)} kcal, the lowest we suggest.</p>
+              )}
+            </>
+          )}
         </>
       )}
 
@@ -360,6 +380,7 @@ function YourTargets({ answers, body, onBack }: { answers: Answers; body: Body; 
   const { protein, carbs, fat } = macros(kcal, macroWeight)
 
   const difference = kcal - base
+  const weeks = goal === 'maintain' ? 0 : weeksTo(body.weightKg, target, base, kcal)
   const heroLine =
     difference === 0
       ? 'Same as your maintenance'
@@ -417,11 +438,12 @@ function YourTargets({ answers, body, onBack }: { answers: Answers; body: Body; 
         ) : (
           <>
             <SummaryRow label="Target weight" value={`${formatKg(target)} kg`} />
-            <SummaryRow label="Pace" value={`${formatKg(paceKg(goal, pace))} kg per week`} />
-            <SummaryRow
-              label="You get there around"
-              value={fullDate(addDays(today(), weeksTo(body.weightKg, target, goal, pace) * 7))}
-            />
+            <SummaryRow label="Pace" value={`${formatKg(effectivePaceKg(base, kcal))} kg per week`} />
+            {weeks <= DATE_MAX_WEEKS ? (
+              <SummaryRow label="You get there around" value={fullDate(addDays(today(), weeks * 7))} />
+            ) : (
+              <SummaryRow label="You get there in" value={durationText(weeks)} />
+            )}
           </>
         )}
       </dl>
