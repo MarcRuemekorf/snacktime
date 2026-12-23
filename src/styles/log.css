@@ -19,8 +19,9 @@
 .hero {
   width: 100%;
   text-align: left;
-  background: var(--hero);
-  color: var(--hero-text);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  color: var(--text);
   border-radius: 22px;
   padding: 18px 18px 20px;
   display: flex;
@@ -37,6 +38,7 @@
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+  color: var(--accent-text);
 }
 .hero-number {
   font-size: 92px;
@@ -45,25 +47,12 @@
 }
 .hero-sub {
   font-size: 13px;
-  color: var(--hero-muted);
+  color: var(--text-muted);
   margin-top: 8px;
 }
 .hero .pill {
-  background: var(--hero-pill);
-  color: var(--hero-pill-text);
   height: 26px;
   font-weight: 600;
-}
-.hero.over {
-  background: var(--hero-over);
-  color: var(--hero-over-text);
-}
-.hero.over .hero-sub {
-  color: var(--hero-over-muted);
-}
-.hero.over .pill {
-  background: var(--hero-over-pill);
-  color: var(--hero-over-pill-text);
 }
 
 .bar {
@@ -78,41 +67,33 @@
   display: block;
   height: 100%;
   border-radius: 999px;
-  background: var(--accent-bar);
+  background: linear-gradient(90deg, var(--accent-from), var(--accent-to));
   transition: width 0.3s ease;
 }
 .bar-hero {
   height: 8px;
-  background: var(--hero-track);
   margin-top: 10px;
 }
-.bar-hero .bar-fill {
-  background: var(--hero-fill);
-}
-/* Over the target: the fill stops at the target and an end piece shows the extra */
+/* Over the goal: the fill stops at the goal and a striped end piece shows the extra.
+   Nothing turns red; the widths are goal : over. */
 .bar.over {
   display: flex;
-  gap: var(--macro-over-gap);
-  background: var(--macro-over-bar);
+  gap: 2px;
+  background: transparent;
 }
 .bar.over .bar-fill {
   flex: none;
-  background: var(--macro-over-fill);
 }
 .bar-end {
   flex: 1;
   border-radius: 999px;
-  background: var(--macro-over-end);
+  background: repeating-linear-gradient(45deg, var(--accent) 0 3px, var(--accent-stripe) 3px 6px);
 }
 .bar-hero.over {
-  gap: var(--hero-over-gap);
-  background: var(--hero-over-bar);
-}
-.bar-hero.over .bar-fill {
-  background: var(--hero-over-fill);
+  gap: 3px;
 }
 .bar-hero.over .bar-end {
-  background: var(--hero-over-end);
+  background: repeating-linear-gradient(45deg, var(--accent) 0 4px, var(--accent-stripe) 4px 8px);
 }
 
 /* "What did you eat?" under the calories card: sends you to Log with AI */
@@ -120,15 +101,16 @@
   height: 64px;
   padding: 0 10px 0 18px;
   border-radius: 18px;
-  background: var(--pill);
-  color: var(--pill-text);
+  background: var(--field);
+  box-shadow: var(--shadow-field);
+  color: var(--text);
   display: flex;
   align-items: center;
   gap: 8px;
 }
 .ai-quick > svg {
   flex-shrink: 0;
-  color: var(--sparkle);
+  color: var(--accent-text);
 }
 .ai-quick label {
   flex: 1;
@@ -141,7 +123,7 @@
   margin: 0;
   padding: 0 2px;
   background: transparent;
-  color: var(--pill-text);
+  color: var(--text);
   font-family: var(--font-display);
   font-stretch: var(--display-stretch);
   font-weight: 700;
@@ -149,14 +131,16 @@
   letter-spacing: -0.02em;
 }
 .ai-quick input::placeholder {
-  color: var(--ai-quick-placeholder);
+  color: var(--placeholder);
   opacity: 1;
 }
 .ai-quick input:focus-visible {
   box-shadow: none;
 }
 .ai-quick:focus-within {
-  box-shadow: 0 0 0 2px var(--accent);
+  box-shadow:
+    var(--shadow-field),
+    0 0 0 2px var(--accent);
 }
 .ai-quick-camera,
 .ai-quick-send {
@@ -168,11 +152,11 @@
   place-items: center;
 }
 .ai-quick-camera {
-  background: var(--ai-quick-button);
-  color: var(--pill-text);
+  background: var(--field-button);
+  color: var(--text);
 }
 .ai-quick-send {
-  background: var(--ai-send);
+  background: var(--accent);
   color: var(--on-accent);
 }
 
@@ -183,7 +167,7 @@
 }
 .macro {
   text-align: left;
-  background: var(--card);
+  background: var(--surface);
   border-radius: 18px;
   padding: 14px 12px;
   display: flex;
@@ -207,7 +191,7 @@
   font-weight: 500;
   font-size: 12px;
   letter-spacing: 0;
-  color: var(--muted);
+  color: var(--text-muted);
 }
 
 /* "Today's sources": which foods the calories or a macro came from */
@@ -217,7 +201,7 @@
   gap: 8px;
   padding-top: 4px;
   font-size: 14px;
-  color: var(--muted);
+  color: var(--text-muted);
 }
 .sources-total .display {
   font-size: 56px;
@@ -260,7 +244,7 @@
 .sources-value small {
   font-size: 12px;
   font-weight: 600;
-  color: var(--muted);
+  color: var(--text-muted);
 }
 .sources-food small {
   font-weight: 400;
@@ -275,7 +259,7 @@
 }
 .sources-empty {
   margin: 0;
-  color: var(--muted);
+  color: var(--text-muted);
 }
 
 .meal {
@@ -301,7 +285,7 @@
 }
 .meal-empty {
   font-size: 12px;
-  color: var(--muted);
+  color: var(--text-muted);
 }
 
 .entry {
@@ -323,7 +307,7 @@
   white-space: nowrap;
 }
 .entry-name span {
-  color: var(--muted);
+  color: var(--text-muted);
 }
 
 .meal-actions {
@@ -337,13 +321,13 @@
   width: 44px;
   height: 44px;
   border-radius: 12px;
-  background: var(--button-soft);
+  background: var(--button);
   color: var(--text);
   display: grid;
   place-items: center;
 }
 .meal-icon-button[aria-expanded='true'] {
-  background: var(--button-soft-open);
+  background: var(--selected);
 }
 .meal-menu {
   position: absolute;
@@ -351,8 +335,8 @@
   top: calc(100% - 8px);
   width: 232px;
   border-radius: 16px;
-  background: var(--menu);
-  box-shadow: var(--menu-shadow);
+  background: var(--tile);
+  box-shadow: var(--shadow-menu);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -360,7 +344,7 @@
 .meal-menu button {
   height: 48px;
   padding: 0 14px;
-  border-bottom: 1px solid var(--menu-line);
+  border-bottom: 1px solid var(--handle);
   color: var(--text);
   font-size: 15px;
   font-weight: 500;
@@ -374,7 +358,7 @@
 }
 .meal-menu button:focus-visible {
   outline: none;
-  background: var(--card-2);
+  background: var(--tile);
 }
 .meal-menu .meal-menu-danger {
   color: var(--danger);
@@ -383,7 +367,7 @@
   height: 44px;
   padding: 0 18px;
   border-radius: 12px;
-  background: var(--button-soft);
+  background: var(--button);
   color: var(--text);
   font-weight: 700;
   font-size: 14px;

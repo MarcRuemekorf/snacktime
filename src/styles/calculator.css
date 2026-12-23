@@ -7,7 +7,7 @@
 
 /* The design's switches on this page: a card-coloured track with the ring */
 .calc .switch {
-  box-shadow: var(--ring);
+  box-shadow: var(--shadow-card);
 }
 
 .calc-header {
@@ -21,8 +21,8 @@
   display: grid;
   place-items: center;
   border-radius: 12px;
-  background: var(--card);
-  box-shadow: var(--ring);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
   color: var(--text);
 }
 .calc-step {
@@ -30,7 +30,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: var(--muted);
+  color: var(--text-muted);
 }
 .calc-title {
   margin: 4px 0 6px;
@@ -44,14 +44,14 @@
 }
 .calc-label {
   padding: 6px 2px 0;
-  color: var(--muted);
+  color: var(--text-muted);
 }
 .calc-note {
   margin: 0;
   padding: 0 2px;
   font-size: 12px;
   line-height: 1.45;
-  color: var(--muted);
+  color: var(--text-muted);
 }
 .calc-next {
   width: 100%;
@@ -75,15 +75,15 @@
   gap: 6px;
   padding: 14px 12px;
   border-radius: 18px;
-  background: var(--card);
-  box-shadow: var(--ring);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
 }
 .calc-number-label {
   font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: var(--muted);
+  color: var(--text-muted);
 }
 .calc-number-value {
   display: flex;
@@ -125,7 +125,7 @@
 .calc-number-unit,
 .calc-target-unit {
   font-size: 12px;
-  color: var(--muted);
+  color: var(--text-muted);
 }
 
 /* A card of choices with a description each: daily life and pace */
@@ -133,8 +133,8 @@
   display: flex;
   flex-direction: column;
   border-radius: 18px;
-  background: var(--card);
-  box-shadow: var(--ring);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
   overflow: hidden;
 }
 .radio-row {
@@ -156,7 +156,7 @@
   display: grid;
   place-items: center;
   border-radius: 50%;
-  box-shadow: inset 0 0 0 2px var(--muted);
+  box-shadow: inset 0 0 0 2px var(--text-muted);
   opacity: 0.5;
 }
 .radio-row[aria-checked='true'] .radio-dot {
@@ -178,7 +178,7 @@
 }
 .radio-description {
   font-size: 12px;
-  color: var(--muted);
+  color: var(--text-muted);
 }
 .radio-aside {
   flex-shrink: 0;
@@ -193,8 +193,8 @@
   gap: 4px;
   padding: 16px 18px;
   border-radius: 22px;
-  background: var(--card);
-  box-shadow: var(--ring);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
   color: var(--text);
 }
 .calc-hero-label {
@@ -230,7 +230,7 @@
   margin: 0;
   font-size: 12px;
   line-height: 1.45;
-  color: var(--muted);
+  color: var(--text-muted);
 }
 
 /* Target weight (step 2) */
@@ -241,8 +241,8 @@
   gap: 12px;
   padding: 14px 16px;
   border-radius: 18px;
-  background: var(--card);
-  box-shadow: var(--ring);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
 }
 .calc-target-text {
   display: flex;
@@ -257,7 +257,7 @@
 }
 .calc-target-line {
   font-size: 12px;
-  color: var(--muted);
+  color: var(--text-muted);
 }
 .calc-target-value {
   display: flex;
@@ -304,19 +304,19 @@
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0;
-  color: var(--muted);
+  color: var(--text-muted);
 }
 .calc-macro-caption {
   font-size: 11px;
-  color: var(--muted);
+  color: var(--text-muted);
 }
 
 /* Target weight, pace and date (step 3) */
 .calc-summary {
   margin: 0;
   border-radius: 18px;
-  background: var(--card);
-  box-shadow: var(--ring);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
 }
 .calc-summary-row {
   display: flex;
@@ -331,7 +331,7 @@
   border-top: 1px solid var(--line);
 }
 .calc-summary-row dt {
-  color: var(--muted);
+  color: var(--text-muted);
 }
 .calc-summary-row dd {
   margin: 0;

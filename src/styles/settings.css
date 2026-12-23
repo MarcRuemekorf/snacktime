@@ -9,8 +9,8 @@
   margin: 0;
   border-radius: 18px;
   padding: 14px 12px;
-  background: var(--card);
-  box-shadow: var(--ring);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -47,7 +47,7 @@
 }
 .target-unit {
   font-size: 12px;
-  color: var(--muted);
+  color: var(--text-muted);
 }
 .target-kcal {
   color: var(--text);
@@ -84,7 +84,7 @@
   align-items: center;
   gap: 8px;
   font-size: 13px;
-  color: var(--muted);
+  color: var(--text-muted);
 }
 
 .account {
@@ -95,10 +95,10 @@
   margin-top: 14px;
   padding: 12px 12px 12px 16px;
   border-radius: 18px;
-  background: var(--card);
-  box-shadow: var(--ring);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
   font-size: 13px;
-  color: var(--muted);
+  color: var(--text-muted);
 }
 .account span {
   overflow: hidden;
@@ -120,8 +120,8 @@
   gap: 12px;
   padding: 12px 12px 12px 16px;
   border-radius: 18px;
-  background: var(--card);
-  box-shadow: var(--ring);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
 }
 .calc-card-text {
   display: flex;
@@ -136,7 +136,7 @@
 }
 .calc-card-line {
   font-size: 12px;
-  color: var(--muted);
+  color: var(--text-muted);
 }
 .calc-card .secondary {
   min-height: 44px;

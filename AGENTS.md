@@ -51,11 +51,13 @@ npx supabase test db   # pgTAP database tests in supabase/tests/ (needs the loca
 
 ## Design and UI
 
-- The design lives in Claude Design (Snacktime canvas, pages **Blue dark** and **Blue light**):
-  https://claude.ai/artifact/DF79Qt3ySoqnCTTMDnwTQj. Light/dark follows the phone.
-- Colours and fonts only through the variables in `src/styles/tokens.css`; don't hard-code
-  colours in components or other CSS. Exceptions: the always-dark camera area of the scanner,
-  the login card, and shadows.
+- The design lives in Claude Design (Snacktime canvas, page **Blue dark**):
+  https://claude.ai/artifact/DF79Qt3ySoqnCTTMDnwTQj. The app is **dark only**.
+- The design's dark tokens (`.snack-dark` in the canvas's `tokens.css`) are the source, and
+  `src/styles/tokens.css` uses the same token names and values (`--page`, `--surface`,
+  `--accent`, ...). Colours and fonts only through those variables; don't hard-code colours
+  in components or other CSS. Exceptions: the always-dark camera area of the scanner (prefer
+  its `--camera*` tokens) and shadows.
 - CSS: one file per area in `src/styles/`, imported in order by `src/index.css`.
 - Mobile first: touch targets at least 44 px, inputs at least 16 px (stops iPhone zooming in).
 - Display numbers use Archivo (`--font-display`, 112% wide, weight 800); text uses Inter.

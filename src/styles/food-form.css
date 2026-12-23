@@ -23,8 +23,8 @@
   margin: 0;
   padding: 12px 14px;
   border-radius: 14px;
-  background: var(--card);
-  color: var(--muted);
+  background: var(--surface);
+  color: var(--text-muted);
   font-size: 13px;
   line-height: 1.45;
 }
@@ -49,7 +49,7 @@
   height: 60px;
   flex-shrink: 0;
   border-radius: 16px;
-  background: var(--card);
+  background: var(--surface);
   color: var(--text);
   font-weight: 700;
   font-size: 16px;
@@ -62,7 +62,7 @@
   margin: -4px 0 0;
   text-align: center;
   font-size: 12px;
-  color: var(--muted);
+  color: var(--text-muted);
 }
 
 .food-form {
@@ -81,14 +81,14 @@
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: var(--text-muted);
 }
 .food-form-label {
   padding-top: 6px;
 }
 .food-form input {
   margin: 0;
-  background: var(--card);
+  background: var(--surface);
   font-weight: 500;
   letter-spacing: 0;
   text-transform: none;
@@ -99,13 +99,14 @@
   gap: 10px;
 }
 
-/* Calories: the big mint card, then protein, carbs and fat as tiles */
+/* Calories: the big card, then protein, carbs and fat as tiles */
 .food-form .kcal-field {
   gap: 4px;
   padding: 16px 18px;
   border-radius: 22px;
-  background: var(--hero);
-  color: var(--hero-text);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  color: var(--text);
   font-size: 12px;
   letter-spacing: 0.04em;
 }
@@ -141,14 +142,14 @@
   letter-spacing: -0.05em;
 }
 .kcal-field input::placeholder {
-  color: var(--hero-placeholder-faint);
+  color: var(--placeholder-quiet);
 }
 .food-form .kcal-field input:focus-visible,
 .food-form .macro-fields input:focus-visible {
   box-shadow: none;
 }
 .kcal-field:focus-within {
-  box-shadow: inset 0 0 0 2px var(--hero-text);
+  box-shadow: inset 0 0 0 2px var(--accent);
 }
 .macro-fields {
   display: grid;
@@ -158,7 +159,7 @@
 .food-form .macro-fields label {
   padding: 14px 12px;
   border-radius: 18px;
-  background: var(--card);
+  background: var(--surface);
   color: var(--text);
 }
 .macro-fields label:focus-within {
@@ -174,7 +175,7 @@
 .macro-fields label > span > span {
   font-size: 12px;
   font-weight: 400;
-  color: var(--muted);
+  color: var(--text-muted);
 }
 @supports (field-sizing: content) {
   .food-form .kcal-field input,
@@ -188,7 +189,7 @@
 .unit-card {
   padding: 12px;
   border-radius: 18px;
-  background: var(--card);
+  background: var(--surface);
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -211,7 +212,7 @@
   align-items: end;
 }
 .food-form .unit-rows input {
-  background: var(--card-2);
+  background: var(--tile);
 }
 .unit-amount {
   position: relative;
@@ -229,13 +230,13 @@
   font-weight: 500;
   letter-spacing: 0;
   text-transform: none;
-  color: var(--muted);
+  color: var(--text-muted);
 }
 .unit-remove {
   height: 52px;
   display: grid;
   place-items: center;
-  color: var(--muted);
+  color: var(--text-muted);
 }
 .food-form > p {
   margin: 0;

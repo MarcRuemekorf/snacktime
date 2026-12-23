@@ -12,7 +12,7 @@
   margin: 0;
   padding: 0;
   border: none;
-  background: var(--backdrop);
+  background: var(--scrim);
   color: var(--text);
 }
 .dialog[open] {
@@ -46,7 +46,7 @@ html:has(.dialog[open]) {
   width: 40px;
   height: 4px;
   border-radius: 999px;
-  background: var(--grabber);
+  background: var(--handle);
   align-self: center;
   margin-top: 10px;
 }
@@ -79,7 +79,7 @@ html:has(.dialog[open]) {
   padding: 0 8px;
 }
 .sheet-eyebrow {
-  color: var(--muted);
+  color: var(--text-muted);
   margin-bottom: 2px; /* 6px to the title, with the heading's gap */
 }
 .sheet-title-display h2 {
@@ -93,10 +93,10 @@ html:has(.dialog[open]) {
 }
 .sheet-subtitle {
   font-size: 12px;
-  color: var(--muted);
+  color: var(--text-muted);
 }
 .sheet-header .icon-button {
-  background: var(--card-2);
+  background: var(--tile);
 }
 .sheet-body {
   overflow-y: auto;
@@ -116,7 +116,7 @@ html:has(.dialog[open]) {
   gap: 6px;
 }
 .sheet-field > .eyebrow {
-  color: var(--muted);
+  color: var(--text-muted);
 }
 .sheet-body .hint-link,
 .sheet-body .danger-link {
@@ -130,7 +130,7 @@ html:has(.dialog[open]) {
   gap: 10px;
   padding: 10px 12px;
   border-radius: 14px;
-  background: var(--note);
+  background: var(--tile);
   font-size: 14px;
   font-weight: 600;
   margin: 0;
@@ -150,15 +150,15 @@ html:has(.dialog[open]) {
 .new-product-intro {
   font-size: 14px;
   line-height: 1.5;
-  color: var(--muted);
+  color: var(--text-muted);
   margin: 0;
 }
 .new-product-per {
-  color: var(--muted);
+  color: var(--text-muted);
   margin-top: 4px;
 }
 .product-unit {
-  background: var(--card-2);
+  background: var(--tile);
   border-radius: 16px;
   padding: 14px 16px;
   display: flex;
@@ -172,7 +172,7 @@ html:has(.dialog[open]) {
   gap: 2px;
 }
 .product-unit .eyebrow {
-  color: var(--muted);
+  color: var(--text-muted);
 }
 .product-unit strong {
   font-size: 15px;
@@ -180,7 +180,7 @@ html:has(.dialog[open]) {
 }
 .product-unit small {
   font-size: 12px;
-  color: var(--muted);
+  color: var(--text-muted);
 }
 
 .amount-input {
@@ -213,7 +213,7 @@ html:has(.dialog[open]) {
   font-stretch: var(--display-stretch);
   font-weight: 700;
   font-size: 32px;
-  color: var(--muted);
+  color: var(--text-muted);
 }
 /* "= 120 g" at the far right when counting in a unit */
 .amount-input .amount-input-equals {
@@ -230,7 +230,7 @@ html:has(.dialog[open]) {
   gap: 8px;
 }
 .preview > div {
-  background: var(--card-2);
+  background: var(--tile);
   border-radius: 16px;
   padding: 12px 10px;
   display: flex;
@@ -242,7 +242,7 @@ html:has(.dialog[open]) {
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: var(--text-muted);
 }
 .preview strong {
   font-family: var(--font-display);
@@ -253,7 +253,7 @@ html:has(.dialog[open]) {
 }
 .preview > .preview-kcal {
   background: var(--pill);
-  color: var(--pill-text);
+  color: var(--text);
 }
 .preview > .preview-kcal span {
   color: inherit;
@@ -294,9 +294,9 @@ html:has(.dialog[open]) {
 .confirm p {
   margin: 0 4px 8px;
   font-size: 15px;
-  color: var(--muted);
+  color: var(--text-muted);
 }
 .danger-fill {
   background: var(--danger);
-  color: var(--on-danger);
+  color: var(--on-accent);
 }

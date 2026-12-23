@@ -137,7 +137,7 @@ function Average({ period, stats, goal }: { period: Period; stats: PeriodStats; 
       <div className="hero-top">
         <span className="hero-label">Average per day</span>
         {stats.counted > 0 && (
-          <span className="pill stats-pill">
+          <span className="pill">
             {stats.onTarget} of {days(stats.counted)} on target
           </span>
         )}
@@ -184,7 +184,15 @@ function Chart({ period, days: list, goal }: { period: Period; days: DayStats[];
         {list.map((d) => (
           <div key={d.day} className="stats-column">
             {week && d.status !== 'empty' && <span>{fmtThousands(d.kcal)}</span>}
-            <div className={`stats-bar stats-bar-${d.status}`} style={{ height: `${(d.kcal / top) * 100}%` }} />
+            <div className={`stats-bar stats-bar-${d.status}`} style={{ height: `${(d.kcal / top) * 100}%` }}>
+              {/* Over target: split at the goal, so the extra shows as stripes on top */}
+              {d.status === 'over' && (
+                <>
+                  <i className="stats-bar-end" />
+                  <i className="stats-bar-goal" style={{ height: `${(goal / d.kcal) * 100}%` }} />
+                </>
+              )}
+            </div>
           </div>
         ))}
       </div>

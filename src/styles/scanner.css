@@ -4,9 +4,9 @@
 .scanner {
   position: fixed;
   inset: 0;
-  background: #161616;
+  background: var(--camera);
   z-index: 20;
-  color: #fff;
+  color: var(--on-camera);
   display: flex;
   flex-direction: column;
 }
@@ -31,11 +31,11 @@
   justify-content: space-between;
 }
 .scanner-top .icon-button {
-  background: rgb(255 255 255 / 0.12);
-  color: #fff;
+  background: var(--camera-button);
+  color: var(--on-camera);
 }
 .scanner-top .meal-select {
-  background: #fff;
+  background: var(--paper);
   color: var(--ink);
 }
 .scanner-top h1 {
@@ -63,14 +63,14 @@
   top: 50%;
   height: 3px;
   border-radius: 999px;
-  background: linear-gradient(90deg, #00e3ae 0%, #9be15d 50%, #00e3ae 100%);
+  background: linear-gradient(90deg, var(--accent-from), var(--accent-to));
 }
 .scanner-hint {
   position: relative;
   margin: 24px 24px auto;
   text-align: center;
   font-size: 15px;
-  color: #c9c9c9;
+  color: var(--on-camera-muted);
 }
 /* Keep the controls above the frame's darkening shadow.
    The camera part is always dark; the panel below follows light/dark mode. */
@@ -82,7 +82,7 @@
 .scanner-bottom {
   position: relative;
   background: var(--sheet);
-  border-top: 1px solid var(--card-2);
+  border-top: 1px solid var(--tile);
   color: var(--text);
   padding: 20px 16px calc(env(safe-area-inset-bottom) + 24px);
   display: flex;
@@ -96,7 +96,7 @@
 .scanner-manual input {
   margin: 0;
   height: 56px;
-  background: var(--card-2);
+  background: var(--tile);
   color: var(--text);
 }
 .scanner-manual .primary {
@@ -110,7 +110,7 @@
   margin: 4px 0 0;
   text-align: center;
   font-size: 13px;
-  color: var(--muted);
+  color: var(--text-muted);
 }
 
 /* ------------------------------------------------------------------ label camera */
@@ -138,7 +138,7 @@
   width: 52px;
   height: 52px;
   border-radius: 14px;
-  background: var(--card-2);
+  background: var(--tile);
 }
 .shutter {
   justify-self: center;
@@ -153,7 +153,7 @@
   width: 100%;
   height: 100%;
   border-radius: 999px;
-  background: var(--hero);
+  background: var(--accent);
 }
 
 /* ------------------------------------------------------------------ frame corners */
