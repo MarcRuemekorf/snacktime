@@ -872,7 +872,8 @@ test('work out the daily targets with the calculator', async ({ page }) => {
   // Recalculate starts from the saved answers.
   await page.getByRole('button', { name: 'Recalculate' }).click()
   await expect(page.getByLabel('Age')).toHaveValue('34')
-  await expect(page.getByLabel('Weight')).toHaveValue('82')
+  // The weight is your latest weigh-in (the mock's 80.6), not the 82 the plan started from.
+  await expect(page.getByLabel('Weight')).toHaveValue('80,6')
   await page.getByRole('button', { name: 'Next: your goal' }).click()
   await expect(page.getByLabel('Target weight')).toHaveValue('78')
 })

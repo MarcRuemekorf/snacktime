@@ -115,7 +115,8 @@ npx supabase test db   # pgTAP database tests in supabase/tests/ (needs the loca
 ## Mock preview
 
 `npm run preview:mock` → http://localhost:5199 with a fake backend and sample data.
-Shortcuts: `?login`, `?screen=amount`, `?screen=scanner`, `?screen=ai`.
+Shortcuts: `?login`, `?screen=amount`, `?screen=scanner`, `?screen=ai`, and `?plan` (a calculator
+plan to lose from 82 to 78 kg, for the Weight card on Stats).
 
 ## AI meal logging
 
